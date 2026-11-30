@@ -20,7 +20,7 @@
 (function(){
   "use strict";
 
-  const DEFAULTS = { ativo:false, limiar:0.50, provaDeVida:"virar", permitirManual:true };
+  const DEFAULTS = { ativo:false, limiar:0.50, provaDeVida:"virar", permitirManual:true, exigirFacial:false };
   const MIN_FACE = 0.20;       // largura mínima do rosto (fração do vídeo): ignora quem está longe
   const FRAMES_ESTAVEIS = 3;   // quadros seguidos reconhecendo a mesma pessoa
   const MARGEM = 0.04;         // diferença mínima p/ o 2º colocado (evita sósia/ambiguidade)
@@ -99,16 +99,18 @@
     const o = [];
     if(!m.intervalo) o.push("intervalo");
     else if(!m.retorno) o.push("retorno");
-    if(!m.saida) o.push("saida");
+    if(!m.saida && (!m.intervalo || m.retorno)) o.push("saida");
     return o;
   }
   function validarBatida(reg, tipo){
     const m = (reg && reg.marcacoes) || {};
     if(!TIPOS[tipo]) return "Tipo de batida inválido.";
     if(m[tipo]) return "Já registrou " + TIPOS[tipo].rot + " hoje.";
+    if(m.saida) return "Jornada já finalizada.";
     if(tipo === "intervalo" && !m.entrada) return "Bata a Entrada primeiro.";
     if(tipo === "retorno" && !m.intervalo) return "É preciso registrar o Intervalo antes do Retorno.";
     if(tipo === "saida" && !m.entrada) return "Bata a Entrada primeiro.";
+    if(tipo === "saida" && m.intervalo && !m.retorno) return "Registre o Retorno antes da Saída.";
     return null;
   }
   function arred(desc){ return Array.from(desc, x => Math.round(x * 10000) / 10000); }
@@ -117,6 +119,8 @@
   /* ============================== ESTADO ============================== */
   let B = null;            // ponte com o ponto.html (firestore, loja, usuário…)
   let CFG = Object.assign({}, DEFAULTS);
+  let cfgStatus = "carregando"; // Bloqueia registro web até carregar política da loja.
+
   let GALERIA = [];        // [{uid, nome, samples:[{v:[..]}]}]
   let libPromise = null;
   const K = { rodando:false, estado:"parado", video:null, stream:null, timer:null, estavel:null, liv:null,
@@ -188,26 +192,32 @@
   }
 
   /* ===================== GRAVAÇÃO DA BATIDA ===================== */
-  // Relê o registro do dia no servidor antes de gravar (evita sobrescrever outro aparelho).
+  // Uma transação evita sobrescrever marcações feitas por outro dispositivo simultaneamente.
   async function registrarBatida(pessoa, tipo, extra){
-    const hoje = B.hojeStr();
-    const id = pessoa.uid + "_" + hoje;
+    if(!B || !B.fs || !B.fs.runTransaction) return { ok:false, msg:"Módulo de gravação indisponível." };
+    const hoje = B.hojeStr(), id = pessoa.uid + "_" + hoje;
     const ref = B.fs.doc(B.pontoRef, id);
-    let reg = null;
-    try{ const s = await B.fs.getDoc(ref); if(s.exists()) reg = Object.assign({ id }, s.data()); }catch(e){}
-    if(!reg) reg = (B.getPontos().find(p => p.id === id)) || null;
-    if(!reg) reg = { id, uid: pessoa.uid, nome: pessoa.nome, data: hoje, storeId: B.STORE_ID, marcacoes: {} };
-    if(!reg.marcacoes) reg.marcacoes = {};
-    const erro = validarBatida(reg, tipo);
-    if(erro) return { ok:false, msg:erro };
-    const agora = new Date();
-    const marc = { hora: B.hhmm(agora), ts: agora.getTime(), loc: B.getLoc ? B.getLoc() : null };
-    Object.assign(marc, extra || {});
-    reg.marcacoes[tipo] = marc;
-    reg.atualizadoEm = agora.toISOString();
-    try{ await B.fs.setDoc(ref, reg); }
-    catch(e){ return { ok:false, msg: (B.msgErro ? B.msgErro(e, "registrar o ponto") : "Falha ao registrar.") }; }
-    return { ok:true, hora: marc.hora };
+    try{
+      const resultado = await B.fs.runTransaction(B.db, async transaction => {
+        const snap = await transaction.get(ref);
+        const reg = snap.exists() ? snap.data() : {};
+        const marcacoes = Object.assign({}, reg.marcacoes || {});
+        const erro = validarBatida({ marcacoes }, tipo);
+        if(erro){ const e = new Error(erro); e.isFlow=true; throw e; }
+        const agora = new Date();
+        const marc = { hora:B.hhmm(agora), ts:agora.getTime(), loc:B.getLoc ? B.getLoc() : null };
+        Object.assign(marc, extra || {});
+        marcacoes[tipo] = marc;
+        transaction.set(ref, Object.assign({}, reg, {
+          id, uid:pessoa.uid, nome:reg.nome || pessoa.nome, data:hoje,
+          storeId:B.STORE_ID, marcacoes, atualizadoEm:agora.toISOString()
+        }));
+        return { ok:true, hora:marc.hora };
+      });
+      return resultado;
+    }catch(e){
+      return { ok:false, msg:e.isFlow ? e.message : (B.msgErro ? B.msgErro(e,"registrar o ponto") : "Falha ao registrar.") };
+    }
   }
 
   /* ===================== QUIOSQUE: INTERFACE ===================== */
@@ -284,7 +294,7 @@
 
   function mostrarManualSeNecessario(){
     const b = elQ("pfManualBtn");
-    if(b) b.style.display = (CFG.permitirManual && GALERIA.length) ? "inline-block" : "none";
+    if(b) b.style.display = (CFG.permitirManual && !CFG.exigirFacial && GALERIA.length) ? "inline-block" : "none";
   }
 
   function irParaProcurando(msg, sub, erro){
@@ -342,7 +352,7 @@
   }
 
   function abrirManual(){
-    if(!CFG.permitirManual) return;
+    if(!CFG.permitirManual || CFG.exigirFacial) return;
     clearTimeout(K.tPronto); clearTimeout(K.tConfirmar);
     K.estado = "manual"; K.manual = true; setOk(false);
     setMsg("Quem é você?", "Escolha seu nome. O registro ficará marcado ⚠️ para o administrador conferir.");
@@ -370,7 +380,7 @@
       const r = identificar(f.descriptor, GALERIA, CFG.limiar);
       if(!r.ok){
         K.estavel.reset(); K.desconhecidos++;
-        if(K.desconhecidos >= 10){ setMsg("Não reconheci seu rosto", "Fique de frente e com boa luz. Se continuar, use “registrar manualmente”.", true); }
+        if(K.desconhecidos >= 10){ setMsg("Não reconheci seu rosto", CFG.permitirManual && !CFG.exigirFacial ? "Fique de frente e com boa luz. Se continuar, use o suporte manual." : "Fique de frente, melhore a luz ou procure o administrador.", true); }
         else setMsg("Reconhecendo…", "");
         return;
       }
@@ -656,10 +666,8 @@
 
   /* ===================== CONFIGURAÇÃO (cartão na aba Config) ===================== */
   async function carregarCfg(){
-    try{
-      const s = await B.fs.getDoc(refCfg());
-      if(s.exists()) CFG = Object.assign({}, DEFAULTS, s.data());
-    }catch(e){ console.warn("Config facial:", e); }
+    const s = await B.fs.getDoc(refCfg());
+    CFG = s.exists() ? Object.assign({},DEFAULTS,s.data()) : Object.assign({},DEFAULTS);
     return CFG;
   }
   function urlQuiosque(){ return location.origin + location.pathname + "?quiosque=1"; }
@@ -679,7 +687,8 @@
         </select></div>
       <div class="field"><label>Prova de vida (evita foto de celular na frente da câmera)</label>
         <select id="pfCfgVida"><option value="virar" ${CFG.provaDeVida === "virar" ? "selected" : ""}>Virar o rosto para um lado e voltar</option><option value="off" ${CFG.provaDeVida === "off" ? "selected" : ""}>Desligada</option></select></div>
-      <div class="field"><label><input type="checkbox" id="pfCfgManual" ${CFG.permitirManual ? "checked" : ""}/> Permitir registro manual no tablet (fica marcado ⚠️ para conferência)</label></div>
+      <div class="field"><label><input type="checkbox" id="pfCfgObrigatorio" ${CFG.exigirFacial ? "checked" : ""}/> Exigir reconhecimento facial para marcações normais</label><small>Ative somente depois de cadastrar os rostos. Funcionários sem cadastro deverão procurar a gestão; correções excepcionais continuam auditadas.</small></div>
+      <div class="field"><label><input type="checkbox" id="pfCfgManual" ${CFG.permitirManual ? "checked" : ""} ${CFG.exigirFacial ? "disabled" : ""}/> Permitir registro manual no tablet (fica marcado ⚠️ para conferência)</label></div>
       <div class="pfRow" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">
         <button class="btn good" id="pfCfgSalvar">Salvar</button>
         <button class="btn" id="pfCfgRostos">👤 Cadastrar / gerenciar rostos</button>
@@ -689,6 +698,7 @@
         <button class="btn" id="pfCopiar" style="padding:3px 8px;margin-left:6px">Copiar</button></div>
       <div class="hint" style="text-align:left;margin-top:8px">⚠️ Controle interno de jornada. A conferência acontece no navegador e não substitui ponto homologado para fins legais. O rosto é dado pessoal sensível (LGPD): colete o consentimento de cada pessoa.</div>
     </div>`;
+    elQ("pfCfgObrigatorio").onchange = () => { const m = elQ("pfCfgManual"); if(elQ("pfCfgObrigatorio").checked){ m.checked=false; m.disabled=true; } else m.disabled=false; };
     elQ("pfCfgSalvar").onclick = salvarCfg;
     elQ("pfCfgRostos").onclick = abrirCadastro;
     elQ("pfCfgAbrir").onclick = async () => { await salvarCfg(true); abrirQuiosque(); };
@@ -696,30 +706,192 @@
   }
 
   async function salvarCfg(silencioso){
-    CFG = {
+    const novaCfg = {
       ativo: !!elQ("pfCfgAtivo").checked,
       limiar: parseFloat(elQ("pfCfgLimiar").value) || DEFAULTS.limiar,
       provaDeVida: elQ("pfCfgVida").value === "off" ? "off" : "virar",
-      permitirManual: !!elQ("pfCfgManual").checked
+      permitirManual: !elQ("pfCfgObrigatorio").checked && !!elQ("pfCfgManual").checked,
+      exigirFacial: !!elQ("pfCfgObrigatorio").checked
     };
-    try{ await B.fs.setDoc(refCfg(), CFG); if(silencioso !== true) alert("Configuração salva!"); }
-    catch(e){ alert(erroRegras(e)); }
+    if(novaCfg.exigirFacial && !novaCfg.ativo){ alert("Ative o reconhecimento facial antes de torná-lo obrigatório."); return; }
+    if(novaCfg.exigirFacial){
+      try { await carregarGaleria(); } catch(e){ alert(erroRegras(e)); return; }
+      if(!GALERIA.length){ alert("Cadastre os rostos da equipe antes de exigir reconhecimento facial."); return; }
+    }
+    try{
+      await B.fs.setDoc(refCfg(), novaCfg);
+      CFG = novaCfg;
+      cfgStatus="pronto";
+      renderBater();
+      B.onFaceChange?.();
+      if(silencioso !== true) alert("Configuração salva!");
+    }catch(e){ alert(erroRegras(e)); }
   }
 
+  /* ===================== REGISTRO FACIAL NO PRÓPRIO PONTO ===================== */
+  const SELF = { rodando:false, video:null, stream:null, timer:null, fase:"", estavel:null, vida:null, pessoa:null, desc:null, d:Infinity, candidato:null, nTentativas:0 };
+  function facialObrigatorio(){ return CFG.ativo && CFG.exigirFacial; }
+  function podeRegistrarWeb(){ return cfgStatus === "pronto" && !facialObrigatorio(); }
+  function renderBater(){
+    const card = document.getElementById("pfBaterCard"), btn=document.getElementById("pfBaterBtn");
+    const msg=document.getElementById("pfBaterInfo"), view=document.getElementById("viewBater");
+    if(!card || !btn || !msg || !view) return;
+    card.hidden = !CFG.ativo && cfgStatus === "pronto";
+    view.classList.toggle("pfRequired",cfgStatus !== "pronto" || facialObrigatorio());
+    btn.disabled = cfgStatus !== "pronto" || !CFG.ativo;
+    msg.textContent = cfgStatus === "carregando" ? "Consultando a política de registro da loja..."
+      : cfgStatus === "erro" ? "Não foi possível consultar a política de segurança. Contate o administrador."
+      : !CFG.ativo ? "Reconhecimento facial não está habilitado nesta loja."
+      : facialObrigatorio() ? "Registro obrigatório por biometria. Entrada, intervalo, retorno e saída exigem reconhecimento do rosto."
+      : "Registre seu ponto pela câmera, sem selecionar seu nome manualmente.";
+    btn.textContent = B && B.isAdmin ? "Abrir quiosque" : "Iniciar câmera";
+  }
+  function selfMsg(t,sub,isError){
+    const el=document.getElementById("pfSelfMsg"), es=document.getElementById("pfSelfSub");
+    if(el){el.textContent=t;el.style.color=isError?"#fca5a5":"#fff";}
+    if(es) es.textContent=sub||"";
+  }
+  function selfAcoes(html){const el=document.getElementById("pfSelfAcoes");if(el)el.innerHTML=html||"";}
+  function fecharMeuPonto(){
+    SELF.rodando=false;clearTimeout(SELF.timer);
+    if(SELF.stream) SELF.stream.getTracks().forEach(t=>{try{t.stop();}catch(e){}});
+    SELF.stream=null;
+    if(SELF.video) SELF.video.srcObject=null;
+    SELF.video=null;SELF.pessoa=null;SELF.desc=null;
+    const box=document.getElementById("pfSelf");if(box)box.remove();
+  }
+  function desenharMeuPonto(){
+    injetarEstilo();
+    fecharMeuPonto();
+    const el=document.createElement("div");el.id="pfSelf";
+    el.innerHTML=`<div class="pfSelfCard" role="dialog" aria-modal="true" aria-labelledby="pfSelfTitle">
+      <header class="pfSelfHeader"><strong id="pfSelfTitle">ONDIS · Verificação facial</strong><button id="pfSelfFechar" type="button" aria-label="Fechar verificação">Fechar ✕</button></header>
+      <div class="pfSelfGrid"><div class="pfSelfCam"><video id="pfSelfVideo" autoplay playsinline muted></video><div class="pfSelfOval"></div></div>
+      <div class="pfSelfInfo"><h2 id="pfSelfMsg">Iniciando câmera...</h2><p id="pfSelfSub">Alinhe seu rosto na área indicada.</p><div id="pfSelfAcoes"></div><small>O reconhecimento acontece neste dispositivo. Caso não consiga, peça ajuda ao responsável pela loja.</small></div></div>
+    </div>`;
+    document.body.appendChild(el);
+    el.querySelector("#pfSelfFechar").onclick=fecharMeuPonto;
+    SELF.video=el.querySelector("#pfSelfVideo");
+  }
+  async function abrirMeuPonto(){
+    if(cfgStatus !== "pronto"){alert("Configurações de ponto ainda não foram carregadas.");return;}
+    if(!CFG.ativo){alert("O reconhecimento facial não está ativo nesta loja.");return;}
+    if(!B || !B.MY || !B.STORE_ID){alert("Aguarde a identificação do funcionário e da loja.");return;}
+    if(B.isAdmin){abrirQuiosque();return;}
+    desenharMeuPonto();
+    try{
+      // O funcionário só consulta o seu próprio cadastro: não acessa a galeria da loja.
+      const ref=B.fs.doc(B.db,"stores",B.STORE_ID,"pontoFaces",B.MY.uid);
+      const snap=await B.fs.getDoc(ref);
+      if(!snap.exists() || !Array.isArray(snap.data().samples) || !snap.data().samples.length){
+        selfMsg("Rosto não cadastrado","Peça ao administrador para cadastrar sua biometria nesta loja.",true);return;
+      }
+      SELF.pessoa={uid:B.MY.uid,nome:B.MY.name||B.MY.email||"Funcionário",samples:snap.data().samples};
+      await carregarLib();
+      if(!document.getElementById("pfSelf"))return;
+      SELF.stream=await abrirCamera(SELF.video);
+      SELF.rodando=true;SELF.fase="busca";SELF.estavel=criarEstavel(3);SELF.vida=criarVida();
+      selfMsg("Olhe para a câmera","Fique sozinho(a), de frente e em local bem iluminado.");
+      repetirMeuPonto();
+    }catch(e){
+      console.error("Verificação facial:",e);
+      selfMsg("Não foi possível verificar",e?.name==="NotAllowedError" ? "Autorize o uso da câmera no navegador." : (e?.message||"Tente novamente ou procure o administrador."),true);
+    }
+  }
+  async function repetirMeuPonto(){
+    if(!SELF.rodando)return;
+    try{
+      if(SELF.video && SELF.video.readyState>=2 && (SELF.fase==="busca" || SELF.fase==="vida")){
+        const todos=await detectar(SELF.video,true);
+        if(!SELF.rodando)return;
+        const validos=todos.filter(d=>d.box && d.descriptor && d.score>=0.6 && d.box.width >= (SELF.video.videoWidth||640)*MIN_FACE);
+        if(validos.length!==1){SELF.estavel.reset();selfMsg("Apenas uma pessoa por vez","Posicione seu rosto sozinho(a) na câmera.");}
+        else{
+          const f=validos[0], d=melhorDistancia(f.descriptor,SELF.pessoa);
+          if(!(d<=CFG.limiar)){
+            SELF.estavel.reset();selfMsg("Não reconheci seu rosto","Ajuste iluminação e posição. Se persistir, solicite novo cadastro.",true);
+          }else if(SELF.fase==="busca"){
+            if(SELF.estavel.push(SELF.pessoa.uid)){
+              SELF.d=d;
+              // Uma prova de presença simples; não é detecção certificada de apresentação fraudulenta.
+              if(CFG.provaDeVida==="virar" || CFG.exigirFacial){
+                SELF.fase="vida";SELF.vida=criarVida();selfMsg("Identidade encontrada","Vire o rosto para um lado e depois olhe para frente.");
+              }else confirmarMeuPonto();
+            }else selfMsg("Reconhecendo...","Mantenha o rosto centralizado.");
+          }else if(SELF.fase==="vida"){
+            if(SELF.vida.push(giro(f.pts))){SELF.d=d;confirmarMeuPonto();}
+            else selfMsg("Confirmação de presença",SELF.vida.virou()?"Agora volte a olhar para frente.":"Vire o rosto para um lado.");
+          }
+        }
+      }
+    }catch(e){console.error("Leitura facial:",e);selfMsg("Falha na leitura","Tente novamente ou informe ao administrador.",true);}
+    if(SELF.rodando && (SELF.fase === "busca" || SELF.fase === "vida")) SELF.timer=setTimeout(repetirMeuPonto,260);
+  }
+  function confirmarMeuPonto(){
+    SELF.fase="confirmado";
+    // Desliga câmera assim que a comparação está concluída.
+    if(SELF.stream)SELF.stream.getTracks().forEach(t=>{try{t.stop();}catch(e){}});
+    SELF.stream=null;
+    const pessoa=SELF.pessoa;
+    const reg=B.getPontos().find(p=>p.id===pessoa.uid+"_"+B.hojeStr())||{marcacoes:{}};
+    const ops=opcoesDeBatida(reg);
+    selfMsg("Olá, "+(pessoa.nome||"Funcionário").split(" ")[0]+"!","Rosto verificado. Escolha a marcação que deseja registrar.");
+    selfAcoes(ops.length ? ops.map(t=>`<button type="button" data-pf-t="${t}">${esc(TIPOS[t].rot)}</button>`).join("") : "<p>Jornada já encerrada.</p>");
+    const cont=document.getElementById("pfSelfAcoes");
+    cont?.querySelectorAll("[data-pf-t]").forEach(el=>el.onclick=()=>salvarMeuPonto(el.dataset.pfT));
+  }
+  async function salvarMeuPonto(tipo){
+    if(!SELF.rodando || SELF.fase!=="confirmado" || !SELF.pessoa)return;
+    SELF.fase="gravando";selfAcoes("");selfMsg("Registrando...","Aguarde a confirmação do servidor.");
+    const res=await registrarBatida(SELF.pessoa,tipo,{metodo:"facial",dist:Math.round(SELF.d*1000)/1000});
+    if(!document.getElementById("pfSelf"))return;
+    if(res.ok){
+      SELF.fase="concluido";
+      selfMsg(TIPOS[tipo].rot+" registrada às "+res.hora,"Registro realizado com sucesso.");
+      selfAcoes('<button type="button" id="pfSelfOK">Concluir</button>');
+      document.getElementById("pfSelfOK").onclick=fecharMeuPonto;
+    }else{
+      SELF.fase="erro";
+      selfMsg("Registro não concluído",res.msg,true);
+      selfAcoes('<button type="button" id="pfSelfRetry">Tentar novamente</button>');
+      document.getElementById("pfSelfRetry").onclick=()=>abrirMeuPonto();
+    }
+  }
+  // Estilo escopado, não interfere nos demais módulos ONDIS.
+  function estilizarMeuPonto(){
+    if(document.getElementById("pfSelfStyle"))return;
+    const s=document.createElement("style");s.id="pfSelfStyle";
+    s.textContent=`
+      #pfSelf{position:fixed;inset:0;background:rgba(9,11,17,.85);z-index:2147483001;display:grid;place-items:center;padding:20px;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial}
+      #pfSelf .pfSelfCard{background:#171b25;border:1px solid #333849;color:white;border-radius:20px;width:min(100%,980px);overflow:hidden;box-shadow:0 30px 100px #0009}
+      #pfSelf .pfSelfHeader{position:static;background:#202634;padding:17px 20px;border-bottom:1px solid #333849;display:flex;justify-content:space-between;align-items:center}
+      #pfSelf .pfSelfHeader strong{font-size:17px}#pfSelf .pfSelfHeader button{background:none;color:#fff;border:1px solid #5d6371;padding:9px 14px;border-radius:9px;cursor:pointer}
+      #pfSelf .pfSelfGrid{display:grid;grid-template-columns:1.15fr 1fr;gap:20px;padding:22px}
+      #pfSelf .pfSelfCam{position:relative;aspect-ratio:4/3;background:#080b12;border-radius:16px;overflow:hidden;border:2px solid #505764}
+      #pfSelf .pfSelfCam video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+      #pfSelf .pfSelfOval{position:absolute;inset:10% 25%;border:2px dashed #f0a6ba;border-radius:50%;pointer-events:none}
+      #pfSelf .pfSelfInfo{display:flex;flex-direction:column;justify-content:center;gap:15px}
+      #pfSelf .pfSelfInfo h2{font-size:clamp(21px,3vw,28px);font-weight:850;color:white}#pfSelf .pfSelfInfo p{color:#cad2df;font-size:15px;line-height:1.5}
+      #pfSelf .pfSelfInfo small{color:#9ba5b6;font-size:11px;line-height:1.5}
+      #pfSelf #pfSelfAcoes{display:flex;flex-direction:column;gap:9px}#pfSelf #pfSelfAcoes button{border:none;background:#bb2045;color:white;font-weight:850;padding:15px;border-radius:11px;cursor:pointer;font-size:15px}
+      @media(max-width:700px){#pfSelf{padding:9px}#pfSelf .pfSelfGrid{grid-template-columns:1fr;padding:14px}#pfSelf .pfSelfCam{aspect-ratio:16/9}#pfSelf .pfSelfHeader{padding:11px}}
+    `;
+    document.head.appendChild(s);
+  }
   /* ===================== INICIALIZAÇÃO ===================== */
   async function init(bridge){
-    B = bridge;
-    if(!B || !B.isAdmin) return;
-    await carregarCfg();
-    renderCard();
-    if(/[?&]quiosque=1/.test(location.search)) abrirQuiosque();
+    B=bridge;
+    cfgStatus="carregando";
+    renderBater();
+    try{
+      await carregarCfg();cfgStatus="pronto";
+      if(B.isAdmin){renderCard();if(/[?&]quiosque=1/.test(location.search))abrirQuiosque();}
+    }catch(e){cfgStatus="erro";console.error("Configuração facial:",e);}
+    estilizarMeuPonto();renderBater();B.onFaceChange?.();
   }
-
-  window.PontoFacial = {
-    init, abrirQuiosque, fecharQuiosque, abrirCadastro,
-    // exposto para testes automáticos
-    _t: { dist, identificar, giro, criarVida, criarEstavel, opcoesDeBatida, validarBatida, registrarBatida, aoQuadro, arred, melhorDistancia,
-          _estado: () => ({ K, CFG, GALERIA }), _setCfg: c => { CFG = Object.assign({}, DEFAULTS, c); }, _setGaleria: g => { GALERIA = g; },
-          _setBridge: b => { B = b; }, _irProcurando: irParaProcurando, _montar: montarQuiosque, _salvar: salvar, _confirmar: irParaConfirmar, _manual: abrirManual }
+  // Não expor funções internas de gravação nem simuladores de identificação em produção.
+  window.PontoFacial={
+    init, abrirQuiosque, fecharQuiosque, abrirCadastro, abrirMeuPonto, fecharMeuPonto,
+    podeRegistrarWeb, renderBater, facialObrigatorio
   };
 })();

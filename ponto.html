@@ -66,6 +66,18 @@
   .modal *{max-width:100%;}
   select option{background:#1a1f2b;color:#e7eefc;}
   @media(max-width:720px){ .pontoBtns{grid-template-columns:repeat(2,1fr);} }
+
+  /* ONDIS · Registro facial integrado ao ponto (restrito à tela de jornada) */
+  #viewBater .pfPunchCard{display:flex;align-items:center;gap:14px;text-align:left;margin:14px 0 18px;padding:17px 18px;border:1px solid #f0b5c3;background:linear-gradient(105deg,#fff3f6,#fff);border-radius:18px;box-shadow:0 8px 25px rgba(151,23,53,.06)}
+  #viewBater .pfPunchCard[hidden]{display:none!important}
+  #viewBater .pfPunchGlyph{background:#ad183b;color:white;display:grid;place-items:center;width:55px;height:55px;border-radius:15px;flex:0 0 55px}
+  #viewBater .pfPunchCopy{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+  #viewBater .pfPunchCopy strong{color:#222b3b;font-size:15px;font-weight:850}
+  #viewBater .pfPunchCopy span{color:#687488;font-size:12px;line-height:1.5}
+  #viewBater .pfPunchAction{background:#ae173b;color:#fff!important;border:1px solid #ae173b;border-radius:11px;padding:13px 18px;font-weight:800;font-size:13px;white-space:nowrap;cursor:pointer}
+  #viewBater .pfPunchAction:disabled{opacity:.55;cursor:not-allowed}
+  #viewBater.pfRequired #pfManualLabel,#viewBater.pfRequired .pontoBtns{display:none!important}
+  @media(max-width:670px){#viewBater .pfPunchCard{flex-wrap:wrap}#viewBater .pfPunchAction{flex:0 0 100%}}
 </style>
 <link href="./ondis-premium.css?v=13.3" rel="stylesheet"/>
 <script src="./ondis-premium.js?v=13.3"></script>
@@ -117,7 +129,12 @@
       <div class="pc-clock-frame"><div class="relogio" id="relogio">00:00:00</div><span class="pc-clock-caption">HORÁRIO LOCAL</span></div>
       <div id="localStatus" class="hint" style="padding:8px 0" role="status">📍 Localização: aguardando...</div>
       <div class="pc-next" id="pontoOrientacao" role="status">Confira sua próxima marcação.</div>
-      <div class="pc-actions-label">SELECIONE A MARCAÇÃO</div>
+      <section id="pfBaterCard" class="pfPunchCard" aria-label="Reconhecimento facial para registro de ponto" hidden>
+        <div class="pfPunchGlyph" aria-hidden="true"><svg width="29" height="29" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3H5a2 2 0 0 0-2 2v2m14-4h2a2 2 0 0 1 2 2v2M3 17v2a2 2 0 0 0 2 2h2m14-4v2a2 2 0 0 1-2 2h-2"/><circle cx="12" cy="10" r="3"/><path d="M7.8 18c.7-2.4 2.1-3.5 4.2-3.5s3.5 1.1 4.2 3.5"/></svg></div>
+        <div class="pfPunchCopy"><strong>Reconhecimento facial</strong><span id="pfBaterInfo">Carregando configurações de segurança...</span></div>
+        <button type="button" id="pfBaterBtn" class="pfPunchAction" onclick="window.PontoFacial?.abrirMeuPonto()">Abrir câmera</button>
+      </section>
+      <div class="pc-actions-label" id="pfManualLabel">SELECIONE A MARCAÇÃO</div>
       <div class="pontoBtns">
         <button class="pontoBtn" id="btnEntrada" onclick="baterPonto('entrada')"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4"/><path d="M5 16v4h14v-4"/></svg></span>Entrada</button>
         <button class="pontoBtn" id="btnIntervalo" onclick="baterPonto('intervalo')"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h14v5a7 7 0 0 1-14 0V8Z"/><path d="M18 9h2a2 2 0 0 1 0 4h-2M3 21h17"/></svg></span>Intervalo</button>
@@ -189,7 +206,7 @@
   </div>
 </div>
 
-<script src="./ponto-facial.js?v=1"></script>
+<script src="./ponto-facial.js?v=2"></script>
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
   import { getAuth, onAuthStateChanged, signOut }
@@ -296,14 +313,15 @@
     // escuta pontos da loja
     pontoRef = collection(db,"stores",STORE_ID,"ponto");
 
-    // Reconhecimento facial (quiosque): entrega ao módulo o que ele precisa
+    // Facial integrado à jornada: configurações carregadas também para vendedores.
     if(window.PontoFacial){
       window.PontoFacial.init({
         db, STORE_ID, LOJA_NOME, MY, pontoRef,
         isAdmin: (MY.role==="admin"||MY.role==="superadmin"),
         fs: { doc, getDoc, getDocs, setDoc, deleteDoc, collection, runTransaction },
         getPontos: ()=>PONTOS, hojeStr, hhmm, msgErro,
-        getLoc: ()=>minhaLoc
+        getLoc: ()=>minhaLoc,
+        onFaceChange: ()=>{ if(MY && pontoRef) renderHoje(); }
       }).catch(e=>console.error("Reconhecimento facial:", e));
     }
     onSnapshot(pontoRef,(snap)=>{
@@ -347,6 +365,11 @@
   window.baterPonto = async function(tipo){
     if(gravandoPonto) return;
     if(!MY || !pontoRef || !STORE_ID){ alert("Aguarde o carregamento da loja e tente novamente."); return; }
+    // Bloqueio na interface: as Regras Firestore / backend ainda precisam impedir gravações externas.
+    if(!window.PontoFacial || !window.PontoFacial.podeRegistrarWeb()){
+      alert("Para registrar a jornada nesta loja, utilize a identificação facial. Se tiver algum impedimento, solicite orientação ao administrador.");
+      return;
+    }
     const hoje=hojeStr();
     const id=MY.uid+"_"+hoje;
     gravandoPonto=true;
@@ -427,7 +450,7 @@
       const btn=document.getElementById("btn"+t.charAt(0).toUpperCase()+t.slice(1));
       if(btn){
         btn.classList.toggle("done",!!m[t]);
-        btn.disabled=gravandoPonto || !!validacaoMarcacao(m,t);
+        btn.disabled=gravandoPonto || !window.PontoFacial?.podeRegistrarWeb() || !!validacaoMarcacao(m,t);
         btn.title=m[t] ? "Registrado às "+m[t].hora : (validacaoMarcacao(m,t)||"Registrar "+t);
       }
     });
@@ -440,6 +463,7 @@
     document.getElementById("horasHoje").textContent = fmtMin(minutosTrabalhados(reg));
     const proximo = !m.entrada ? "Entrada" : !m.saida ? (!m.intervalo ? "Intervalo ou Saída" : !m.retorno ? "Retorno" : "Saída") : "Jornada concluída";
     document.getElementById("pontoOrientacao").textContent = m.saida ? "Jornada concluída. Suas marcações estão registradas." : "Próximo passo: " + proximo;
+    window.PontoFacial?.renderBater();
     const st=statusDoDia(reg);
     const stEl=document.getElementById("statusHoje");
     stEl.className="tag "+st.tag; stEl.textContent=st.label;
