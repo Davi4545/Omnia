@@ -116,7 +116,7 @@
 <link rel="stylesheet" href="./ondis-ponto-comissao-v5.css?v=5.0.0"/>
 
 <link rel="stylesheet" href="./ondis-contraste-global-v6.css?v=6.0.0">
-<link rel="stylesheet" href="./ondis-reparo-ponto-20261126.css?v=20261130.4">
+<link rel="stylesheet" href="./ondis-reparo-ponto-20261126.css?v=20261130.6">
 </head>
 <body data-ondis-refresh="timeclock">
 
@@ -140,11 +140,58 @@
     <div class="pc-intro-aside"><span class="pc-pill" id="pontoConnection"><span class="pc-dot"></span> Sincronização Firebase</span><span class="pc-hero-note">Registros organizados por colaborador e loja</span></div>
   </section>
   <div class="tabs" role="tablist" aria-label="Seções do ponto">
+    <button class="tab" id="tabEscala" onclick="showTab('escala')">Escala 5×2</button>
     <button class="tab active" id="tabBater" onclick="showTab('bater')">Registrar ponto</button>
     <button class="tab" id="tabHistorico" onclick="showTab('historico')">Meu histórico</button>
     <button class="tab" id="tabEquipe" onclick="showTab('equipe')" style="display:none">Equipe e relatórios</button>
     <button class="tab" id="tabConfig" onclick="showTab('config')" style="display:none">Configurações</button>
   </div>
+
+
+  <!-- ESCALA MENSAL 5×2: por loja, somente leitura para funcionários -->
+  <section id="viewEscala" class="sc-view" style="display:none" aria-label="Escala mensal de trabalho">
+    <div class="sc-heading">
+      <div><span class="sc-kicker">PLANEJAMENTO DA EQUIPE</span><h2>Escala de trabalho <em>5×2</em></h2><p>Consulte sua jornada mensal, dias de trabalho e folgas. O gestor organiza e publica as escalas da loja.</p></div>
+      <span class="sc-store" id="scLojaNome">Loja selecionada</span>
+    </div>
+    <div class="sc-toolbar">
+      <label class="sc-field sc-person"><span>Colaborador</span><select id="scFuncionario" aria-label="Selecionar colaborador" onchange="trocarFuncionarioEscala()"><option value="">Carregando...</option></select></label>
+      <label class="sc-field sc-month"><span>Mês de referência</span><input id="scMes" type="month" onchange="mudarMesEscala()"></label>
+      <div class="sc-month-arrows" aria-label="Navegação mensal"><button type="button" class="sc-iconbtn" aria-label="Mês anterior" onclick="navegarMesEscala(-1)">‹</button><button type="button" class="sc-iconbtn" aria-label="Próximo mês" onclick="navegarMesEscala(1)">›</button></div>
+    </div>
+    <div id="scMensagem" class="sc-message" role="status" aria-live="polite">Selecione um colaborador para visualizar a escala.</div>
+    <div class="sc-summary" id="scResumo"></div>
+    <div id="scGerencia" class="sc-editor-bar" hidden>
+      <div class="sc-editor-title"><strong>Planejar escala do mês</strong><small>Aplique o padrão 5×2, depois ajuste os dias individualmente antes de publicar.</small></div>
+      <div class="sc-template-grid">
+        <label class="sc-field"><span>Folgas consecutivas</span><select id="scFolgaInicio"><option value="6">Sábado e domingo</option><option value="0">Domingo e segunda</option><option value="1">Segunda e terça</option><option value="2">Terça e quarta</option><option value="3">Quarta e quinta</option><option value="4">Quinta e sexta</option><option value="5">Sexta e sábado</option></select></label>
+        <label class="sc-field"><span>Entrada</span><input type="time" id="scPadEntrada" value="08:00"></label>
+        <label class="sc-field"><span>Saída</span><input type="time" id="scPadSaida" value="18:00"></label>
+        <label class="sc-field"><span>Início do intervalo</span><input type="time" id="scPadIniInt" value="12:00"></label>
+        <label class="sc-field"><span>Fim do intervalo</span><input type="time" id="scPadFimInt" value="14:00"></label>
+        <button type="button" class="sc-btn sc-outline" onclick="aplicarPadraoEscala()">Aplicar 5×2</button>
+      </div>
+    </div>
+    <div class="sc-calendar-box">
+      <div class="sc-calendar-head"><div><strong id="scMesTitulo">Escala mensal</strong><small id="scLegendaEdicao">Selecione uma data para consultar os horários.</small></div><div class="sc-legend"><span><i class="sc-dot work"></i> Trabalho</span><span><i class="sc-dot off"></i> Folga</span><span><i class="sc-dot empty"></i> Não definido</span></div></div>
+      <div class="sc-weekdays" aria-hidden="true"><span>Dom</span><span>Seg</span><span>Ter</span><span>Qua</span><span>Qui</span><span>Sex</span><span>Sáb</span></div>
+      <div class="sc-days" id="scDias"></div>
+      <div class="sc-calendar-footer"><span id="scEstado">Nenhuma escala carregada</span><div class="sc-footer-actions" id="scAcoes" hidden><button type="button" class="sc-btn sc-outline" onclick="salvarEscala(false)">Salvar rascunho</button><button type="button" class="sc-btn sc-primary" onclick="salvarEscala(true)">Publicar escala</button></div></div>
+    </div>
+    <div id="scDiaEditor" class="sc-day-editor" hidden>
+      <div class="sc-day-edit-head"><div><span class="sc-kicker">EDITAR DIA</span><h3 id="scDiaTitulo">Dia selecionado</h3></div><button type="button" class="sc-iconbtn" onclick="fecharDiaEscala()" aria-label="Fechar editor">×</button></div>
+      <div class="sc-day-fields">
+        <label class="sc-field"><span>Tipo de dia</span><select id="scDiaTipo" onchange="alternarTipoEscala()"><option value="trabalho">Trabalho</option><option value="folga">Folga</option></select></label>
+        <label class="sc-field sc-time-field"><span>Entrada</span><input type="time" id="scDiaEntrada"></label>
+        <label class="sc-field sc-time-field"><span>Saída</span><input type="time" id="scDiaSaida"></label>
+        <label class="sc-field sc-time-field"><span>Intervalo — início</span><input type="time" id="scDiaIniInt"></label>
+        <label class="sc-field sc-time-field"><span>Intervalo — fim</span><input type="time" id="scDiaFimInt"></label>
+        <label class="sc-field sc-note"><span>Observação (opcional)</span><input id="scDiaObs" maxlength="120" placeholder="Ex.: fechamento especial"></label>
+      </div>
+      <div class="sc-day-actions"><button type="button" class="sc-btn sc-outline" onclick="fecharDiaEscala()">Cancelar</button><button type="button" class="sc-btn sc-primary" onclick="confirmarDiaEscala()">Aplicar ao calendário</button></div>
+    </div>
+    <div class="sc-legal-note">A escala é um planejamento de jornada e não substitui o registro de ponto. Antes da publicação, confira jornada, intervalos, descanso semanal e eventuais regras coletivas aplicáveis.</div>
+  </section>
 
   <!-- BATER PONTO -->
   <div id="viewBater">
@@ -350,6 +397,10 @@
       const cfg = await getDoc(doc(db,"stores",STORE_ID,"pontoConfig","jornada"));
       if(cfg.exists()){ CONFIG = { ...CONFIG, ...cfg.data() }; aplicarConfigNaTela(); }
     }catch(e){}
+
+    // Escala vinculada exclusivamente à loja selecionada.
+    inicializarEscala();
+    if(new URLSearchParams(window.location.search).get("tab")==="escala") showTab("escala");
 
     // pede localização
     pedirLocalizacao();
@@ -564,15 +615,193 @@
     }catch(e){alert(e.isFlow?e.message:msgErro(e,"encerrar a ocorrência"));}
   }
 
+
+  // ===== ESCALA MENSAL 5×2 · dados isolados por loja =====
+  let scPessoas=[],scUid="",scMes="",scDados={},scStatus="",scSelecionado="",scCarregando=false,scSalvando=false,scAlterado=false,scSerial=0;
+  const SC_DIAS_SEMANA=["domingo","segunda-feira","terça-feira","quarta-feira","quinta-feira","sexta-feira","sábado"];
+  const SC_MESES=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
+  const scEhGestor=()=>!!MY && (MY.role==="admin" || MY.role==="superadmin");
+  const scValMes=(s)=>/^\d{4}-(0[1-9]|1[0-2])$/.test(String(s||""));
+  const scValHora=(s)=>/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(String(s||""));
+  const scRef=()=>doc(db,"stores",STORE_ID,"pontoEscalas",scUid+"_"+scMes);
+  function scTexto(t){const e=document.getElementById("scMensagem");if(e)e.textContent=t||"";}
+  function scDiaISO(n){return `${scMes}-${String(n).padStart(2,"0")}`;}
+  function scData(n){const [y,m]=scMes.split("-").map(Number);return new Date(y,m-1,n);}
+  function scDiasNoMes(){const [y,m]=scMes.split("-").map(Number);return new Date(y,m,0).getDate();}
+  function scTempo(s){const [h,m]=s.split(":").map(Number);return 60*h+m;}
+  function scMinutos(v){if(!v || v.tipo!=="trabalho")return 0;let dur=(scTempo(v.saida)-scTempo(v.entrada)+1440)%1440;const pausa=(scTempo(v.intervaloFim)-scTempo(v.intervaloInicio)+1440)%1440;return Math.max(0,dur-pausa);}
+  function scFormatMin(v){return String(Math.floor(v/60)).padStart(2,"0")+"h"+String(v%60).padStart(2,"0");}
+  function scNome(){return scPessoas.find(p=>p.uid===scUid)?.nome || (scUid===MY?.uid?(MY?.name||MY?.email):"Colaborador");}
+  function scMarcaAlterado(){scAlterado=true;scTexto("Alterações ainda não salvas. A equipe só verá a versão publicada.");}
+  function scProtegerTroca(){if(!scAlterado)return true;return window.confirm("Você tem alterações não salvas na escala. Deseja descartá-las?");}
+  async function scBuscarPessoas(){
+    const porUid=new Map();
+    function inserir(p,uid){
+      if(!uid || porUid.has(uid))return;
+      if(p.active===false || p.disabled===true)return;
+      const vinculada=p.storeId===STORE_ID || (Array.isArray(p.storeIds)&&p.storeIds.includes(STORE_ID));
+      if(!vinculada && uid!==MY.uid)return;
+      porUid.set(uid,{uid,nome:p.name||p.nome||p.displayName||p.email||"Colaborador"});
+    }
+    if(scEhGestor()){
+      try{
+        // Consultas indexadas, sem carregar usuários de outras lojas.
+        const consultas=await Promise.all([
+          getDocs(query(collection(db,"users"),where("storeId","==",STORE_ID))),
+          getDocs(query(collection(db,"users"),where("storeIds","array-contains",STORE_ID)))
+        ]);
+        consultas.forEach(s=>s.forEach(docUser=>inserir(docUser.data(),docUser.id)));
+      }catch(e){console.warn("Escala: lista de funcionários indisponível",e);scTexto(msgErro(e,"carregar os colaboradores"));}
+    }
+    inserir({...MY,storeId:STORE_ID},MY.uid);
+    scPessoas=[...porUid.values()].sort((a,b)=>a.nome.localeCompare(b.nome,"pt-BR"));
+    const sel=document.getElementById("scFuncionario");
+    sel.innerHTML=scPessoas.map(p=>`<option value="${esc(p.uid)}">${esc(p.nome)}</option>`).join("");
+    sel.disabled=false;
+    if(!scPessoas.some(p=>p.uid===scUid))scUid=MY.uid;
+    sel.value=scUid;
+  }
+  function inicializarEscala(){
+    if(!MY || !STORE_ID)return;
+    scUid=MY.uid;
+    scMes=hojeStr().slice(0,7);
+    document.getElementById("scLojaNome").textContent=LOJA_NOME;
+    document.getElementById("scMes").value=scMes;
+    document.getElementById("scGerencia").hidden=!scEhGestor();
+    document.getElementById("scAcoes").hidden=!scEhGestor();
+    document.getElementById("scLegendaEdicao").textContent=scEhGestor()?"Clique em um dia para ajustar horários e folgas.":"Sua escala publicada, mês a mês.";
+    scBuscarPessoas().then(()=>carregarEscala());
+  }
+  window.trocarFuncionarioEscala=function(){
+    const s=document.getElementById("scFuncionario"),novo=s.value;
+    if(!scEhGestor() && novo!==MY.uid){s.value=MY.uid;return;}
+    if(!scPessoas.some(p=>p.uid===novo)){s.value=scUid;return;}
+    if(!scProtegerTroca()){s.value=scUid;return;}
+    scUid=novo;carregarEscala();
+  };
+  window.mudarMesEscala=function(){
+    const el=document.getElementById("scMes"),mes=el.value;
+    if(!scValMes(mes)){el.value=scMes;return;}
+    if(!scProtegerTroca()){el.value=scMes;return;}
+    scMes=mes;carregarEscala();
+  };
+  window.navegarMesEscala=function(passo){
+    if(!scProtegerTroca())return;
+    const [ano,mes]=scMes.split("-").map(Number);const d=new Date(ano,mes-1+passo,1);
+    scMes=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}`;
+    document.getElementById("scMes").value=scMes;carregarEscala();
+  };
+  async function carregarEscala(){
+    if(!MY||!STORE_ID||!scUid||!scValMes(scMes))return;
+    const seq=++scSerial;
+    scCarregando=true;scAlterado=false;scSelecionado="";document.getElementById("scDiaEditor").hidden=true;
+    scTexto("Carregando escala de "+scNome()+"...");
+    scDados={};scStatus="";renderEscala();
+    try{
+      if(!scEhGestor() && scUid!==MY.uid)throw new Error("Acesso negado à escala de outro colaborador.");
+      const snap=await getDoc(scRef());
+      if(seq!==scSerial)return;
+      if(snap.exists()){
+        const registro=snap.data();
+        if(registro.storeId!==STORE_ID || registro.uid!==scUid || registro.mes!==scMes)throw new Error("Dados de escala inconsistentes. Contate o gestor.");
+        if(scEhGestor() || registro.status==="publicada"){
+          scDados=registro.dias && typeof registro.dias==="object"?structuredClone(registro.dias):{};
+          scStatus=registro.status||"rascunho";
+        }
+      }
+      scTexto(scStatus?(scStatus==="publicada"?"Escala publicada para consulta.":"Rascunho: somente os gestores podem visualizar."):(scEhGestor()?"Sem escala neste mês. Aplique o padrão 5×2 para começar.":"Seu gestor ainda não publicou a escala deste mês."));
+    }catch(e){if(seq!==scSerial)return;console.error("Escala:",e);scTexto(!scEhGestor() && /permission|insufficient/i.test(String(e?.code||e?.message||""))?"Escala ainda não publicada ou acesso não autorizado. Se o gestor já publicou, solicite uma verificação.":msgErro(e,"consultar a escala")+" Confira as regras da coleção pontoEscalas.");}
+    finally{if(seq===scSerial){scCarregando=false;renderEscala();}}
+  }
+  function renderEscala(){
+    const host=document.getElementById("scDias"),resumo=document.getElementById("scResumo"),estado=document.getElementById("scEstado");
+    if(!host || !scValMes(scMes))return;
+    const [ano,mes]=scMes.split("-").map(Number),quantos=scDiasNoMes();
+    document.getElementById("scMesTitulo").textContent=`${SC_MESES[mes-1].replace(/^./,c=>c.toUpperCase())} de ${ano} · ${scNome()}`;
+    const autor=scEhGestor();let trabalho=0,folga=0,minutos=0;
+    Object.values(scDados).forEach(d=>{if(d?.tipo==="trabalho"){trabalho++;if(scValHora(d.entrada)&&scValHora(d.saida)&&scValHora(d.intervaloInicio)&&scValHora(d.intervaloFim))minutos+=scMinutos(d);}else if(d?.tipo==="folga")folga++;});
+    resumo.innerHTML=`<div class="sc-stat"><span>Dias de trabalho</span><strong>${trabalho}</strong></div><div class="sc-stat"><span>Folgas</span><strong>${folga}</strong></div><div class="sc-stat"><span>Horas planejadas</span><strong>${scFormatMin(minutos)}</strong></div><div class="sc-stat"><span>Situação</span><strong class="${scStatus==="publicada"?"sc-published":""}">${scStatus==="publicada"?"Publicada":scStatus==="rascunho"?"Rascunho":"Não definida"}</strong></div>`;
+    estado.textContent=scAlterado?"Alterações não salvas":scStatus==="publicada"?"Escala publicada":scStatus==="rascunho"?"Rascunho não visível para a equipe":"Nenhuma escala publicada";
+    let partes=[];const deslocamento=new Date(ano,mes-1,1).getDay();
+    for(let i=0;i<deslocamento;i++)partes.push('<div class="sc-day sc-blank" aria-hidden="true"></div>');
+    for(let dia=1;dia<=quantos;dia++){
+      const iso=scDiaISO(dia),d=scDados[iso],dt=scData(dia),tipo=d?.tipo||"",weekday=dt.toLocaleDateString("pt-BR",{weekday:"short"});
+      const texto=tipo==="folga"?"Folga":tipo==="trabalho"?`${esc(d.entrada||"--:--")}–${esc(d.saida||"--:--")}`:"Não definido";
+      const descricao=tipo==="trabalho"&&d.intervaloInicio&&d.intervaloFim?`Pausa ${esc(d.intervaloInicio)}–${esc(d.intervaloFim)}`:tipo==="folga"?"Descanso":"";
+      const classe=tipo==="trabalho"?"work":tipo==="folga"?"off":"undefined";
+      const selecionado=iso===scSelecionado?" selected":"";
+      const hoje=iso===hojeStr()?" today":"";
+      partes.push(`<${autor?"button type=\"button\"":"div"} class="sc-day ${classe}${selecionado}${hoje}" ${autor?`data-sc-dia="${dia}" aria-label="Editar escala de ${iso}"`:""}><span class="sc-day-top"><b>${dia}</b><small>${esc(weekday)}</small></span><span class="sc-day-tag">${tipo==="trabalho"?"Trabalho":tipo==="folga"?"Folga":"—"}</span><strong>${texto}</strong><small class="sc-day-extra">${descricao||" "}</small></${autor?"button":"div"}>`);
+    }
+    host.innerHTML=partes.join("");
+    if(autor)host.querySelectorAll("[data-sc-dia]").forEach(b=>b.addEventListener("click",()=>abrirDiaEscala(Number(b.dataset.scDia))));
+  }
+  window.aplicarPadraoEscala=function(){
+    if(!scEhGestor()||scCarregando||scSalvando||!scUid)return;
+    const inicio=document.getElementById("scPadEntrada").value,saida=document.getElementById("scPadSaida").value,pausaIni=document.getElementById("scPadIniInt").value,pausaFim=document.getElementById("scPadFimInt").value;
+    if(![inicio,saida,pausaIni,pausaFim].every(scValHora)){alert("Preencha horários válidos para aplicar o padrão.");return;}
+    const n=scMinutos({tipo:"trabalho",entrada:inicio,saida,intervaloInicio:pausaIni,intervaloFim:pausaFim});
+    if(n<=0){alert("A jornada precisa ter duração positiva após descontar o intervalo.");return;}
+    if(Object.keys(scDados).length && !confirm("Isso substituirá os horários deste mês na edição atual. Deseja continuar?"))return;
+    const folga=Number(document.getElementById("scFolgaInicio").value),dias={};
+    for(let d=1;d<=scDiasNoMes();d++){
+      const wd=scData(d).getDay(),off=wd===folga||wd===(folga+1)%7;
+      dias[scDiaISO(d)]=off?{tipo:"folga"}:{tipo:"trabalho",entrada:inicio,saida,intervaloInicio:pausaIni,intervaloFim:pausaFim};
+    }
+    scDados=dias;scMarcaAlterado();renderEscala();
+  };
+  function abrirDiaEscala(dia){
+    if(!scEhGestor()||scCarregando||scSalvando)return;
+    scSelecionado=scDiaISO(dia);const d=scDados[scSelecionado]||{tipo:"trabalho",entrada:document.getElementById("scPadEntrada").value,saida:document.getElementById("scPadSaida").value,intervaloInicio:document.getElementById("scPadIniInt").value,intervaloFim:document.getElementById("scPadFimInt").value};
+    const data=scData(dia);
+    document.getElementById("scDiaTitulo").textContent=data.toLocaleDateString("pt-BR",{weekday:"long",day:"2-digit",month:"long",year:"numeric"});
+    document.getElementById("scDiaTipo").value=d.tipo||"trabalho";
+    document.getElementById("scDiaEntrada").value=d.entrada||document.getElementById("scPadEntrada").value;
+    document.getElementById("scDiaSaida").value=d.saida||document.getElementById("scPadSaida").value;
+    document.getElementById("scDiaIniInt").value=d.intervaloInicio||document.getElementById("scPadIniInt").value;
+    document.getElementById("scDiaFimInt").value=d.intervaloFim||document.getElementById("scPadFimInt").value;
+    document.getElementById("scDiaObs").value=d.obs||"";
+    alternarTipoEscala();document.getElementById("scDiaEditor").hidden=false;
+    document.getElementById("scDiaEditor").scrollIntoView({behavior:"smooth",block:"nearest"});renderEscala();
+  }
+  window.alternarTipoEscala=function(){const folga=document.getElementById("scDiaTipo").value==="folga";document.querySelectorAll("#scDiaEditor .sc-time-field input").forEach(el=>el.disabled=folga);};
+  window.fecharDiaEscala=function(){scSelecionado="";document.getElementById("scDiaEditor").hidden=true;renderEscala();};
+  window.confirmarDiaEscala=function(){
+    if(!scEhGestor()||!scSelecionado)return;
+    const tipo=document.getElementById("scDiaTipo").value,obs=document.getElementById("scDiaObs").value.trim();
+    let d={tipo};
+    if(tipo==="trabalho"){
+      d={tipo,entrada:document.getElementById("scDiaEntrada").value,saida:document.getElementById("scDiaSaida").value,intervaloInicio:document.getElementById("scDiaIniInt").value,intervaloFim:document.getElementById("scDiaFimInt").value};
+      if(![d.entrada,d.saida,d.intervaloInicio,d.intervaloFim].every(scValHora)||scMinutos(d)<=0){alert("Informe horários válidos, com intervalo e jornada positiva.");return;}
+    }
+    if(obs)d.obs=obs;
+    scDados[scSelecionado]=d;scMarcaAlterado();fecharDiaEscala();
+  };
+  window.salvarEscala=async function(publicar){
+    if(!scEhGestor()||!STORE_ID||!scUid||!scValMes(scMes)||scCarregando||scSalvando)return;
+    if(!scPessoas.some(p=>p.uid===scUid)){alert("Selecione um colaborador válido da loja.");return;}
+    if(!Object.keys(scDados).length){alert("Preencha o mês antes de salvar a escala.");return;}
+    if(publicar && Object.keys(scDados).length!==scDiasNoMes()){alert("Defina todos os dias do mês antes de publicar.");return;}
+    if(!publicar && scStatus==="publicada" && !confirm("Salvar como rascunho ocultará a escala atual dos funcionários. Continuar?"))return;
+    const destino=publicar?"publicada":"rascunho";
+    scSalvando=true;document.querySelectorAll("#scAcoes button").forEach(b=>b.disabled=true);
+    try{
+      await setDoc(scRef(),{storeId:STORE_ID,uid:scUid,mes:scMes,nome:scNome(),dias:scDados,status:destino,updatedBy:MY.uid,updatedAt:serverTimestamp(),...(publicar?{publishedAt:serverTimestamp()}: {})});
+      scStatus=destino;scAlterado=false;scTexto(publicar?"Escala publicada! O funcionário já pode consultar os horários do mês.":"Rascunho salvo. Somente gestores podem visualizar.");renderEscala();
+    }catch(e){console.error("Salvar escala:",e);scTexto(msgErro(e,"salvar a escala")+" Confira as regras da coleção pontoEscalas.");}
+    finally{scSalvando=false;document.querySelectorAll("#scAcoes button").forEach(b=>b.disabled=false);}
+  };
+
   function renderTudo(){ renderHoje(); renderHistorico(); if(MY.role==="admin"||MY.role==="superadmin"){ renderEquipe(); renderRelatorio(); } renderOcorrencias(); }
 
   window.showTab=function(t){
-    ["bater","historico","equipe","config"].forEach(x=>{
+    ["escala","bater","historico","equipe","config"].forEach(x=>{
       const v=document.getElementById("view"+x.charAt(0).toUpperCase()+x.slice(1));
       const b=document.getElementById("tab"+x.charAt(0).toUpperCase()+x.slice(1));
       if(v) v.style.display=(x===t)?(x==="bater"?"grid":"block"):"none";
       if(b) b.classList.toggle("active",x===t);
     });
+    if(t==="escala" && MY && STORE_ID) carregarEscala();
   };
 
   // calcula horas trabalhadas de um registro (em minutos)

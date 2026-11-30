@@ -186,7 +186,7 @@
     { id:"ranking",        label:"Ranking",                 desc:"Ranking geral de vendedores",                        group:"painel",  nav:["btnRanking"] },
     { id:"crm",            label:"CRM Simplificado",        desc:"Clientes e oportunidades do dia",                    group:"modulos", nav:["btnCRMSimples"],      page:"crm.html" },
     { id:"crmCompleto",    label:"CRM Completo",            desc:"Pipeline, métricas e relacionamento",                group:"modulos", nav:["btnCRMCompleto","btnDashboardCRM"], page:"crm-completo.html", soft:true },
-    { id:"ponto",          label:"Ponto",                   desc:"Jornada e registros da equipe",                      group:"modulos", nav:["btnPonto"],           page:"ponto.html" },
+    { id:"ponto",          label:"Ponto",                   desc:"Jornada e registros da equipe",                      group:"modulos", nav:["btnEscala","btnPonto"],           page:"ponto.html" },
     { id:"catalogo",       label:"Catálogo",                desc:"Produtos, vitrine e link para clientes",             group:"modulos", nav:["btnCatalogo"],        page:"catalogo.html" },
     { id:"caixa",          label:"ONDIS Finance",           desc:"PDV, fiscal, estoque, financeiro e DRE",             group:"modulos", nav:["btnCaixa"],           page:"caixa.html" },
     { id:"comissao",       label:"Comissão",                desc:"Cálculo de comissão por faixas",                     group:"modulos", nav:["btnComissao"],        page:"comissao.html" },
