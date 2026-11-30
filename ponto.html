@@ -116,9 +116,22 @@
 <link rel="stylesheet" href="./ondis-ponto-comissao-v5.css?v=5.0.0"/>
 
 <link rel="stylesheet" href="./ondis-contraste-global-v6.css?v=6.0.0">
-<link rel="stylesheet" href="./ondis-reparo-ponto-20261126.css?v=20261130.6">
+<link rel="stylesheet" href="./ondis-reparo-ponto-20261126.css?v=20261130.8">
 </head>
 <body data-ondis-refresh="timeclock">
+<script>
+  // A Escala e o Ponto usam o arquivo original, mas não compartilham a navegação visual.
+  // O endereço /ponto.html?tab=escala mostra somente a escala.
+  const ONDIS_ESCALA_SOMENTE = new URLSearchParams(location.search).get("tab") === "escala";
+  document.body.dataset.ondisSection = ONDIS_ESCALA_SOMENTE ? "escala" : "ponto";
+  if (ONDIS_ESCALA_SOMENTE) {
+    document.title = "ONDIS — Escalas";
+    document.addEventListener("DOMContentLoaded", () => {
+      const nomeModulo = document.querySelector("header .brand h1 span");
+      if (nomeModulo) nomeModulo.textContent = "ESCALAS";
+    });
+  }
+</script>
 
 <div class="loading show" id="loadingScreen"><div class="spinner"></div><div id="loadingMsg">Carregando...</div></div>
 
@@ -140,7 +153,7 @@
     <div class="pc-intro-aside"><span class="pc-pill" id="pontoConnection"><span class="pc-dot"></span> Sincronização Firebase</span><span class="pc-hero-note">Registros organizados por colaborador e loja</span></div>
   </section>
   <div class="tabs" role="tablist" aria-label="Seções do ponto">
-    <button class="tab" id="tabEscala" onclick="showTab('escala')">Escala 5×2</button>
+    <button class="tab" id="tabEscala" onclick="showTab('escala')">Escalas</button>
     <button class="tab active" id="tabBater" onclick="showTab('bater')">Registrar ponto</button>
     <button class="tab" id="tabHistorico" onclick="showTab('historico')">Meu histórico</button>
     <button class="tab" id="tabEquipe" onclick="showTab('equipe')" style="display:none">Equipe e relatórios</button>
@@ -148,10 +161,10 @@
   </div>
 
 
-  <!-- ESCALA MENSAL 5×2: por loja, somente leitura para funcionários -->
+  <!-- ESCALAS MENSAIS: por loja; somente leitura para funcionários -->
   <section id="viewEscala" class="sc-view" style="display:none" aria-label="Escala mensal de trabalho">
     <div class="sc-heading">
-      <div><span class="sc-kicker">PLANEJAMENTO DA EQUIPE</span><h2>Escala de trabalho <em>5×2</em></h2><p>Consulte sua jornada mensal, dias de trabalho e folgas. O gestor organiza e publica as escalas da loja.</p></div>
+      <div><span class="sc-kicker">PLANEJAMENTO DA EQUIPE</span><h2>Escalas <em>mensais</em></h2><p>Consulte sua jornada mensal, dias de trabalho e folgas. O gestor organiza e publica as escalas da loja.</p></div>
       <span class="sc-store" id="scLojaNome">Loja selecionada</span>
     </div>
     <div class="sc-toolbar">
@@ -159,17 +172,23 @@
       <label class="sc-field sc-month"><span>Mês de referência</span><input id="scMes" type="month" onchange="mudarMesEscala()"></label>
       <div class="sc-month-arrows" aria-label="Navegação mensal"><button type="button" class="sc-iconbtn" aria-label="Mês anterior" onclick="navegarMesEscala(-1)">‹</button><button type="button" class="sc-iconbtn" aria-label="Próximo mês" onclick="navegarMesEscala(1)">›</button></div>
     </div>
+    <div id="scCadastroManual" class="sc-manual-register" hidden>
+      <div class="sc-manual-description"><strong>Funcionário sem acesso ao ONDIS</strong><span>Inclua o nome do colaborador para planejar sua escala, mesmo sem conta ou login.</span></div>
+      <label class="sc-field" for="scNomeManual"><span>Nome completo</span><input type="text" id="scNomeManual" maxlength="100" autocomplete="off" placeholder="Nome do colaborador"></label>
+      <button type="button" id="scBtnCadastrarManual" class="sc-btn sc-outline" onclick="cadastrarColaboradorEscala()">Adicionar à escala</button>
+    </div>
     <div id="scMensagem" class="sc-message" role="status" aria-live="polite">Selecione um colaborador para visualizar a escala.</div>
     <div class="sc-summary" id="scResumo"></div>
     <div id="scGerencia" class="sc-editor-bar" hidden>
-      <div class="sc-editor-title"><strong>Planejar escala do mês</strong><small>Aplique o padrão 5×2, depois ajuste os dias individualmente antes de publicar.</small></div>
+      <div class="sc-editor-title"><strong>Planejar escala do mês</strong><small>Escolha os dias de folga e os horários. Você também pode ajustar cada data do mês antes de publicar.</small></div>
       <div class="sc-template-grid">
-        <label class="sc-field"><span>Folgas consecutivas</span><select id="scFolgaInicio"><option value="6">Sábado e domingo</option><option value="0">Domingo e segunda</option><option value="1">Segunda e terça</option><option value="2">Terça e quarta</option><option value="3">Quarta e quinta</option><option value="4">Quinta e sexta</option><option value="5">Sexta e sábado</option></select></label>
+        <label class="sc-field"><span>1ª folga semanal</span><select id="scFolgaInicio"><option value="" selected>Selecione o dia</option><option value="0">Domingo</option><option value="1">Segunda-feira</option><option value="2">Terça-feira</option><option value="3">Quarta-feira</option><option value="4">Quinta-feira</option><option value="5">Sexta-feira</option><option value="6">Sábado</option></select></label>
+        <label class="sc-field"><span>2ª folga semanal</span><select id="scFolgaFim"><option value="" selected>Selecione o dia</option><option value="6">Sábado</option><option value="0">Domingo</option><option value="1">Segunda-feira</option><option value="2">Terça-feira</option><option value="3">Quarta-feira</option><option value="4">Quinta-feira</option><option value="5">Sexta-feira</option></select></label>
         <label class="sc-field"><span>Entrada</span><input type="time" id="scPadEntrada" value="08:00"></label>
         <label class="sc-field"><span>Saída</span><input type="time" id="scPadSaida" value="18:00"></label>
         <label class="sc-field"><span>Início do intervalo</span><input type="time" id="scPadIniInt" value="12:00"></label>
         <label class="sc-field"><span>Fim do intervalo</span><input type="time" id="scPadFimInt" value="14:00"></label>
-        <button type="button" class="sc-btn sc-outline" onclick="aplicarPadraoEscala()">Aplicar 5×2</button>
+        <button type="button" class="sc-btn sc-outline" onclick="aplicarPadraoEscala()">Aplicar escala</button>
       </div>
     </div>
     <div class="sc-calendar-box">
@@ -400,7 +419,7 @@
 
     // Escala vinculada exclusivamente à loja selecionada.
     inicializarEscala();
-    if(new URLSearchParams(window.location.search).get("tab")==="escala") showTab("escala");
+    if(ONDIS_ESCALA_SOMENTE) showTab("escala");
 
     // pede localização
     pedirLocalizacao();
@@ -616,7 +635,7 @@
   }
 
 
-  // ===== ESCALA MENSAL 5×2 · dados isolados por loja =====
+  // ===== ESCALAS MENSAIS · dados isolados por loja =====
   let scPessoas=[],scUid="",scMes="",scDados={},scStatus="",scSelecionado="",scCarregando=false,scSalvando=false,scAlterado=false,scSerial=0;
   const SC_DIAS_SEMANA=["domingo","segunda-feira","terça-feira","quarta-feira","quinta-feira","sexta-feira","sábado"];
   const SC_MESES=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
@@ -653,11 +672,30 @@
         consultas.forEach(s=>s.forEach(docUser=>inserir(docUser.data(),docUser.id)));
       }catch(e){console.warn("Escala: lista de funcionários indisponível",e);scTexto(msgErro(e,"carregar os colaboradores"));}
     }
+    // Cadastro independente de contas Firebase, restrito a gestores desta loja.
+    // Usa a coleção pontoEscalas já autorizada e um documento de cadastro (mes="cadastro").
+    if(scEhGestor()) {
+      try {
+        const manuais=await getDocs(query(
+          collection(db,"stores",STORE_ID,"pontoEscalas"),where("mes","==","cadastro")
+        ));
+        manuais.forEach(snap=>{
+          const p=snap.data();
+          if(p.storeId!==STORE_ID || p.tipoCadastro!=="manual" || p.ativo===false ||
+             typeof p.uid!=="string" || !p.uid.startsWith("manual_") ||
+             typeof p.nome!=="string") return;
+          porUid.set(p.uid,{uid:p.uid,nome:p.nome.trim(),manual:true});
+        });
+      } catch(e) {
+        console.warn("Escala: falha ao carregar colaboradores manuais",e);
+        scTexto(msgErro(e,"consultar os colaboradores sem login"));
+      }
+    }
     inserir({...MY,storeId:STORE_ID},MY.uid);
     scPessoas=[...porUid.values()].sort((a,b)=>a.nome.localeCompare(b.nome,"pt-BR"));
     const sel=document.getElementById("scFuncionario");
-    sel.innerHTML=scPessoas.map(p=>`<option value="${esc(p.uid)}">${esc(p.nome)}</option>`).join("");
-    sel.disabled=false;
+    sel.innerHTML=scPessoas.map(p=>`<option value="${esc(p.uid)}">${esc(p.nome)}${p.manual?" (sem login)":""}</option>`).join("");
+    sel.disabled=!scEhGestor();
     if(!scPessoas.some(p=>p.uid===scUid))scUid=MY.uid;
     sel.value=scUid;
   }
@@ -669,9 +707,40 @@
     document.getElementById("scMes").value=scMes;
     document.getElementById("scGerencia").hidden=!scEhGestor();
     document.getElementById("scAcoes").hidden=!scEhGestor();
+    document.getElementById("scCadastroManual").hidden=!scEhGestor();
     document.getElementById("scLegendaEdicao").textContent=scEhGestor()?"Clique em um dia para ajustar horários e folgas.":"Sua escala publicada, mês a mês.";
     scBuscarPessoas().then(()=>carregarEscala());
   }
+  window.cadastrarColaboradorEscala=async function(){
+    if(!scEhGestor() || !STORE_ID) return;
+    const campo=document.getElementById("scNomeManual");
+    const botao=document.getElementById("scBtnCadastrarManual");
+    const nome=campo.value.trim().replace(/\s+/g," ");
+    if(nome.length<3 || nome.length>100){alert("Informe o nome completo do colaborador (3 a 100 caracteres).");campo.focus();return;}
+    if(scPessoas.some(p=>p.nome.toLocaleLowerCase("pt-BR")===nome.toLocaleLowerCase("pt-BR")) &&
+       !confirm("Já existe um colaborador com este nome. Cadastrar outra pessoa com o mesmo nome?"))return;
+    if(!scProtegerTroca())return;
+    if(!window.crypto?.randomUUID){alert("Abra o ONDIS usando HTTPS para cadastrar colaboradores com segurança.");return;}
+    const uid="manual_"+crypto.randomUUID().replace(/-/g,"");
+    botao.disabled=true;
+    try {
+      // Registro-base da equipe, separado das escalas mensais.
+      await setDoc(doc(db,"stores",STORE_ID,"pontoEscalas",uid+"_cadastro"),{
+        uid, mes:"cadastro", storeId:STORE_ID, nome, tipoCadastro:"manual", ativo:true,
+        dias:{}, status:"rascunho", updatedBy:MY.uid, updatedAt:serverTimestamp()
+      });
+      scUid=uid;
+      scAlterado=false;
+      campo.value="";
+      await scBuscarPessoas();
+      await carregarEscala();
+      scTexto("Colaborador adicionado à loja. Monte a escala e publique quando estiver pronta.");
+    } catch(e) {
+      console.error("Escala: não foi possível cadastrar colaborador",e);
+      scTexto(msgErro(e,"adicionar colaborador")+" Confira a permissão da coleção pontoEscalas.");
+    } finally {botao.disabled=false;}
+  };
+
   window.trocarFuncionarioEscala=function(){
     const s=document.getElementById("scFuncionario"),novo=s.value;
     if(!scEhGestor() && novo!==MY.uid){s.value=MY.uid;return;}
@@ -709,7 +778,7 @@
           scStatus=registro.status||"rascunho";
         }
       }
-      scTexto(scStatus?(scStatus==="publicada"?"Escala publicada para consulta.":"Rascunho: somente os gestores podem visualizar."):(scEhGestor()?"Sem escala neste mês. Aplique o padrão 5×2 para começar.":"Seu gestor ainda não publicou a escala deste mês."));
+      scTexto(scStatus?(scStatus==="publicada"?"Escala publicada para consulta.":"Rascunho: somente os gestores podem visualizar."):(scEhGestor()?"Sem escala neste mês. Defina as folgas e aplique a escala para começar.":"Seu gestor ainda não publicou a escala deste mês."));
     }catch(e){if(seq!==scSerial)return;console.error("Escala:",e);scTexto(!scEhGestor() && /permission|insufficient/i.test(String(e?.code||e?.message||""))?"Escala ainda não publicada ou acesso não autorizado. Se o gestor já publicou, solicite uma verificação.":msgErro(e,"consultar a escala")+" Confira as regras da coleção pontoEscalas.");}
     finally{if(seq===scSerial){scCarregando=false;renderEscala();}}
   }
@@ -743,9 +812,15 @@
     const n=scMinutos({tipo:"trabalho",entrada:inicio,saida,intervaloInicio:pausaIni,intervaloFim:pausaFim});
     if(n<=0){alert("A jornada precisa ter duração positiva após descontar o intervalo.");return;}
     if(Object.keys(scDados).length && !confirm("Isso substituirá os horários deste mês na edição atual. Deseja continuar?"))return;
-    const folga=Number(document.getElementById("scFolgaInicio").value),dias={};
+    const folga1Valor=document.getElementById("scFolgaInicio").value;
+    const folga2Valor=document.getElementById("scFolgaFim").value;
+    const folga1=Number(folga1Valor),folga2=Number(folga2Valor);
+    if(folga1Valor===""||folga2Valor===""||!Number.isInteger(folga1)||folga1<0||folga1>6||!Number.isInteger(folga2)||folga2<0||folga2>6||folga1===folga2){
+      alert("Selecione dois dias diferentes para as folgas semanais.");return;
+    }
+    const dias={};
     for(let d=1;d<=scDiasNoMes();d++){
-      const wd=scData(d).getDay(),off=wd===folga||wd===(folga+1)%7;
+      const wd=scData(d).getDay(),off=wd===folga1||wd===folga2;
       dias[scDiaISO(d)]=off?{tipo:"folga"}:{tipo:"trabalho",entrada:inicio,saida,intervaloInicio:pausaIni,intervaloFim:pausaFim};
     }
     scDados=dias;scMarcaAlterado();renderEscala();
@@ -787,7 +862,7 @@
     scSalvando=true;document.querySelectorAll("#scAcoes button").forEach(b=>b.disabled=true);
     try{
       await setDoc(scRef(),{storeId:STORE_ID,uid:scUid,mes:scMes,nome:scNome(),dias:scDados,status:destino,updatedBy:MY.uid,updatedAt:serverTimestamp(),...(publicar?{publishedAt:serverTimestamp()}: {})});
-      scStatus=destino;scAlterado=false;scTexto(publicar?"Escala publicada! O funcionário já pode consultar os horários do mês.":"Rascunho salvo. Somente gestores podem visualizar.");renderEscala();
+      scStatus=destino;scAlterado=false;scTexto(publicar?(scUid.startsWith("manual_")?"Escala publicada e salva para consulta pelo gestor. Colaboradores sem login precisam de acesso supervisionado ou de um canal seguro específico.":"Escala publicada! O funcionário com login já pode consultar os horários do mês."):"Rascunho salvo. Somente gestores podem visualizar.");renderEscala();
     }catch(e){console.error("Salvar escala:",e);scTexto(msgErro(e,"salvar a escala")+" Confira as regras da coleção pontoEscalas.");}
     finally{scSalvando=false;document.querySelectorAll("#scAcoes button").forEach(b=>b.disabled=false);}
   };
@@ -795,6 +870,8 @@
   function renderTudo(){ renderHoje(); renderHistorico(); if(MY.role==="admin"||MY.role==="superadmin"){ renderEquipe(); renderRelatorio(); } renderOcorrencias(); }
 
   window.showTab=function(t){
+    if(ONDIS_ESCALA_SOMENTE && t!=="escala")return;
+    if(!ONDIS_ESCALA_SOMENTE && t==="escala")return;
     ["escala","bater","historico","equipe","config"].forEach(x=>{
       const v=document.getElementById("view"+x.charAt(0).toUpperCase()+x.slice(1));
       const b=document.getElementById("tab"+x.charAt(0).toUpperCase()+x.slice(1));

@@ -286,7 +286,7 @@ html body[data-ondis-refresh="timeclock"] > header:not(.crm-topbar):not(.top) .b
 }
 
 
-/* ONDIS · Escala mensal 5x2 — usa a página Ponto existente; sem alterar outros módulos. */
+/* ONDIS · Escalas mensais — utiliza o módulo de jornada existente. */
 body[data-ondis-refresh="timeclock"] #viewEscala { color:#1c2b43; }
 body[data-ondis-refresh="timeclock"] #viewEscala [hidden] {display:none!important}
 body[data-ondis-refresh="timeclock"] .sc-heading {display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin:2px 0 20px}
@@ -316,7 +316,7 @@ body[data-ondis-refresh="timeclock"] .sc-editor-bar {padding:18px 20px;margin-bo
 body[data-ondis-refresh="timeclock"] .sc-editor-title {display:flex;flex-direction:column;gap:4px;margin-bottom:14px}
 body[data-ondis-refresh="timeclock"] .sc-editor-title strong {font-size:14px;color:#81223d}
 body[data-ondis-refresh="timeclock"] .sc-editor-title small {font-size:11px;color:#796c7d}
-body[data-ondis-refresh="timeclock"] .sc-template-grid {display:grid;grid-template-columns:1.6fr repeat(4,1fr) auto;align-items:end;gap:9px}
+body[data-ondis-refresh="timeclock"] .sc-template-grid {display:grid;grid-template-columns:repeat(2,minmax(125px,1.25fr)) repeat(4,minmax(105px,1fr)) auto;align-items:end;gap:9px}
 body[data-ondis-refresh="timeclock"] .sc-btn {min-height:41px;padding:9px 15px;border:1px solid #e0e5ee;border-radius:11px;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap;transition:filter .15s}
 body[data-ondis-refresh="timeclock"] .sc-btn:disabled {opacity:.55;cursor:not-allowed}
 body[data-ondis-refresh="timeclock"] .sc-btn:hover:not(:disabled) {filter:brightness(.96)}
@@ -363,3 +363,26 @@ body[data-ondis-refresh="timeclock"] .sc-day-actions {display:flex;gap:9px;justi
 body[data-ondis-refresh="timeclock"] .sc-legal-note {font-size:11px;color:#7a8799;margin:15px 2px 0;line-height:1.65}
 @media(max-width:1050px){body[data-ondis-refresh="timeclock"] .sc-template-grid {grid-template-columns:repeat(3,minmax(0,1fr))}body[data-ondis-refresh="timeclock"] .sc-template-grid>.sc-btn {grid-column:span 3}body[data-ondis-refresh="timeclock"] .sc-day-fields {grid-template-columns:repeat(3,minmax(0,1fr))}body[data-ondis-refresh="timeclock"] .sc-day-fields .sc-note {grid-column:span 3}}
 @media(max-width:720px){body[data-ondis-refresh="timeclock"] .sc-toolbar {padding:14px}body[data-ondis-refresh="timeclock"] .sc-month{flex:1 1 180px}body[data-ondis-refresh="timeclock"] .sc-summary{grid-template-columns:repeat(2,minmax(0,1fr))}body[data-ondis-refresh="timeclock"] .sc-editor-bar{padding:15px}body[data-ondis-refresh="timeclock"] .sc-template-grid{grid-template-columns:repeat(2,minmax(0,1fr))}body[data-ondis-refresh="timeclock"] .sc-template-grid>.sc-btn{grid-column:span 2}body[data-ondis-refresh="timeclock"] .sc-weekdays {display:none}body[data-ondis-refresh="timeclock"] .sc-days{grid-template-columns:repeat(1,minmax(0,1fr));gap:1px}body[data-ondis-refresh="timeclock"] .sc-day {min-height:0;padding:13px 15px;display:grid;grid-template-columns:85px 1fr 1fr;align-items:center;gap:6px}body[data-ondis-refresh="timeclock"] .sc-blank {display:none}body[data-ondis-refresh="timeclock"] .sc-day-tag {justify-self:start}body[data-ondis-refresh="timeclock"] .sc-day-extra{grid-column:2/4}body[data-ondis-refresh="timeclock"] .sc-calendar-head{padding:15px}body[data-ondis-refresh="timeclock"] .sc-day-fields {grid-template-columns:repeat(2,minmax(0,1fr))}body[data-ondis-refresh="timeclock"] .sc-day-fields .sc-note {grid-column:span 2}}
+
+/* ONDIS · Separação entre Escala e Ponto (no arquivo CSS original). */
+body[data-ondis-section="escala"] .pc-intro,
+body[data-ondis-section="escala"] .tabs,
+body[data-ondis-section="escala"] #viewBater,
+body[data-ondis-section="escala"] #viewHistorico,
+body[data-ondis-section="escala"] #viewEquipe,
+body[data-ondis-section="escala"] #viewConfig {display:none!important;}
+body[data-ondis-section="ponto"] #tabEscala,
+body[data-ondis-section="ponto"] #viewEscala {display:none!important;}
+body[data-ondis-section="escala"] #viewEscala {display:block;}
+body[data-ondis-refresh="timeclock"] .sc-manual-register {
+  display:flex;align-items:end;gap:13px;flex-wrap:wrap;margin:0 0 16px;
+  padding:17px 19px;background:#fff;border:1px solid #e9d9e0;border-radius:17px;
+  box-shadow:0 6px 20px rgba(43,30,47,.035);
+}
+body[data-ondis-refresh="timeclock"] .sc-manual-register[hidden] {display:none!important;}
+body[data-ondis-refresh="timeclock"] .sc-manual-description {display:flex;flex-direction:column;gap:4px;flex:1 1 220px;}
+body[data-ondis-refresh="timeclock"] .sc-manual-description strong {font-weight:850;font-size:13px;color:#86213d;}
+body[data-ondis-refresh="timeclock"] .sc-manual-description span {font-size:12px;color:#748197;line-height:1.5;}
+body[data-ondis-refresh="timeclock"] .sc-manual-register .sc-field {flex:1 1 210px;}
+body[data-ondis-refresh="timeclock"] .sc-manual-register .sc-btn {flex:0 0 auto;}
+@media(max-width:670px) {body[data-ondis-refresh="timeclock"] .sc-manual-register .sc-btn {width:100%;}}
