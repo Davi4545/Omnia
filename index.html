@@ -1058,7 +1058,7 @@ body{ background-attachment: fixed; }
 }
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
-<link href="./ondis-premium.css?v=13.5-liga-ondis" rel="stylesheet"/>
+<link href="./ondis-premium.css?v=13.6-avatar-ranking" rel="stylesheet"/>
 <script src="./ondis-premium.js?v=13.3"></script>
 <script>document.documentElement.classList.add("modsPending");setTimeout(function(){document.documentElement.classList.remove("modsPending");},6000);</script>
 
@@ -3999,7 +3999,7 @@ body{ background-attachment: fixed; }
         const actual=rows.indexOf(r)+1, s=r.seller||{}, name=s.name||"Vendedor";
         const photo=s.photo?`<img src="${s.photo}" alt="${name}">`:`<b>${name.split(/\s+/).slice(0,2).map(x=>x[0]).join("")}</b>`;
         const medal=actual===1?"👑":actual===2?"2º":"3º";
-        return `<div class="rankPodiumPerson p${actual}"><div class="rankPodiumAvatar">${actual===1?'<span class="rankPodiumCrown">♛</span>':""}${photo}<i>${medal}</i></div><strong>${name}</strong><span>${formatMoney(r.revenue)}</span><small>${r.pct.toFixed(1)}% da meta</small><div class="rankPodiumBase"><em>${actual===1?"Líder do mês":actual+"º lugar"}</em></div></div>`;
+        return `<div class="rankPodiumPerson p${actual}"><div class="rankPodiumAvatar">${actual===1?'<span class="rankPodiumCrown">♛</span>':""}<span class="rankPodiumPhoto">${photo}</span><i>${medal}</i></div><strong>${name}</strong><span>${formatMoney(r.revenue)}</span><small>${r.pct.toFixed(1)}% da meta</small><div class="rankPodiumBase"><em>${actual===1?"Líder do mês":actual+"º lugar"}</em></div></div>`;
       }).join("")}</div>`:`<div class="rankEmpty">O pódio aparece quando houver vendas no período.</div>`;
     }
 
