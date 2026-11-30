@@ -78,6 +78,32 @@
   #viewBater .pfPunchAction:disabled{opacity:.55;cursor:not-allowed}
   #viewBater.pfRequired #pfManualLabel,#viewBater.pfRequired .pontoBtns{display:none!important}
   @media(max-width:670px){#viewBater .pfPunchCard{flex-wrap:wrap}#viewBater .pfPunchAction{flex:0 0 100%}}
+
+  /* ONDIS | Ocorrências de ponto (isolado dos módulos existentes). */
+  #viewBater .pc-issue-trigger {margin-top:18px;padding:16px 18px;display:flex;gap:14px;align-items:center;justify-content:space-between;border:1px solid #ead3dc;background:#fff8fa;border-radius:16px;text-align:left}
+  #viewBater .pc-issue-trigger strong{font-size:13px;font-weight:850;color:#641c31;display:block;margin-bottom:4px}
+  #viewBater .pc-issue-trigger p{font-size:12px;color:#705f68;line-height:1.5;max-width:590px}
+  .pc-issue-btn{padding:11px 17px;border-radius:10px;border:1px solid #ad183b;background:#ad183b;color:white;font-weight:800;font-size:13px;cursor:pointer;white-space:nowrap}
+  .pc-issue-btn.secondary{border-color:#dfbec8;background:#fff;color:#8c1839}
+  .pc-issue-btn:disabled{opacity:.55;cursor:wait}
+  .pc-issue-card{border:1px solid rgba(128,40,68,.16);border-radius:14px;padding:14px 16px;margin-top:10px;background:rgba(249,250,252,.88);display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}
+  .pc-issue-card strong{color:#23283a;font-size:14px}
+  .pc-issue-card p{color:#697388;font-size:12px;line-height:1.5;margin-top:4px}
+  .pc-issue-card .pc-issue-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .pc-issue-tag{font-size:11px;font-weight:800;border-radius:999px;padding:5px 10px;border:1px solid #efc5cf;background:#fff1f3;color:#951b40;display:inline-flex;align-items:center;gap:5px}
+  .pc-issue-tag.done{background:#e9f8f0;border-color:#b3e7cb;color:#187447}
+  .pc-issue-tag.closed{background:#f1f4f8;border-color:#dce1e9;color:#526071}
+  .pc-issue-box-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+  .pc-issue-box-head h2{margin:0;font-size:16px}
+  #modalPonto .pc-issue-linked{margin-bottom:12px;padding:12px;border:1px solid #e8bfd0;border-radius:12px;background:#fff4f7;color:#6f203b;font-size:12px;line-height:1.5}
+  #modalPonto .pc-issue-linked[hidden]{display:none!important}
+  #modalOcorrenciaPonto textarea,#modalOcorrenciaPonto select{width:100%;background:#fff;color:#242e3c;border:1px solid #d7dce6;padding:11px;border-radius:10px;font:inherit}
+  #modalOcorrenciaPonto textarea{resize:vertical;min-height:85px}
+  #modalOcorrenciaPonto .modal{background:#fff;color:#202c3b;box-shadow:0 22px 65px rgba(15,23,42,.20)}
+  #modalOcorrenciaPonto .field label{color:#596477}
+  #modalOcorrenciaPonto .pc-issue-hint{font-size:12px;line-height:1.5;color:#58667c;margin:0 0 14px}
+  @media(max-width:670px){#viewBater .pc-issue-trigger{flex-wrap:wrap}#viewBater .pc-issue-trigger button{width:100%}}
+
 </style>
 <link href="./ondis-premium.css?v=13.3" rel="stylesheet"/>
 <script src="./ondis-premium.js?v=13.3"></script>
@@ -141,6 +167,11 @@
         <button class="pontoBtn" id="btnRetorno" onclick="baterPonto('retorno')"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2 6"/><path d="M20 4v7h-7"/></svg></span>Retorno</button>
         <button class="pontoBtn" id="btnSaida" onclick="baterPonto('saida')"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4"/><path d="M5 20h14"/></svg></span>Saída</button>
       </div>
+      <section class="pc-issue-trigger" aria-label="Falha ao bater ponto">
+        <div><strong>Não conseguiu registrar seu ponto?</strong><p>Comunique o problema ao gestor. O aviso fica registrado com data e hora e não substitui a marcação.</p></div>
+        <button type="button" class="pc-issue-btn" id="btnAbrirOcorrencia" onclick="abrirOcorrenciaPonto()">Erro ao bater ponto</button>
+      </section>
+      <div id="pcIssueStatus" role="status" aria-live="polite"></div>
     </div>
 
     <div class="card pc-day-card">
@@ -165,10 +196,20 @@
       <div class="kpis" id="histKpis"></div>
       <div id="histTabela"></div>
     </div>
+    <section class="card" aria-label="Meus problemas de registro">
+      <div class="pc-issue-box-head"><h2>Ocorrências de ponto</h2><span class="pc-issue-tag" id="pcMyIssueCount">0 solicitações</span></div>
+      <p class="hint" style="text-align:left;padding:0 0 10px">Acompanhe os avisos enviados ao gestor, com o motivo, a data de abertura e o resultado da análise.</p>
+      <div id="pcMyIssues"></div>
+    </section>
   </div>
 
   <!-- EQUIPE (admin) -->
   <div id="viewEquipe" style="display:none">
+    <section class="card" aria-label="Avisos de erro no ponto">
+      <div class="pc-issue-box-head"><h2>Solicitações de correção de ponto</h2><span class="pc-issue-tag" id="pcPendingIssueCount">0 pendentes</span></div>
+      <p class="hint" style="text-align:left;padding:0 0 10px">Ocorrências enviadas por funcionários. Analise antes de ajustar os horários. Cada decisão ficará vinculada ao histórico.</p>
+      <div id="pcManagerIssues"></div>
+    </section>
     <div class="card">
       <div class="cardHead">
         <h2><span class="onx-title-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>Equipe — situação do dia</h2>
@@ -211,7 +252,7 @@
   import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
   import { getAuth, onAuthStateChanged, signOut }
     from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
-  import { getFirestore, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, collection, onSnapshot, runTransaction }
+  import { getFirestore, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, collection, onSnapshot, runTransaction, query, where, serverTimestamp }
     from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
 
   const firebaseConfig = {
@@ -230,6 +271,9 @@
 
   let MY=null, STORE_ID=null, LOJA_NOME="", PONTOS=[], pontoRef=null, CONFIG={entrada:"08:00",saida:"18:00",tolerancia:10,carga:8}, minhaLoc=null;
   let gravandoPonto = false;
+  // Ocorrências são diferentes de registros de ponto. Não criam marcações automáticas.
+  let OCORRENCIAS = [], ocorrenciasRef = null, ocorrenciaEmEdicao = null;
+  let enviandoOcorrencia = false, ouvindoOcorrencias = null, ocorrenciasErro = false;
 
   function showLoading(m){ document.getElementById("loadingScreen").classList.add("show"); document.getElementById("loadingMsg").textContent=m||"Carregando..."; }
   function hideLoading(){ document.getElementById("loadingScreen").classList.remove("show"); }
@@ -312,6 +356,23 @@
 
     // escuta pontos da loja
     pontoRef = collection(db,"stores",STORE_ID,"ponto");
+    ocorrenciasRef = collection(db,"stores",STORE_ID,"pontoOcorrencias");
+    if(ouvindoOcorrencias) ouvindoOcorrencias();
+    // Funcionário só consulta seus próprios avisos; gestores veem a fila da loja.
+    const consultaOcorrencias = ehAdmin ? ocorrenciasRef : query(ocorrenciasRef, where("uid","==",user.uid));
+    ouvindoOcorrencias = onSnapshot(consultaOcorrencias, (snap)=>{
+      OCORRENCIAS=snap.docs.map(d=>({id:d.id,...d.data()}));
+      ocorrenciasErro=false;
+      renderOcorrencias();
+    },(error)=>{
+      console.warn("Ocorrências indisponíveis: requer regras do Firestore",error);
+      ocorrenciasErro=true;
+      const aviso="A consulta às ocorrências ainda não foi liberada pelas regras do Firestore.";
+      const minhas=document.getElementById("pcMyIssues");
+      const gestores=document.getElementById("pcManagerIssues");
+      if(minhas) minhas.textContent=aviso;
+      if(gestores && ehAdmin) gestores.textContent=aviso;
+    });
 
     // Facial integrado à jornada: configurações carregadas também para vendedores.
     if(window.PontoFacial){
@@ -396,7 +457,114 @@
     }
   };
 
-  function renderTudo(){ renderHoje(); renderHistorico(); if(MY.role==="admin"||MY.role==="superadmin"){ renderEquipe(); renderRelatorio(); } }
+  // ===== OCORRÊNCIAS DE PONTO / SOLICITAÇÕES DE CORREÇÃO =====
+  const TIPOS_OC={entrada:"Entrada",intervalo:"Intervalo",retorno:"Retorno",saida:"Saída"};
+  const FALHAS_OC={camera:"Câmera com problema",reconhecimento:"Falha no reconhecimento",conexao:"Conexão/sistema",marcacao:"Marcação não confirmada",outro:"Outro problema"};
+  const STATUS_OC={pendente:"Aguardando gestor",corrigida:"Corrigida pelo gestor",analisada_sem_ajuste:"Analisada sem ajuste"};
+  function dataOc(s){return typeof s==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(s)?s.split("-").reverse().join("/"):"—";}
+  function fmtOc(s){const d=s?.toDate?.()||(s?new Date(s):null);return d&&!isNaN(d.getTime())?d.toLocaleString("pt-BR"):"—";}
+  function proximaOc(){const m=meuRegistroHoje()?.marcacoes||{};return !m.entrada?"entrada":!m.intervalo?"intervalo":!m.retorno?"retorno":"saida";}
+  function statusOc(v){return v==="corrigida"?"done":v==="pendente"?"":"closed";}
+  function cardOc(o,gestor){
+    const actions=gestor&&o.status==="pendente"?`<div class="pc-issue-actions"><button type="button" class="pc-issue-btn" data-oc-action="corrigir" data-oc-id="${esc(o.id)}">Analisar / corrigir</button><button type="button" class="pc-issue-btn secondary" data-oc-action="encerrar" data-oc-id="${esc(o.id)}">Encerrar sem ajuste</button></div>`:"";
+    const motivo=FALHAS_OC[o.motivo]||"Problema informado";
+    const decisao=o.decisao?`<p><strong>Resposta do gestor:</strong> ${esc(o.decisao.motivo||"—")}${o.decisao.em?" · "+esc(fmtOc(o.decisao.em)):""}</p>`:"";
+    return `<article class="pc-issue-card"><div><strong>${gestor?esc(o.nome||"Colaborador")+" · ":""}${esc(TIPOS_OC[o.tipo]||"Marcação")} · ${esc(dataOc(o.data))}</strong><p>Aviso: ${esc(fmtOc(o.criadoEmServidor||o.criadoEmCliente))} · ${esc(motivo)}</p><p>Protocolo: ${esc(o.id)}</p>${o.detalhes?`<p>${esc(o.detalhes)}</p>`:""}${decisao}</div><div class="pc-issue-actions"><span class="pc-issue-tag ${statusOc(o.status)}">${esc(STATUS_OC[o.status]||"Em análise")}</span>${actions}</div></article>`;
+  }
+  function renderOcorrencias(){
+    if(!MY||ocorrenciasErro)return;
+    const minhas=OCORRENCIAS.filter(o=>o.uid===MY.uid).sort((a,b)=>(b.criadoEmCliente||"").localeCompare(a.criadoEmCliente||""));
+    const mh=document.getElementById("pcMyIssues"),mc=document.getElementById("pcMyIssueCount");
+    if(mh) mh.innerHTML=minhas.length?minhas.map(o=>cardOc(o,false)).join(""):'<div class="hint">Nenhuma ocorrência comunicada.</div>';
+    if(mc) mc.textContent=minhas.length+" solicitações";
+    const ehAdmin=MY.role==="admin"||MY.role==="superadmin";
+    if(ehAdmin){
+      const pendentes=OCORRENCIAS.filter(o=>o.status==="pendente").sort((a,b)=>(a.criadoEmCliente||"").localeCompare(b.criadoEmCliente||""));
+      const mgr=document.getElementById("pcManagerIssues"),cnt=document.getElementById("pcPendingIssueCount");
+      if(mgr) mgr.innerHTML=pendentes.length?pendentes.map(o=>cardOc(o,true)).join(""):'<div class="hint">Nenhuma solicitação pendente.</div>';
+      if(cnt) cnt.textContent=pendentes.length+" pendente"+(pendentes.length===1?"":"s");
+      const equipeTab=document.getElementById("tabEquipe");
+      if(equipeTab) equipeTab.textContent=pendentes.length ? "Equipe e relatórios ("+pendentes.length+")" : "Equipe e relatórios";
+    }
+    const hoje=OCORRENCIAS.filter(o=>o.uid===MY.uid&&o.data===hojeStr()&&o.status==="pendente");
+    const statusEl=document.getElementById("pcIssueStatus");
+    if(statusEl)statusEl.textContent=hoje.length?"Você possui "+hoje.length+" ocorrência(s) aguardando análise do gestor.":"";
+  }
+  document.addEventListener("click",ev=>{
+    const btn=ev.target.closest("[data-oc-action][data-oc-id]");
+    if(!btn)return;
+    if(btn.dataset.ocAction==="corrigir") abrirAjusteDeOcorrencia(btn.dataset.ocId);
+    if(btn.dataset.ocAction==="encerrar") encerrarOcorrencia(btn.dataset.ocId);
+  });
+  window.abrirOcorrenciaPonto=function(){
+    if(!MY||!STORE_ID){alert("Carregue a loja antes de comunicar um problema.");return;}
+    document.getElementById("ocTipo").value=proximaOc();
+    document.getElementById("ocMotivo").value="camera";
+    document.getElementById("ocDetalhes").value="";
+    document.getElementById("modalOcorrenciaPonto").classList.add("show");
+  };
+  window.fecharOcorrenciaPonto=function(){if(enviandoOcorrencia)return;document.getElementById("modalOcorrenciaPonto").classList.remove("show");};
+  window.enviarOcorrenciaPonto=async function(){
+    if(enviandoOcorrencia)return;
+    if(!MY||!STORE_ID||!ocorrenciasRef){alert("O módulo ainda está carregando.");return;}
+    const tipo=document.getElementById("ocTipo").value;
+    const motivo=document.getElementById("ocMotivo").value;
+    const detalhes=document.getElementById("ocDetalhes").value.trim();
+    if(!TIPOS_OC[tipo]||!FALHAS_OC[motivo]||detalhes.length>500){alert("Verifique os dados da ocorrência.");return;}
+    const agora=new Date();
+    const registro=doc(ocorrenciasRef); // ID único, não sobrescreve marcações da jornada
+    enviandoOcorrencia=true;
+    const btn=document.getElementById("ocEnviar");btn.disabled=true;btn.textContent="Enviando...";
+    try{
+      await setDoc(registro,{
+        uid:MY.uid,nome:MY.name||MY.email||"Colaborador",storeId:STORE_ID,
+        data:hojeStr(),tipo,motivo,detalhes,status:"pendente",horaInformada:hhmm(agora),
+        criadoEmCliente:agora.toISOString(),criadoEmServidor:serverTimestamp(),
+        historico:[{acao:"comunicada",porUid:MY.uid,em:agora.toISOString()}]
+      });
+      document.getElementById("modalOcorrenciaPonto").classList.remove("show");
+      alert("Ocorrência registrada! Protocolo: "+registro.id+". O gestor poderá analisar e corrigir a jornada. O aviso não substitui a marcação.");
+      renderOcorrencias();
+    }catch(e){console.error(e);alert(msgErro(e,"comunicar o problema")+" Se as regras da coleção pontoOcorrencias ainda não estiverem publicadas, o aviso não será salvo. Informe também seu gestor por outro canal.");}
+    finally{enviandoOcorrencia=false;btn.disabled=false;btn.textContent="Enviar ao gestor";}
+  };
+  function abrirAjusteDeOcorrencia(id){
+    if(!(MY?.role==="admin"||MY?.role==="superadmin"))return;
+    const o=OCORRENCIAS.find(x=>x.id===id&&x.status==="pendente");
+    if(!o){alert("Solicitação não encontrada ou já analisada.");return;}
+    const atual=PONTOS.find(p=>p.uid===o.uid&&p.data===o.data);
+    ocorrenciaEmEdicao=id;
+    if(atual){abrirEditarPonto(atual.id);}else{
+      abrirAddPonto();
+      const sel=document.getElementById("epColaborador");
+      if(!Array.from(sel.options).some(x=>x.value===o.uid))sel.add(new Option(o.nome||o.uid,o.uid));
+      sel.value=o.uid;
+      document.getElementById("epData").value=o.data;
+    }
+    document.getElementById("epTitulo").textContent="Analisar ocorrência — "+(o.nome||"Colaborador");
+    document.getElementById("pcIssueLinked").textContent="Aviso em "+fmtOc(o.criadoEmServidor||o.criadoEmCliente)+". " +(FALHAS_OC[o.motivo]||"")+". Confira os horários com o colaborador antes de salvar; o aviso não equivale a uma batida.";
+    document.getElementById("pcIssueLinked").hidden=false;
+    document.getElementById("epMotivo").value="Correção após ocorrência de ponto: "+(FALHAS_OC[o.motivo]||"falha informada");
+  }
+  async function encerrarOcorrencia(id){
+    if(!(MY?.role==="admin"||MY?.role==="superadmin"))return;
+    const justificativa=prompt("Justifique o encerramento sem ajustar o ponto (mínimo de 10 caracteres):");
+    if(justificativa===null)return;
+    const motivo=justificativa.trim();
+    if(motivo.length<10){alert("Informe uma justificativa com pelo menos 10 caracteres.");return;}
+    try{
+      await runTransaction(db,async tx=>{
+        const ref=doc(ocorrenciasRef,id),snap=await tx.get(ref);
+        if(!snap.exists()||snap.data().status!=="pendente")throw Object.assign(new Error("Solicitação já foi analisada."),{isFlow:true});
+        const o=snap.data();
+        tx.update(ref,{status:"analisada_sem_ajuste",atualizadoEmServidor:serverTimestamp(),
+          decisao:{porUid:MY.uid,porNome:MY.name||MY.email||"",em:new Date().toISOString(),motivo},
+          historico:[...(o.historico||[]),{acao:"encerrada_sem_ajuste",porUid:MY.uid,em:new Date().toISOString()}]});
+      });
+    }catch(e){alert(e.isFlow?e.message:msgErro(e,"encerrar a ocorrência"));}
+  }
+
+  function renderTudo(){ renderHoje(); renderHistorico(); if(MY.role==="admin"||MY.role==="superadmin"){ renderEquipe(); renderRelatorio(); } renderOcorrencias(); }
 
   window.showTab=function(t){
     ["bater","historico","equipe","config"].forEach(x=>{
@@ -541,6 +709,7 @@
     const m = reg.marcacoes||{};
     document.getElementById("epTitulo").textContent = "Editar ponto — " + (reg.nome||"");
     document.getElementById("epMotivo").value = "";
+    if(!ocorrenciaEmEdicao) document.getElementById("pcIssueLinked").hidden=true;
     document.getElementById("epNomeWrap").style.display = "none"; // nome fixo ao editar
     document.getElementById("epData").value = reg.data || hojeStr();
     document.getElementById("epData").disabled = true; // não muda a data ao editar
@@ -556,6 +725,7 @@
     pontoEditId = null;
     document.getElementById("epTitulo").textContent = "Adicionar ponto";
     document.getElementById("epMotivo").value = "";
+    if(!ocorrenciaEmEdicao) document.getElementById("pcIssueLinked").hidden=true;
     document.getElementById("epNomeWrap").style.display = "block";
     // popula o select de colaboradores (pessoas que já têm algum registro na loja)
     const nomes = {};
@@ -572,7 +742,11 @@
     document.getElementById("modalPonto").classList.add("show");
   };
 
-  window.fecharPonto=function(){ document.getElementById("modalPonto").classList.remove("show"); };
+  window.fecharPonto=function(){
+    document.getElementById("modalPonto").classList.remove("show");
+    ocorrenciaEmEdicao=null;
+    document.getElementById("pcIssueLinked").hidden=true;
+  };
   window.abrirHistoricoAjustes=function(id){
     if(!(MY?.role==="admin"||MY?.role==="superadmin")) return;
     const reg=PONTOS.find(p=>p.id===id);
@@ -631,6 +805,12 @@
       await runTransaction(db,async transaction=>{
         const ref=doc(pontoRef,id);
         const snap=await transaction.get(ref);
+        const issueRef=ocorrenciaEmEdicao ? doc(ocorrenciasRef, ocorrenciaEmEdicao) : null;
+        const issueSnap=issueRef ? await transaction.get(issueRef) : null;
+        if(issueRef){
+          if(!issueSnap.exists() || issueSnap.data().status!=="pendente") throw Object.assign(new Error("A solicitação foi alterada. Atualize a página."),{isFlow:true});
+          if(issueSnap.data().uid!==uid || issueSnap.data().data!==dia) throw Object.assign(new Error("A solicitação não corresponde a este colaborador e dia."),{isFlow:true});
+        }
         if(!registroAntigo && snap.exists()){
           const e=new Error("Já existe ponto deste colaborador neste dia. Edite o registro existente."); e.isFlow=true; throw e;
         }
@@ -645,12 +825,23 @@
         const marcacoes={};
         for(const [campo,hora] of Object.entries(horas)){
           const valor=marcacaoDe(hora,dia,m[campo]);
-          if(valor) marcacoes[campo]=valor;
+          if(valor){
+            if(issueRef && m[campo]?.hora===hora) marcacoes[campo]=m[campo];
+            else marcacoes[campo]=issueRef ? {...valor, metodo:"manual-gestor", origemOcorrencia:ocorrenciaEmEdicao} : valor;
+          }
         }
         const resumo=marc=>Object.fromEntries(Object.entries(marc||{}).map(([k,v])=>[k,v?.hora||""]));
         const auditoria=Array.isArray(dados.auditoriaCorrecoes)?dados.auditoriaCorrecoes.slice():[];
-        auditoria.push({em:new Date().toISOString(),porUid:MY.uid,porNome:MY.name||MY.email||"",motivo,antes:resumo(m),depois:resumo(marcacoes)});
+        auditoria.push({em:new Date().toISOString(),porUid:MY.uid,porNome:MY.name||MY.email||"",motivo,antes:resumo(m),depois:resumo(marcacoes),origemOcorrencia:ocorrenciaEmEdicao||null});
         transaction.set(ref,{...dados,id,uid,nome,data:dia,storeId:STORE_ID,marcacoes,atualizadoEm:new Date().toISOString(),editadoPor:MY.name||MY.email||"",auditoriaCorrecoes:auditoria});
+        if(issueRef){
+          const antes=issueSnap.data();
+          transaction.update(issueRef,{
+            status:"corrigida",atualizadoEmServidor:serverTimestamp(),
+            decisao:{porUid:MY.uid,porNome:MY.name||MY.email||"",em:new Date().toISOString(),motivo,registroId:id},
+            historico:[...(antes.historico||[]),{acao:"corrigida",porUid:MY.uid,em:new Date().toISOString(),registroId:id}]
+          });
+        }
       });
       fecharPonto();
     }catch(e){ console.error(e); alert(e.isFlow?e.message:msgErro(e,"salvar o ponto")); }
@@ -724,6 +915,37 @@
   };
 </script>
 
+<!-- AVISO DE FALHA DE PONTO: não registra automaticamente uma marcação -->
+<div class="modalBack" id="modalOcorrenciaPonto">
+  <div class="modal" style="max-width:500px" role="dialog" aria-modal="true" aria-labelledby="ocTitulo">
+    <div class="cardHead"><h2 id="ocTitulo">Informar erro ao bater ponto</h2><button type="button" class="btn" onclick="fecharOcorrenciaPonto()">Fechar</button></div>
+    <p class="pc-issue-hint">Seu gestor receberá uma solicitação na fila da loja. Registraremos o instante do aviso, mas ele <strong>não será contabilizado como ponto</strong> até a análise.</p>
+    <div class="field"><label for="ocTipo">Qual marcação você tentou fazer?</label>
+      <select id="ocTipo" required>
+        <option value="entrada">Entrada</option><option value="intervalo">Início do intervalo</option>
+        <option value="retorno">Retorno do intervalo</option><option value="saida">Saída</option>
+      </select>
+    </div>
+    <div class="field"><label for="ocMotivo">O que aconteceu?</label>
+      <select id="ocMotivo" required>
+        <option value="camera">Câmera não abriu / falhou</option>
+        <option value="reconhecimento">Rosto não foi reconhecido</option>
+        <option value="conexao">Sem conexão / sistema indisponível</option>
+        <option value="marcacao">Marcação não foi confirmada</option>
+        <option value="outro">Outro problema</option>
+      </select>
+    </div>
+    <div class="field"><label for="ocDetalhes">Descreva o problema (opcional)</label>
+      <textarea id="ocDetalhes" maxlength="500" rows="3" placeholder="Explique o que ocorreu, sem informar senhas ou dados sensíveis."></textarea>
+    </div>
+    <p class="pc-issue-hint" id="ocHoraInfo">Data e hora do aviso serão registradas automaticamente ao enviar.</p>
+    <div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap">
+      <button type="button" class="pc-issue-btn secondary" onclick="fecharOcorrenciaPonto()">Cancelar</button>
+      <button type="button" class="pc-issue-btn" id="ocEnviar" onclick="enviarOcorrenciaPonto()">Enviar ao gestor</button>
+    </div>
+  </div>
+</div>
+
 <!-- HISTÓRICO DE AJUSTES ADMINISTRATIVOS -->
 <div class="modalBack" id="modalHistoricoAjustes">
   <div class="modal" style="max-width:740px">
@@ -740,6 +962,7 @@
       <h2 id="epTitulo" style="font-size:18px;font-weight:900">Editar ponto</h2>
       <button class="btn" onclick="fecharPonto()">✕</button>
     </div>
+    <div id="pcIssueLinked" class="pc-issue-linked" hidden></div>
     <div class="field" id="epNomeWrap" style="display:none">
       <label>Colaborador</label>
       <select id="epColaborador"></select>
