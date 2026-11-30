@@ -569,6 +569,8 @@
     #pfCadastro .pfRow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
     #pfCadastro label.pfCons{display:flex;gap:10px;align-items:flex-start;font-size:13px;line-height:1.45;margin-top:10px}
     #pfCadastro label.pfCons input{margin-top:3px;width:18px;height:18px;flex:0 0 auto}
+    #pfCadastro .pfCapPreviewState{position:absolute;inset:0;display:grid;place-items:center;padding:25px;background:#10131a;color:#f4f6fb;text-align:center;font-size:14px;line-height:1.5;pointer-events:none}
+    #pfCadastro .pfCapPreviewState[hidden]{display:none!important}
     `;
     document.head.appendChild(st);
   }
@@ -623,41 +625,95 @@
   ];
   const TEXTO_CONSENTIMENTO = "Autorizo o uso do meu rosto (dado biométrico) exclusivamente para registro de ponto nesta loja, ciente de que posso revogar a autorização e solicitar a exclusão desses dados a qualquer momento.";
   let CAP = null;
+  let capturaCameraSeq = 0;
+
+  function erroCameraCadastro(e){
+    const nome = (e && e.name) || "";
+    if(nome === "NotAllowedError" || nome === "PermissionDeniedError" || nome === "SecurityError")
+      return "Permita o acesso à câmera nas configurações deste site e tente novamente.";
+    if(nome === "NotFoundError" || nome === "DevicesNotFoundError")
+      return "Nenhuma câmera foi encontrada. Confira a conexão e o dispositivo selecionado.";
+    if(nome === "NotReadableError" || nome === "TrackStartError")
+      return "A câmera está ocupada ou indisponível. Feche outros aplicativos que possam estar usando-a.";
+    return (e && e.message) || "Não foi possível iniciar a câmera. Tente novamente.";
+  }
 
   function pararCaptura(){
+    capturaCameraSeq++;
     if(CAP){ CAP.ativo = false; clearTimeout(CAP.timer); }
     fecharCamera(); CAP = null;
   }
 
   function iniciarCaptura(pessoa){
+    pararCaptura(); // Nunca reutilizar stream ou captura de outro cadastro.
     const box = document.querySelector("#pfCadastro .pfBox"); if(!box) return;
     box.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><h2>📷 ${esc(pessoa.nome)}</h2><button class="btn" id="pfCapVoltar">← Voltar</button></div>
       <label class="pfCons"><input type="checkbox" id="pfConsent"/><span>${esc(TEXTO_CONSENTIMENTO)}<br><b>Confirmo que a pessoa autorizou.</b></span></label>
-      <div class="pfCamC"><video id="pfCapVideo" autoplay playsinline muted></video></div>
+      <div class="pfCamC"><video id="pfCapVideo" autoplay playsinline muted></video><div class="pfCapPreviewState" id="pfCapPreviewState">Marque a autorização para ligar a câmera.</div></div>
       <div class="pfBarra"><i id="pfCapBarra"></i></div>
-      <div class="pfPasso" id="pfCapPasso">Marque a autorização para começar.</div>
+      <div class="pfPasso" id="pfCapPasso" role="status" aria-live="polite">Marque a autorização para começar.</div>
       <div class="pfRow"><button class="btn good" id="pfCapIniciar" disabled>Iniciar captura</button></div>
-      <div class="hint" id="pfCapAviso" style="text-align:left"></div>`;
+      <div class="hint" id="pfCapAviso" style="text-align:left" role="alert"></div>`;
     elQ("pfCapVoltar").onclick = async () => { pararCaptura(); await renderListaCadastro(); };
     const cons = elQ("pfConsent"), ini = elQ("pfCapIniciar");
-    cons.onchange = () => { ini.disabled = !cons.checked; };
-    ini.onclick = () => capturar(pessoa);
+    const video = elQ("pfCapVideo"), passo = elQ("pfCapPasso"), aviso = elQ("pfCapAviso");
+    const preview = elQ("pfCapPreviewState");
+    cons.onchange = async () => {
+      const seq = ++capturaCameraSeq;
+      ini.disabled = true;
+      aviso.textContent = "";
+      if(!cons.checked){
+        fecharCamera();
+        preview.hidden = false;
+        preview.textContent = "Marque a autorização para ligar a câmera.";
+        passo.textContent = "Marque a autorização para começar.";
+        return;
+      }
+      passo.textContent = "Abrindo a câmera…";
+      preview.hidden = false;
+      preview.textContent = "Aguardando a permissão de câmera no navegador…";
+      try{
+        const stream = await abrirCamera(video);
+        if(seq !== capturaCameraSeq || !video.isConnected || !cons.checked){
+          stream.getTracks().forEach(t => { try{ t.stop(); }catch(e){} });
+          video.srcObject = null;
+          return;
+        }
+        K.stream = stream; K.video = video;
+        preview.hidden = true;
+        passo.textContent = "Câmera ligada. Clique em Iniciar captura.";
+        ini.disabled = false;
+      }catch(e){
+        if(seq !== capturaCameraSeq) return;
+        preview.hidden = false;
+        preview.textContent = "Não foi possível iniciar a câmera.";
+        passo.textContent = "Câmera indisponível";
+        aviso.textContent = erroCameraCadastro(e);
+        ini.disabled = true;
+      }
+    };
+    ini.onclick = () => { if(cons.checked && !ini.disabled) capturar(pessoa); };
   }
 
   async function capturar(pessoa){
     const passo = elQ("pfCapPasso"), barra = elQ("pfCapBarra"), aviso = elQ("pfCapAviso"), ini = elQ("pfCapIniciar");
-    ini.disabled = true; elQ("pfConsent").disabled = true;
+    const video = elQ("pfCapVideo"), cons = elQ("pfConsent");
+    if(!cons.checked || !K.stream || K.video !== video || !K.stream.getVideoTracks().some(t => t.readyState === "live")){
+      passo.textContent = "A câmera ainda não está pronta.";
+      ini.disabled = true;
+      return;
+    }
+    ini.disabled = true; cons.disabled = true;
     CAP = { ativo:true, timer:null };
     try{
-      passo.textContent = "Carregando o reconhecimento…";
+      passo.textContent = "Carregando o reconhecimento facial…";
       await carregarLib();
-      const video = elQ("pfCapVideo");
-      K.stream = await abrirCamera(video); K.video = video;
+      if(!CAP || !CAP.ativo || !video.isConnected) return;
     }catch(e){
-      passo.textContent = ""; aviso.textContent = (e && e.name === "NotAllowedError") ? "A câmera está bloqueada. Permita o acesso nas configurações do navegador." : ((e && e.message) || "Não foi possível abrir a câmera.");
-      CAP = null; ini.disabled = false; elQ("pfConsent").disabled = false; return;
+      passo.textContent = "Falha ao carregar o reconhecimento facial.";
+      aviso.textContent = (e && e.message) || "Não foi possível carregar o reconhecimento facial.";
+      CAP = null; ini.disabled = false; cons.disabled = false; return;
     }
-    const video = elQ("pfCapVideo");
     const amostras = [];
     let passoAtual = 0, seguidos = 0;
     passo.textContent = PASSOS[0].txt;
@@ -694,7 +750,11 @@
     const base = amostras[0].v;
     if(amostras.some(a => dist(a.v, base) > 0.6)){
       passo.textContent = ""; aviso.textContent = "As capturas parecem de pessoas diferentes. Tente de novo com só uma pessoa na frente da câmera.";
-      CAP = null; const ini = elQ("pfCapIniciar"); if(ini){ ini.disabled = false; elQ("pfConsent").disabled = false; } return;
+      CAP = null; const ini = elQ("pfCapIniciar"), cons = elQ("pfConsent");
+      if(ini && cons){ ini.disabled = true; cons.disabled = false; cons.checked = false; }
+      const preview = elQ("pfCapPreviewState");
+      if(preview){ preview.hidden = false; preview.textContent = "Marque a autorização novamente para tentar outra captura."; }
+      return;
     }
     // 2) esse rosto já está cadastrado com outro nome?
     try{ await carregarGaleria(); }catch(e){}
@@ -716,7 +776,11 @@
         criadoEm: new Date().toISOString()
       });
     }catch(e){
-      passo.textContent = ""; aviso.textContent = erroRegras(e); CAP = null; return;
+      passo.textContent = "Não foi possível salvar o cadastro facial."; aviso.textContent = erroRegras(e); CAP = null;
+      const ini = elQ("pfCapIniciar"), cons = elQ("pfConsent"), preview = elQ("pfCapPreviewState");
+      if(ini && cons){ ini.disabled = true; cons.disabled = false; cons.checked = false; }
+      if(preview){ preview.hidden = false; preview.textContent = "Marque a autorização novamente para tentar outra captura."; }
+      return;
     }
     CAP = null;
     await renderListaCadastro();
