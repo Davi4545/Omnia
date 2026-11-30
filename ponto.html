@@ -4,7 +4,7 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1" name="viewport"/>
 <title>ONDIS — Ponto Eletrônico</title>
-<meta content="#0b0f14" name="theme-color"/>
+<meta content="#8e1835" name="theme-color"/>
 <link href="./icon-192.png" rel="icon"/>
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
@@ -78,7 +78,7 @@
 <link rel="stylesheet" href="./ondis-ponto-comissao-v5.css?v=5.0.0"/>
 
 <link rel="stylesheet" href="./ondis-contraste-global-v6.css?v=6.0.0">
-<link rel="stylesheet" href="./ondis-reparo-ponto-20261126.css?v=20261126.1">
+<link rel="stylesheet" href="./ondis-reparo-ponto-20261126.css?v=20261130.1">
 </head>
 <body data-ondis-refresh="timeclock">
 
@@ -86,8 +86,8 @@
 
 <header>
   <div class="brand">
-    <h1>ONDIS <span>PONTO</span></h1>
-    <div class="sub" id="ctxInfo">—</div>
+    <div class="pc-brandmark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+    <div><h1>ONDIS <span>PONTO</span></h1><div class="sub" id="ctxInfo">—</div></div>
   </div>
   <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
     <span class="chip" id="roleChip">—</span>
@@ -97,38 +97,40 @@
 </header>
 
 <div class="wrap">
-  <section class="pc-intro">
-    <div><div class="pc-eyebrow">ONDIS · CONTROLE DE JORNADA</div><h2>Seu ponto, com clareza e segurança</h2><p>Registre seus horários, acompanhe sua jornada e consulte o histórico sem perder informações.</p></div>
-    <span class="pc-pill" id="pontoConnection"><span class="pc-dot"></span> Sincronização Firebase</span>
+  <section class="pc-intro" aria-label="Visão geral do ponto">
+    <div class="pc-intro-copy"><div class="pc-eyebrow"><span class="pc-eyebrow-line"></span> GESTÃO DE JORNADA · ONDIS</div><h2>Ponto eletrônico</h2><p>Controle sua jornada, acompanhe as marcações e consulte o histórico em um só lugar.</p></div>
+    <div class="pc-intro-aside"><span class="pc-pill" id="pontoConnection"><span class="pc-dot"></span> Sincronização Firebase</span><span class="pc-hero-note">Registros organizados por colaborador e loja</span></div>
   </section>
   <div class="tabs" role="tablist" aria-label="Seções do ponto">
-    <button class="tab active" id="tabBater" onclick="showTab('bater')">🕐 Bater ponto</button>
-    <button class="tab" id="tabHistorico" onclick="showTab('historico')">📅 Meu histórico</button>
-    <button class="tab" id="tabEquipe" onclick="showTab('equipe')" style="display:none">👥 Equipe</button>
-    <button class="tab" id="tabConfig" onclick="showTab('config')" style="display:none">⚙️ Config</button>
+    <button class="tab active" id="tabBater" onclick="showTab('bater')">Registrar ponto</button>
+    <button class="tab" id="tabHistorico" onclick="showTab('historico')">Meu histórico</button>
+    <button class="tab" id="tabEquipe" onclick="showTab('equipe')" style="display:none">Equipe e relatórios</button>
+    <button class="tab" id="tabConfig" onclick="showTab('config')" style="display:none">Configurações</button>
   </div>
 
   <!-- BATER PONTO -->
   <div id="viewBater">
-    <div class="card" style="text-align:center">
-      <div id="saudacao" style="font-size:20px;font-weight:800;margin-bottom:4px">Olá! 👋</div>
+    <div class="card pc-clock-card" style="text-align:center">
+      <div class="pc-clock-kicker">REGISTRO DE JORNADA</div>
+      <div id="saudacao" style="font-size:20px;font-weight:800;margin-bottom:4px">Olá!</div>
       <div id="dataHoje" class="hint" style="padding:2px 0 10px"></div>
-      <div class="relogio" id="relogio">00:00:00</div>
+      <div class="pc-clock-frame"><div class="relogio" id="relogio">00:00:00</div><span class="pc-clock-caption">HORÁRIO LOCAL</span></div>
       <div id="localStatus" class="hint" style="padding:8px 0" role="status">📍 Localização: aguardando...</div>
       <div class="pc-next" id="pontoOrientacao" role="status">Confira sua próxima marcação.</div>
+      <div class="pc-actions-label">SELECIONE A MARCAÇÃO</div>
       <div class="pontoBtns">
-        <button class="pontoBtn" id="btnEntrada" onclick="baterPonto('entrada')"><span class="ico">🟢</span>Entrada</button>
-        <button class="pontoBtn" id="btnIntervalo" onclick="baterPonto('intervalo')"><span class="ico">☕</span>Intervalo</button>
-        <button class="pontoBtn" id="btnRetorno" onclick="baterPonto('retorno')"><span class="ico">🔄</span>Retorno</button>
-        <button class="pontoBtn" id="btnSaida" onclick="baterPonto('saida')"><span class="ico">🔴</span>Saída</button>
+        <button class="pontoBtn" id="btnEntrada" onclick="baterPonto('entrada')"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4"/><path d="M5 16v4h14v-4"/></svg></span>Entrada</button>
+        <button class="pontoBtn" id="btnIntervalo" onclick="baterPonto('intervalo')"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h14v5a7 7 0 0 1-14 0V8Z"/><path d="M18 9h2a2 2 0 0 1 0 4h-2M3 21h17"/></svg></span>Intervalo</button>
+        <button class="pontoBtn" id="btnRetorno" onclick="baterPonto('retorno')"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2 6"/><path d="M20 4v7h-7"/></svg></span>Retorno</button>
+        <button class="pontoBtn" id="btnSaida" onclick="baterPonto('saida')"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4"/><path d="M5 20h14"/></svg></span>Saída</button>
       </div>
     </div>
 
-    <div class="card">
-      <div class="cardHead"><h2>📋 Meu dia — <span id="hojeData"></span></h2><span class="tag" id="statusHoje">—</span></div>
+    <div class="card pc-day-card">
+      <div class="cardHead"><h2>Resumo do dia <span class="pc-date-sub" id="hojeData"></span></h2><span class="tag" id="statusHoje">—</span></div>
       <div id="registrosHoje"></div>
       <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px;padding-top:14px;border-top:1px solid rgba(255,255,255,.08)">
-        <span class="hint" style="padding:0">Horas trabalhadas hoje</span>
+        <span class="hint" style="padding:0">Total de horas registradas hoje</span>
         <span style="font-size:24px;font-weight:900" id="horasHoje">00:00</span>
       </div>
     </div>
@@ -138,7 +140,7 @@
   <div id="viewHistorico" style="display:none">
     <div class="card">
       <div class="cardHead">
-        <h2><span class="onx-title-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>Meu histórico</h2>
+        <h2><span class="onx-title-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>Histórico de marcações</h2>
         <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
           <input id="histMes" type="month" style="padding:8px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);color:#e7eefc;font-size:13px" onchange="renderHistorico()"/>
         </div>
@@ -165,7 +167,7 @@
       <div class="cardHead"><h2><span class="onx-title-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>Relatório por período</h2>
         <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
           <input id="relMes" type="month" style="padding:8px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);color:#e7eefc;font-size:13px" onchange="renderRelatorio()"/>
-          <button class="btn" onclick="exportarPontoCSV()">⬇️ Excel</button>
+          <button class="btn" onclick="exportarPontoCSV()">Exportar CSV</button>
         </div>
       </div>
       <div id="relTabela"></div>
@@ -181,7 +183,7 @@
       <div class="field"><label>Tolerância de atraso (minutos)</label><input id="cfgTolerancia" type="number" value="10" min="0"/></div>
       <div class="field"><label>Carga horária diária (horas) — acima disso = hora extra</label><input id="cfgCarga" type="number" value="8" min="1" step="0.5"/></div>
       <button class="btn good" onclick="salvarConfig()">Salvar configuração</button>
-      <div class="hint" style="text-align:left;margin-top:10px">⚠️ Este é um controle interno de jornada para gestão. Não substitui ponto homologado para fins legais (CLT/Portaria 671), caso sua operação exija registro oficial.</div>
+      <div class="hint" style="text-align:left;margin-top:10px">Este é um controle interno de jornada para gestão. Não substitui ponto homologado para fins legais (CLT/Portaria 671), caso sua operação exija registro oficial.</div>
     </div>
     <div id="faceCfgCard" style="margin-top:14px"></div>
   </div>
