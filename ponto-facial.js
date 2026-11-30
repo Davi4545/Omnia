@@ -163,13 +163,34 @@
 
   async function abrirCamera(video){
     if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
-      throw new Error("Este navegador não permite usar a câmera (é preciso abrir o site com https).");
+      throw new Error("Câmera indisponível neste navegador. Abra o ONDIS por HTTPS e confira as permissões da câmera.");
     }
-    const stream = await navigator.mediaDevices.getUserMedia({ video:{ facingMode:"user", width:{ ideal:640 }, height:{ ideal:480 } }, audio:false });
-    video.srcObject = stream;
-    video.setAttribute("playsinline", ""); video.muted = true;
-    try{ await video.play(); }catch(e){}
-    return stream;
+    if(!video || !video.isConnected) throw new Error("Elemento de vídeo não encontrado. Reabra o registro facial.");
+    let stream = null;
+    try{
+      stream = await navigator.mediaDevices.getUserMedia({ video:{ facingMode:"user", width:{ ideal:640 }, height:{ ideal:480 } }, audio:false });
+      if(!stream.getVideoTracks().length) throw new Error("Nenhuma faixa de vídeo foi disponibilizada pela câmera.");
+      video.setAttribute("playsinline", "");
+      video.autoplay = true;
+      video.muted = true;
+      video.srcObject = stream;
+      // Não ignorar falha de play(): permissões podem existir sem vídeo reproduzível.
+      await Promise.race([
+        video.play(),
+        new Promise((_, reject) => setTimeout(() => reject(new Error("A câmera não iniciou a reprodução. Feche aplicativos que usam a câmera e tente novamente.")), 8000))
+      ]);
+      if(!video.videoWidth || !video.videoHeight){
+        await Promise.race([
+          new Promise(resolve => video.addEventListener("loadeddata", resolve, { once:true })),
+          new Promise((_, reject) => setTimeout(() => reject(new Error("A câmera abriu, mas não enviou imagens. Verifique o dispositivo selecionado no navegador.")), 6000))
+        ]);
+      }
+      return stream;
+    }catch(e){
+      if(stream) stream.getTracks().forEach(track => { try{ track.stop(); }catch(_){} });
+      if(video) video.srcObject = null;
+      throw e;
+    }
   }
   function fecharCamera(){
     if(K.stream){ K.stream.getTracks().forEach(t => { try{ t.stop(); }catch(e){} }); K.stream = null; }
@@ -232,7 +253,7 @@
     #pfQuiosque .pfRelogio{font-size:34px;font-weight:900;letter-spacing:.02em}
     #pfQuiosque .pfCorpo{flex:1;display:flex;align-items:center;justify-content:center;gap:30px;padding:20px;flex-wrap:wrap}
     #pfQuiosque .pfCam{position:relative;width:min(46vw,460px);aspect-ratio:4/3;border-radius:22px;overflow:hidden;background:#000;border:2px solid rgba(255,255,255,.12);box-shadow:0 20px 60px rgba(0,0,0,.5)}
-    #pfQuiosque .pfCam video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+    #pfQuiosque .pfCam video{display:block!important;position:absolute;inset:0;width:100%!important;height:100%!important;object-fit:cover;transform:scaleX(-1);visibility:visible!important;opacity:1!important}
     #pfQuiosque .pfOval{position:absolute;inset:10% 22%;border:3px dashed rgba(255,255,255,.35);border-radius:50%;pointer-events:none}
     #pfQuiosque.ok .pfOval{border-color:#19c37d;border-style:solid}
     #pfQuiosque .pfPainel{width:min(90vw,460px);display:flex;flex-direction:column;gap:14px;align-items:stretch}
@@ -434,42 +455,68 @@
   async function abrirQuiosque(){
     if(!B || !B.isAdmin){ alert("Só administradores podem abrir o quiosque."); return; }
     if(!CFG.ativo){ alert("Ative o reconhecimento facial na configuração antes de abrir o quiosque."); return; }
+    // Reabrir encerra a sessão anterior para evitar duas câmeras concorrentes.
+    if(elQ("pfQuiosque")) fecharQuiosque();
     montarQuiosque();
     K.rodando = true; K.estavel = criarEstavel(FRAMES_ESTAVEIS); K.recente = {};
-    tickRelogio(); setInterval(tickRelogio, 15000);
-    setMsg("Preparando o reconhecimento…", "Carregando (na primeira vez pode levar alguns segundos).");
-    try{
-      // A abertura da câmera não depende da leitura da galeria biométrica.
-      // Assim podemos diferenciar falhas do dispositivo e das regras do Firestore.
-      K.stream = await abrirCamera(K.video);
-      await carregarGaleria();
-      if(!GALERIA.length){
-        fecharCamera();
-        setMsg("Nenhum rosto cadastrado", "Cadastre os rostos da equipe em Config → Reconhecimento facial.", true);
-        mostrarManualSeNecessario();
-        return;
-      }
-      await carregarLib();
-      manterTelaLigada();
-      mostrarManualSeNecessario();
-      irParaProcurando();
-      laco();
-    }catch(e){
-      console.error(e);
-      fecharCamera();
-      const nome = e && e.name;
-      const firestoreNegado = e && (e.code === "permission-denied" || /missing or insufficient permissions/i.test(String(e.message || "")));
-      const msg = firestoreNegado ? "O Firestore bloqueou a leitura de pontoFaces. Confira as regras de reconhecimento facial e o vínculo do usuário com a loja."
-                : nome === "NotAllowedError" ? "A câmera está bloqueada. Permita o acesso à câmera nas configurações do navegador e tente de novo."
-                : nome === "NotFoundError" ? "Nenhuma câmera foi encontrada neste aparelho."
-                : nome === "NotReadableError" ? "A câmera está ocupada por outro aplicativo ou não conseguiu iniciar."
-                : (e && e.message) || "Não foi possível iniciar.";
-      setMsg(firestoreNegado ? "Permissão do banco negada" : "Não foi possível iniciar", msg, true);
-      setAcoes(`<button id="pfTentar" class="pri">Tentar de novo</button>`);
+    tickRelogio();
+    setMsg("Iniciando a câmera…", "Autorize o acesso quando o navegador solicitar.");
+    const retry = () => {
+      setAcoes('<button id="pfTentar" class="pri">Tentar de novo</button>');
       const t = elQ("pfTentar"); if(t) t.onclick = () => { fecharQuiosque(); abrirQuiosque(); };
+    };
+    try{
+      K.stream = await abrirCamera(K.video);
+      setMsg("Câmera ligada", "Carregando a lista de rostos cadastrados…");
+    }catch(e){
+      console.error("Falha ao iniciar câmera do ponto:", e);
+      K.estado = "erro-camera";
+      const nome = e && e.name;
+      const msg = nome === "NotAllowedError" || nome === "SecurityError"
+        ? "Permita a câmera nas configurações do navegador. O site deve estar aberto por HTTPS."
+        : nome === "NotFoundError" || nome === "DevicesNotFoundError"
+        ? "Nenhuma câmera foi encontrada neste dispositivo."
+        : nome === "NotReadableError" || nome === "TrackStartError"
+        ? "A câmera está ocupada por outro aplicativo ou não conseguiu iniciar."
+        : (e && e.message) || "Falha desconhecida ao iniciar a câmera.";
+      setMsg("A câmera não iniciou", msg, true);
+      retry();
+      return;
     }
+    // Erros de Firestore e dos modelos não devem apagar a imagem da câmera.
+    try{
+      await carregarGaleria();
+    }catch(e){
+      console.error("Falha ao carregar rostos cadastrados:", e);
+      K.estado = "erro-banco";
+      const negado = e && (e.code === "permission-denied" || /missing or insufficient permissions/i.test(String(e.message || "")));
+      setMsg("Câmera ligada — cadastro indisponível", negado
+        ? "O Firebase negou acesso a stores/{loja}/pontoFaces. Confira a conta administrativa, a loja ativa e as regras publicadas."
+        : "Não foi possível carregar os rostos cadastrados: " + ((e && e.message) || "erro desconhecido"), true);
+      retry();
+      return;
+    }
+    if(!GALERIA.length){
+      K.estado = "sem-cadastro";
+      setMsg("Câmera ligada — nenhum rosto cadastrado", "Cadastre os rostos da equipe em Configurações → Reconhecimento facial.", true);
+      return;
+    }
+    setMsg("Câmera ligada", "Preparando o reconhecimento facial…");
+    try{
+      await carregarLib();
+    }catch(e){
+      console.error("Falha ao carregar modelos de reconhecimento facial:", e);
+      K.estado = "erro-modelos";
+      setMsg("Câmera ligada — reconhecimento indisponível", "Confira os arquivos face-api.js e modelos faciais no site. " + ((e && e.message) || ""), true);
+      retry();
+      return;
+    }
+    if(!K.rodando || !elQ("pfQuiosque")) return;
+    manterTelaLigada();
+    mostrarManualSeNecessario();
+    irParaProcurando();
+    laco();
   }
-
   function fecharQuiosque(){
     K.rodando = false; K.estado = "parado";
     clearTimeout(K.timer); clearTimeout(K.tPronto); clearTimeout(K.tConfirmar);
@@ -791,22 +838,29 @@
     if(B.isAdmin){abrirQuiosque();return;}
     desenharMeuPonto();
     try{
+      // Ligar primeiro a câmera: falhas do banco não podem parecer falha do dispositivo.
+      SELF.stream=await abrirCamera(SELF.video);
+      selfMsg("Câmera ligada", "Carregando seu cadastro facial…");
       // O funcionário só consulta o seu próprio cadastro: não acessa a galeria da loja.
       const ref=B.fs.doc(B.db,"stores",B.STORE_ID,"pontoFaces",B.MY.uid);
       const snap=await B.fs.getDoc(ref);
       if(!snap.exists() || !Array.isArray(snap.data().samples) || !snap.data().samples.length){
-        selfMsg("Rosto não cadastrado","Peça ao administrador para cadastrar sua biometria nesta loja.",true);return;
+        selfMsg("Rosto não cadastrado","A câmera funciona, mas sua biometria não foi encontrada nesta loja. Peça o cadastro ao gestor.",true);return;
       }
       SELF.pessoa={uid:B.MY.uid,nome:B.MY.name||B.MY.email||"Funcionário",samples:snap.data().samples};
       await carregarLib();
       if(!document.getElementById("pfSelf"))return;
-      SELF.stream=await abrirCamera(SELF.video);
       SELF.rodando=true;SELF.fase="busca";SELF.estavel=criarEstavel(3);SELF.vida=criarVida();
       selfMsg("Olhe para a câmera","Fique sozinho(a), de frente e em local bem iluminado.");
       repetirMeuPonto();
     }catch(e){
       console.error("Verificação facial:",e);
-      selfMsg("Não foi possível verificar",e?.name==="NotAllowedError" ? "Autorize o uso da câmera no navegador." : (e?.message||"Tente novamente ou procure o administrador."),true);
+      const negado = e && (e.code === "permission-denied" || /missing or insufficient permissions/i.test(String(e.message||"")));
+      const msg = negado ? "O Firebase negou acesso ao seu cadastro facial. Solicite ao gestor a revisão do acesso."
+        : e?.name === "NotAllowedError" ? "Autorize o uso da câmera no navegador."
+        : e?.name === "NotFoundError" ? "Nenhuma câmera foi encontrada."
+        : (e?.message || "Tente novamente ou procure o administrador.");
+      selfMsg(SELF.stream ? "Câmera ligada — verificação indisponível" : "A câmera não iniciou", msg, true);
     }
   }
   async function repetirMeuPonto(){
