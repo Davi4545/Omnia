@@ -195,3 +195,44 @@ body[data-ondis-refresh="timeclock"]>header .brand h1 span {
   color:#ff6e8f!important;
   -webkit-text-fill-color:#ff6e8f!important;
 }
+
+
+/* ONDIS Ponto: correção isolada de contraste do cabeçalho.
+   Mantém o padrão claro / vermelho / bordô; não altera outros módulos. */
+body[data-ondis-refresh="timeclock"] > header {
+  background:#fff !important;
+  background-image:none !important;
+  border-bottom:1px solid #e6e8ef !important;
+  color:#1f2937 !important;
+  box-shadow:0 6px 20px rgba(31,41,55,.075) !important;
+}
+body[data-ondis-refresh="timeclock"] > header .brand h1 {
+  color:#182338 !important;
+  -webkit-text-fill-color:#182338 !important;
+}
+body[data-ondis-refresh="timeclock"] > header .brand h1 span {
+  color:#b0143b !important;
+  -webkit-text-fill-color:#b0143b !important;
+}
+body[data-ondis-refresh="timeclock"] > header .brand .sub {
+  color:#526078 !important;
+  -webkit-text-fill-color:#526078 !important;
+}
+body[data-ondis-refresh="timeclock"] > header .btn:not(.bad) {
+  background:#f8f9fc !important;
+  border-color:#dfe3ec !important;
+  color:#273348 !important;
+  -webkit-text-fill-color:#273348 !important;
+}
+body[data-ondis-refresh="timeclock"] > header .btn.bad {
+  background:#fff0f3 !important;
+  border-color:#f0cbd5 !important;
+  color:#ae173b !important;
+  -webkit-text-fill-color:#ae173b !important;
+}
+body[data-ondis-refresh="timeclock"] > header #roleChip {
+  background:#fff0f4 !important;
+  border-color:#edd1da !important;
+  color:#981a3a !important;
+  -webkit-text-fill-color:#981a3a !important;
+}

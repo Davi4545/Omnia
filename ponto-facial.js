@@ -439,21 +439,32 @@
     tickRelogio(); setInterval(tickRelogio, 15000);
     setMsg("Preparando o reconhecimento…", "Carregando (na primeira vez pode levar alguns segundos).");
     try{
-      await carregarGaleria();
-      if(!GALERIA.length){ setMsg("Nenhum rosto cadastrado", "Cadastre os rostos da equipe em Config → Reconhecimento facial.", true); mostrarManualSeNecessario(); return; }
-      await carregarLib();
+      // A abertura da câmera não depende da leitura da galeria biométrica.
+      // Assim podemos diferenciar falhas do dispositivo e das regras do Firestore.
       K.stream = await abrirCamera(K.video);
+      await carregarGaleria();
+      if(!GALERIA.length){
+        fecharCamera();
+        setMsg("Nenhum rosto cadastrado", "Cadastre os rostos da equipe em Config → Reconhecimento facial.", true);
+        mostrarManualSeNecessario();
+        return;
+      }
+      await carregarLib();
       manterTelaLigada();
       mostrarManualSeNecessario();
       irParaProcurando();
       laco();
     }catch(e){
       console.error(e);
+      fecharCamera();
       const nome = e && e.name;
-      const msg = nome === "NotAllowedError" ? "A câmera está bloqueada. Permita o acesso à câmera nas configurações do navegador e tente de novo."
+      const firestoreNegado = e && (e.code === "permission-denied" || /missing or insufficient permissions/i.test(String(e.message || "")));
+      const msg = firestoreNegado ? "O Firestore bloqueou a leitura de pontoFaces. Confira as regras de reconhecimento facial e o vínculo do usuário com a loja."
+                : nome === "NotAllowedError" ? "A câmera está bloqueada. Permita o acesso à câmera nas configurações do navegador e tente de novo."
                 : nome === "NotFoundError" ? "Nenhuma câmera foi encontrada neste aparelho."
+                : nome === "NotReadableError" ? "A câmera está ocupada por outro aplicativo ou não conseguiu iniciar."
                 : (e && e.message) || "Não foi possível iniciar.";
-      setMsg("Não foi possível iniciar", msg, true);
+      setMsg(firestoreNegado ? "Permissão do banco negada" : "Não foi possível iniciar", msg, true);
       setAcoes(`<button id="pfTentar" class="pri">Tentar de novo</button>`);
       const t = elQ("pfTentar"); if(t) t.onclick = () => { fecharQuiosque(); abrirQuiosque(); };
     }
