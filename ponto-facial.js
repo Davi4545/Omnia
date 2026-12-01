@@ -814,7 +814,7 @@
       <div class="pfRow" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">
         <button class="btn good" id="pfCfgSalvar">Salvar</button>
         <button class="btn" id="pfCfgRostos">👤 Cadastrar / gerenciar rostos</button>
-        <button class="btn" id="pfCfgAbrir">📷 Abrir quiosque agora</button>
+        <button class="btn" id="pfCfgAbrir">📷 Bater ponto</button>
       </div>
       <div class="hint" style="text-align:left;margin-top:10px">Endereço para deixar aberto no tablet: <b id="pfUrl">${esc(urlQuiosque())}</b>
         <button class="btn" id="pfCopiar" style="padding:3px 8px;margin-left:6px">Copiar</button></div>
@@ -866,7 +866,7 @@
       : !CFG.ativo ? "Reconhecimento facial não está habilitado nesta loja."
       : facialObrigatorio() ? "Registro obrigatório por biometria. Entrada, intervalo, retorno e saída exigem reconhecimento do rosto."
       : "Registre seu ponto pela câmera, sem selecionar seu nome manualmente.";
-    btn.textContent = B && B.isAdmin ? "Abrir quiosque" : "Iniciar câmera";
+    btn.textContent = B && B.isAdmin ? "Bater ponto" : "Iniciar câmera";
   }
   function selfMsg(t,sub,isError){
     const el=document.getElementById("pfSelfMsg"), es=document.getElementById("pfSelfSub");
