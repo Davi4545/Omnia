@@ -20,6 +20,33 @@
 <link rel="stylesheet" href="./ondis-crm-retail-v15.css?v=15.0.0">
 
 <link rel="stylesheet" href="./ondis-crm18-completo.css?v=18.1.0">
+<style id="on-feature-style">
+/* ONDIS: áreas adicionais nas telas existentes, sem afetar componentes originais */
+#on-agenda, #on-reservas {margin-top:18px;--on-accent:#a51939;--on-muted:#667085;color:#253044}
+#on-agenda .on-section-head,#on-reservas .on-section-head {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+#on-agenda .on-section-head h2,#on-reservas .on-section-head h2 {font-size:17px;margin:0;color:#232f45}
+.on-hint {font-size:12px;color:#68768c;margin:6px 0 12px;line-height:1.5}
+.on-grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+.on-item{border:1px solid #e5e7eb;border-radius:14px;background:#fff;padding:14px;box-shadow:0 3px 16px rgba(28,38,54,.035)}
+.on-item strong{display:block;font-size:14px;overflow-wrap:anywhere}.on-meta{font-size:12px;color:#68768c;margin:7px 0;line-height:1.5;overflow-wrap:anywhere}
+.on-chip{display:inline-flex;border-radius:999px;padding:3px 9px;font-size:10px;font-weight:750;background:#f7e9ee;color:#9b1737}
+.on-action {border:1px solid #dfd4d8;background:#fff;color:#8c1937;padding:7px 11px;border-radius:9px;font-size:12px;font-weight:700;cursor:pointer}
+.on-action:focus-visible{outline:2px solid #a51939;outline-offset:2px}
+.on-empty {padding:20px;color:#6c7786;font-size:13px;border:1px dashed #d5dce7;border-radius:13px;background:#fafbfc}
+.on-inline-error{font-size:12px;color:#a30f35;padding:8px 0}
+.on-form {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.on-form label{display:grid;gap:6px;color:#344054;font-size:12px;font-weight:700}
+.on-form input,.on-form select,.on-form textarea{width:100%;min-width:0;box-sizing:border-box;padding:11px 12px;border:1px solid #dce0e8;border-radius:10px;background:#fff;color:#202b3d;font:inherit;font-size:13px}
+.on-form label.wide {grid-column:1 / -1}
+.on-form dialog {color:#202b3d}
+.on-modal {border:none;border-radius:18px;padding:24px;width:min(540px,calc(100vw - 24px));max-height:90dvh;overflow:auto;box-shadow:0 24px 90px #0b132445;background:#fff;color:#202b3d}
+.on-modal::backdrop {background:#10182899}
+.on-modal h2{margin:0 0 16px;font-size:19px}
+.on-modal footer{display:flex;justify-content:flex-end;gap:9px;margin-top:18px}
+.on-btn{border:0;border-radius:11px;padding:10px 15px;font-size:12px;font-weight:800;cursor:pointer;background:#ac1737;color:white}
+.on-btn.secondary{border:1px solid #d5d9e3;background:white;color:#495166}
+@media(max-width:560px){.on-form{grid-template-columns:1fr}.on-modal{padding:18px}}
+</style>
 </head>
 <body data-ondis-refresh="crm-full">
   <div class="loading show" id="loadingScreen" role="status" aria-live="polite">
@@ -139,6 +166,11 @@
           <div class="view-head"><div><span class="eyebrow">Execução comercial</span><h1>Agenda e lembretes</h1><p>Retornos, pós-vendas, reuniões e tarefas em um só lugar.</p></div><button class="btn btn-primary" data-action="new-task">+ Nova atividade</button></div>
           <div class="toolbar"><div class="status-tabs compact" id="agendaTabs"><button class="active" data-range="today">Hoje</button><button data-range="week">Semana</button><button data-range="month">Mês</button><button data-range="all">Lista</button></div><select id="agendaStatus"><option value="">Todos os status</option><option value="pendente">Pendentes</option><option value="concluida">Concluídas</option><option value="atrasada">Atrasadas</option></select></div>
           <div class="agenda-grid" id="agendaList"></div>
+          <!-- Integração aditiva: agendamentos de clientes dentro da Agenda existente -->
+          <div class="section-card" id="on-agenda">
+            <div class="on-section-head"><div><h2>Agendamentos da loja</h2><p class="on-hint">Provas, ajustes, retornos e retiradas. Cada vendedor acompanha seus compromissos.</p></div><button class="on-btn" id="on-agenda-new" type="button">Novo agendamento</button></div>
+            <div class="on-grid" id="on-agenda-list"><div class="on-empty">Carregando agendamentos…</div></div>
+          </div>
         </section>
 
         <section class="crm-view" id="view-funil" data-title="Funil">
@@ -156,6 +188,8 @@
         <section class="crm-view" id="view-produtos" data-title="Produtos e interesses">
           <div class="view-head"><div><span class="eyebrow">Inteligência de demanda</span><h1>Preferências e produtos</h1><p>Marcas, modelos, estilos, tamanhos e itens procurados pelos clientes.</p></div></div>
           <div class="kpi-grid compact" id="productKpis"></div><div class="two-columns"><div class="section-card"><div class="section-head"><h2>Interesses mais frequentes</h2></div><div id="interestRanking"></div></div><div class="section-card"><div class="section-head"><h2>Oportunidades por origem</h2></div><div id="originRanking"></div></div></div>
+          <!-- Integração aditiva: reservas operacionais dentro de Produtos -->
+          <div class="section-card" id="on-reservas"><div class="on-section-head"><div><h2>Reservas de produtos</h2><p class="on-hint">Separe itens para clientes e acompanhe prazos. Não reduz o estoque automaticamente.</p></div><button type="button" class="on-btn" id="on-reserva-new">Nova reserva</button></div><div class="on-grid" id="on-reservas-list"><div class="on-empty">Carregando reservas…</div></div></div>
         </section>
 
         <section class="crm-view" id="view-campanhas" data-title="Campanhas">
@@ -228,6 +262,29 @@
 
   <dialog class="crm-dialog" id="loyaltyDialog"><form method="dialog" id="loyaltyForm"><header><div><span class="eyebrow">Fidelidade</span><h2>Registrar movimentação</h2></div><button class="icon-btn" type="button" data-crm-close-dialog="">×</button></header><div class="form-grid two"><label>Cliente *<select name="clientId" id="loyaltyClientSelect" required></select></label><label>Tipo<select name="tipo"><option value="pontos">Pontos</option><option value="cashback">Cashback</option><option value="cupom">Cupom</option><option value="indicacao">Indicação</option></select></label><label>Valor / quantidade *<input name="valor" inputmode="decimal" required></label><label>Validade<input name="validade" type="date"></label><label class="span-2">Descrição<input name="descricao"></label></div><footer><button class="btn btn-ghost" type="button" data-crm-close-dialog="">Cancelar</button><button class="btn btn-primary" value="default">Salvar movimentação</button></footer></form></dialog>
 
+
+  <!-- Formulários isolados: não alteram os diálogos existentes do CRM -->
+  <dialog id="on-agenda-dialog" class="on-modal" aria-label="Novo agendamento"><h2>Novo agendamento</h2><form id="on-agenda-form" class="on-form">
+    <label>Tipo<select name="tipo" required><option>Retorno</option><option>Prova de roupa</option><option>Ajuste de peça</option><option>Retirada de pedido</option><option>Consulta</option><option>Outro</option></select></label>
+    <label>Data e hora<input type="datetime-local" name="dataHora" required></label>
+    <label>Cliente<input name="clienteNome" required maxlength="120" placeholder="Nome do cliente"></label>
+    <label>Contato<input name="telefone" maxlength="24" placeholder="Telefone"></label>
+    <label>Responsável<select name="ownerUid" id="on-agenda-owner" required></select></label>
+    <label>Status<select name="status"><option value="agendado">Agendado</option></select></label>
+    <label class="wide">Observações<textarea name="observacao" rows="3" maxlength="500"></textarea></label>
+    <footer class="wide"><button class="on-btn secondary" type="button" data-on-close="on-agenda-dialog">Cancelar</button><button type="submit" class="on-btn">Salvar agendamento</button></footer>
+  </form><div class="on-inline-error" id="on-agenda-error" role="status"></div></dialog>
+  <dialog id="on-reserva-dialog" class="on-modal" aria-label="Nova reserva"><h2>Reservar produto</h2><form id="on-reserva-form" class="on-form">
+    <label class="wide">Produto cadastrado (opcional)<select name="produtoId" id="on-reserva-produto"><option value="">Selecionar ou informar abaixo…</option></select></label>
+    <label class="wide">Produto / descrição<input name="produtoNome" required maxlength="180" placeholder="Produto, tamanho, cor ou referência"></label>
+    <label>Cliente<input name="clienteNome" required maxlength="120"></label>
+    <label>Contato<input name="telefone" maxlength="24"></label>
+    <label>Quantidade<input name="quantidade" type="number" min="1" max="50" value="1" required></label>
+    <label>Reservar até<input name="validade" type="date" required></label>
+    <label class="wide">Observações<textarea name="observacao" maxlength="500" rows="2"></textarea></label>
+    <footer class="wide"><button type="button" class="on-btn secondary" data-on-close="on-reserva-dialog">Cancelar</button><button type="submit" class="on-btn">Confirmar reserva</button></footer>
+  </form><div class="on-inline-error" id="on-reserva-error" role="status"></div></dialog>
+
   <div class="toast-stack" id="toastStack" aria-live="polite"></div>
   <script>
     (function(){
@@ -253,5 +310,41 @@
   <script type="module" src="./crm-completo.js?v=15.0.0"></script>
 <script src="./ondis-crm-retail-v15.js?v=15.0.0" defer></script>
 <script src="./ondis-crm-dialogs-v15-2.js?v=15.2.0" defer></script>
+<script type="module" id="on-crm-extras">
+/* Agenda de clientes + reservas adicionadas ao CRM existente. Nenhuma função antiga é substituída. */
+import {initializeApp,getApp,getApps} from 'https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js';
+import {getAuth,onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js';
+import {getFirestore,collection,doc,getDoc,getDocs,query,where,limit,onSnapshot,addDoc,updateDoc,serverTimestamp} from 'https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js';
+const cfg={apiKey:'AIzaSyCTjYwOpMpwhGbrsUFPOgO2V-GXAwfcubA',authDomain:'omnia-3b32b.firebaseapp.com',projectId:'omnia-3b32b',storageBucket:'omnia-3b32b.firebasestorage.app',messagingSenderId:'858764463578',appId:'1:858764463578:web:1fabf841013e2053bd44e3'};
+const app=getApps().length?getApp():initializeApp(cfg), auth=getAuth(app), db=getFirestore(app);
+const $=id=>document.getElementById(id);
+const safe=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtDate=v=>{if(!v)return '—';const d=new Date(String(v).length===10?v+'T12:00:00':v);return Number.isNaN(d.getTime())?'—':d.toLocaleString('pt-BR',{dateStyle:'short',timeStyle:String(v).length===10?undefined:'short'});};
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;};
+const err=e=>e?.code==='permission-denied'?'Sem permissão no Firebase. Adicione as regras específicas da nova funcionalidade.':(e?.message||'Falha de conexão.');
+let user,storeId,me,admin=false,owners=[],products=[],agenda=[],reservas=[];let unsubs=[];
+function empty(id,msg){$(id).innerHTML=`<div class="on-empty">${safe(msg)}</div>`;}
+function ownerOptions(id){const own=owners.filter(v=>v.uid), opts=admin?own:[{uid:user.uid,name:me.name||user.email||'Eu'}];$(id).innerHTML=opts.map(p=>`<option value="${safe(p.uid)}">${safe(p.name)}</option>`).join('')||`<option value="${safe(user.uid)}">Meu usuário</option>`;}
+function shopFor(profile){let saved='';try{saved=sessionStorage.getItem('omnia_loja_ativa')||'';}catch(_){/* storage opcional */}const chosen=typeof window.ONDIS_LOJA?.escolher==='function'?window.ONDIS_LOJA.escolher(profile):(saved||profile.storeId||profile.storeIds?.[0]);const ids=[profile.storeId,...(Array.isArray(profile.storeIds)?profile.storeIds:[])];return profile.role==='superadmin'||ids.includes(chosen)?chosen:null;}
+async function loadOwners(){owners=[{uid:user.uid,name:me.name||user.email||'Eu'}];if(!admin)return;try{const docs=await Promise.all([getDocs(query(collection(db,'users'),where('storeId','==',storeId),limit(100))),getDocs(query(collection(db,'users'),where('storeIds','array-contains',storeId),limit(100)))]);const m=new Map(owners.map(p=>[p.uid,p]));docs.forEach(s=>s.forEach(d=>{const v=d.data();if(v.active!==false && v.pendingApproval!==true)m.set(d.id,{uid:d.id,name:v.name||v.email||d.id});}));owners=[...m.values()].sort((a,b)=>a.name.localeCompare(b.name,'pt-BR'));}catch(e){console.warn('ONDIS: responsáveis',e);}ownerOptions('on-agenda-owner');}
+function agendaRender(){const sorted=[...agenda].sort((a,b)=>String(a.dataHora).localeCompare(String(b.dataHora)));const box=$('on-agenda-list');if(!sorted.length){empty(box.id,'Nenhum agendamento registrado nesta loja.');return;}
+ box.innerHTML=sorted.map(a=>{const late=a.status==='agendado'&&new Date(a.dataHora).getTime()<Date.now();const status=a.status==='agendado'&&late?'Pendente':({agendado:'Agendado',concluido:'Concluído',cancelado:'Cancelado'}[a.status]||a.status);return `<article class="on-item"><span class="on-chip">${safe(status)}</span><strong style="margin-top:8px">${safe(a.clienteNome)}</strong><div class="on-meta">${safe(a.tipo)} · ${safe(fmtDate(a.dataHora))}<br>${safe(a.telefone||'')}<br>${safe(a.ownerNome||'')}<br>${safe(a.observacao||'')}</div>${a.status==='agendado'?`<div style="display:flex;gap:7px;flex-wrap:wrap"><button class="on-action" data-on-agenda-complete="${safe(a.id)}">Concluído</button><button class="on-action" data-on-agenda-cancel="${safe(a.id)}">Cancelar</button></div>`:''}</article>`;}).join('');}
+function reservationRender(){const sorted=[...reservas].sort((a,b)=>String(a.validade).localeCompare(String(b.validade)));if(!sorted.length){empty('on-reservas-list','Nenhuma reserva registrada.');return;}
+ $('on-reservas-list').innerHTML=sorted.map(r=>{const expired=r.status==='reservado'&&String(r.validade)<today();const hrs=new Date(String(r.validade)+'T23:59:59').getTime()-Date.now();const urgent=r.status==='reservado'&&!expired&&hrs<=48*3600000;const status=expired?'Prazo vencido':urgent?'Vence em breve':({reservado:'Reservado',retirado:'Retirado',cancelado:'Cancelado'}[r.status]||r.status);return `<article class="on-item"><span class="on-chip">${safe(status)}</span><strong style="margin-top:8px">${safe(r.produtoNome)} <small>× ${Number(r.quantidade)||1}</small></strong><div class="on-meta">Cliente: ${safe(r.clienteNome)}<br>Validade: ${safe(fmtDate(r.validade))}<br>${safe(r.telefone||'')}<br>${safe(r.observacao||'')}</div>${r.status==='reservado'?`<div style="display:flex;gap:7px;flex-wrap:wrap"><button class="on-action" data-on-reserva-pick="${safe(r.id)}">Retirado</button><button class="on-action" data-on-reserva-cancel="${safe(r.id)}">Cancelar</button></div>`:''}</article>`;}).join('');}
+function start(){const aq=collection(db,'stores',storeId,'agendaLoja'),rq=collection(db,'stores',storeId,'reservasLoja');const qa=admin?query(aq,limit(100)):query(aq,where('ownerUid','==',user.uid),limit(100));const qr=admin?query(rq,limit(100)):query(rq,where('ownerUid','==',user.uid),limit(100));unsubs.push(onSnapshot(qa,s=>{agenda=s.docs.map(x=>({id:x.id,...x.data()}));agendaRender();},e=>empty('on-agenda-list',err(e))));unsubs.push(onSnapshot(qr,s=>{reservas=s.docs.map(x=>({id:x.id,...x.data()}));reservationRender();},e=>empty('on-reservas-list',err(e))));}
+async function loadProducts(){const select=$('on-reserva-produto');if(products.length)return;try{const s=await getDocs(query(collection(db,'stores',storeId,'produtos'),limit(80)));products=s.docs.map(d=>({id:d.id,...d.data()}));select.innerHTML='<option value="">Selecionar ou informar abaixo…</option>'+products.map(p=>`<option value="${safe(p.id)}">${safe(p.nome||p.name||p.titulo||p.codigo||p.id)}</option>`).join('');}catch(e){console.warn('ONDIS: catálogo indisponível',e);}}
+function configure(){for(const b of document.querySelectorAll('[data-on-close]'))b.addEventListener('click',()=>$(b.dataset.onClose)?.close());
+ $('on-agenda-new').addEventListener('click',()=>{const f=$('on-agenda-form');f.reset();ownerOptions('on-agenda-owner');f.elements.dataHora.value=today()+'T10:00';$('on-agenda-error').textContent='';$('on-agenda-dialog').showModal();});
+ $('on-reserva-new').addEventListener('click',()=>{const f=$('on-reserva-form');f.reset();let d=new Date();d.setDate(d.getDate()+2);f.elements.validade.value=[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');$('on-reserva-error').textContent='';$('on-reserva-dialog').showModal();loadProducts();});
+ $('on-reserva-produto').addEventListener('change',e=>{const p=products.find(v=>v.id===e.target.value);if(p)$('on-reserva-form').elements.produtoNome.value=p.nome||p.name||p.titulo||p.codigo||p.id;});
+ $('on-agenda-form').addEventListener('submit',async e=>{e.preventDefault();const form=e.currentTarget,b=form.querySelector('[type=submit]');if(b.disabled)return;b.disabled=true;const d=Object.fromEntries(new FormData(form)),ow=owners.find(v=>v.uid===d.ownerUid);try{if(!admin&&d.ownerUid!==user.uid)throw Error('Responsável não autorizado');if(new Date(d.dataHora).getTime()<Date.now()-60000)throw Error('Escolha uma data futura');await addDoc(collection(db,'stores',storeId,'agendaLoja'),{storeId,ownerUid:d.ownerUid,ownerNome:ow?.name||me.name||'',criadoPor:user.uid,tipo:d.tipo,clienteNome:d.clienteNome.trim(),telefone:d.telefone.trim(),dataHora:d.dataHora,observacao:d.observacao.trim(),status:'agendado',criadoEmServidor:serverTimestamp()});$('on-agenda-dialog').close();}catch(ex){$('on-agenda-error').textContent=err(ex);}finally{b.disabled=false;}});
+ $('on-reserva-form').addEventListener('submit',async e=>{e.preventDefault();const f=e.currentTarget,b=f.querySelector('[type=submit]');if(b.disabled)return;b.disabled=true;const d=Object.fromEntries(new FormData(f));try{if(d.validade<today())throw Error('A validade deve ser hoje ou uma data futura.');await addDoc(collection(db,'stores',storeId,'reservasLoja'),{storeId,ownerUid:user.uid,ownerNome:me.name||user.email||'',criadoPor:user.uid,produtoId:d.produtoId||'',produtoNome:d.produtoNome.trim(),quantidade:Number(d.quantidade),clienteNome:d.clienteNome.trim(),telefone:d.telefone.trim(),validade:d.validade,observacao:d.observacao.trim(),status:'reservado',criadoEmServidor:serverTimestamp()});$('on-reserva-dialog').close();}catch(ex){$('on-reserva-error').textContent=err(ex);}finally{b.disabled=false;}});
+ $('on-agenda-list').addEventListener('click',async e=>{const b=e.target.closest('[data-on-agenda-complete],[data-on-agenda-cancel]');if(!b)return;const id=b.dataset.onAgendaComplete||b.dataset.onAgendaCancel,st=b.hasAttribute('data-on-agenda-complete')?'concluido':'cancelado';if(!confirm(st==='cancelado'?'Cancelar este agendamento?':'Marcar como concluído?'))return;b.disabled=true;try{await updateDoc(doc(db,'stores',storeId,'agendaLoja',id),{status:st,atualizadoEmServidor:serverTimestamp()});}catch(ex){alert(err(ex));b.disabled=false;}});
+ $('on-reservas-list').addEventListener('click',async e=>{const b=e.target.closest('[data-on-reserva-pick],[data-on-reserva-cancel]');if(!b)return;const id=b.dataset.onReservaPick||b.dataset.onReservaCancel,st=b.hasAttribute('data-on-reserva-pick')?'retirado':'cancelado';if(!confirm(st==='cancelado'?'Cancelar esta reserva?':'Confirmar que o cliente retirou o produto?'))return;b.disabled=true;try{await updateDoc(doc(db,'stores',storeId,'reservasLoja',id),{status:st,atualizadoEmServidor:serverTimestamp()});}catch(ex){alert(err(ex));b.disabled=false;}});
+}
+configure();
+onAuthStateChanged(auth,async u=>{for(const unsub of unsubs)unsub();unsubs=[];if(!u)return;user=u;try{const snap=await getDoc(doc(db,'users',u.uid));if(!snap.exists())throw Error('Perfil não encontrado');me=snap.data();if(me.active===false||me.pendingApproval===true)throw Error('Conta aguardando aprovação ou desativada');admin=['admin','superadmin'].includes(me.role);storeId=shopFor(me);if(!storeId)throw Error('Nenhuma loja autorizada foi selecionada');await loadOwners();ownerOptions('on-agenda-owner');start();}catch(e){empty('on-agenda-list',err(e));empty('on-reservas-list',err(e));}});
+</script>
+
 </body>
 </html>
