@@ -116,7 +116,7 @@
 <link rel="stylesheet" href="./ondis-ponto-comissao-v5.css?v=5.0.0"/>
 
 <link rel="stylesheet" href="./ondis-contraste-global-v6.css?v=6.0.0">
-<link rel="stylesheet" href="./ondis-reparo-ponto-20261126.css?v=20261130.8">
+<link rel="stylesheet" href="./ondis-reparo-ponto-20261126.css?v=20261202.1">
 </head>
 <body data-ondis-refresh="timeclock">
 <script>
@@ -221,6 +221,7 @@
       <div class="pc-clock-frame"><div class="relogio" id="relogio">00:00:00</div><span class="pc-clock-caption">HORÁRIO LOCAL</span></div>
       <div id="localStatus" class="hint" style="padding:8px 0" role="status">📍 Localização: aguardando...</div>
       <div class="pc-next" id="pontoOrientacao" role="status">Confira sua próxima marcação.</div>
+      <div class="pc-shift-preview" id="pcEscalaHoje" role="status" aria-live="polite">Consultando sua escala publicada...</div>
       <section id="pfBaterCard" class="pfPunchCard" aria-label="Reconhecimento facial para registro de ponto" hidden>
         <div class="pfPunchGlyph" aria-hidden="true"><svg width="29" height="29" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3H5a2 2 0 0 0-2 2v2m14-4h2a2 2 0 0 1 2 2v2M3 17v2a2 2 0 0 0 2 2h2m14-4v2a2 2 0 0 1-2 2h-2"/><circle cx="12" cy="10" r="3"/><path d="M7.8 18c.7-2.4 2.1-3.5 4.2-3.5s3.5 1.1 4.2 3.5"/></svg></div>
         <div class="pfPunchCopy"><strong>Reconhecimento facial</strong><span id="pfBaterInfo">Carregando configurações de segurança...</span></div>
@@ -259,6 +260,7 @@
           <input id="histMes" type="month" style="padding:8px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);color:#e7eefc;font-size:13px" onchange="renderHistorico()"/>
         </div>
       </div>
+      <div class="pc-balance-person" id="pcMeuResumo" aria-live="polite">Carregando comparação com a escala...</div>
       <div class="kpis" id="histKpis"></div>
       <div id="histTabela"></div>
     </div>
@@ -285,6 +287,7 @@
         </div>
       </div>
       <div class="kpis" id="equipeKpis"></div>
+      <div id="pcEquipeEscala" class="pc-team-schedule" aria-live="polite"></div>
       <div id="equipeTabela"></div>
     </div>
     <div class="card">
@@ -296,6 +299,16 @@
       </div>
       <div id="relTabela"></div>
     </div>
+    <section class="card pc-reconcile" id="pcFechamento" aria-label="Conferência mensal e banco de horas">
+      <div class="pc-reconcile-head">
+        <div><span class="pc-reconcile-kicker">ESCALA × PONTO</span><h2>Fechamento mensal e banco de horas</h2><p>Confira o planejado e o realizado. Saldos são estimativas dos dias com marcação completa; pendências exigem conferência do gestor.</p></div>
+        <button class="btn pc-refresh" type="button" onclick="atualizarComparacaoPonto()">Atualizar escalas</button>
+      </div>
+      <div id="pcFechamentoAviso" class="pc-reconcile-note" role="status">Consultando escalas publicadas...</div>
+      <div id="pcFechamentoKpis" class="pc-reconcile-stats"></div>
+      <div class="pc-table-scroll" id="pcFechamentoTabela"></div>
+      <p class="pc-reconcile-footer">Controle gerencial, não homologado como espelho oficial de ponto. Folgas seguem a escala publicada, inclusive durante a semana. Faltas e saldos só devem ser confirmados depois de analisar os registros e justificativas.</p>
+    </section>
   </div>
 
   <!-- CONFIG (admin) -->
@@ -867,6 +880,226 @@
     finally{scSalvando=false;document.querySelectorAll("#scAcoes button").forEach(b=>b.disabled=false);}
   };
 
+
+  // ===== CONFERÊNCIA DE JORNADA: ESCALA PUBLICADA x MARCAÇÕES =====
+  // Apenas consulta; nunca altera marcações, folha, saldos ou escalas no banco.
+  const PC_ESCALAS = new Map();
+  const pcGestor = () => !!MY && ["admin","superadmin"].includes(MY.role);
+  const pcMesValido = mes => /^\d{4}-(0[1-9]|1[0-2])$/.test(String(mes||""));
+  const pcDataValida = dia => /^\d{4}-(0[1-9]|1[0-2])-([0-2]\d|3[01])$/.test(String(dia||""));
+  const pcHorario = v => typeof v==="string" && /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(v) ? Number(v.slice(0,2))*60+Number(v.slice(3,5)) : null;
+  const pcFmt = m => `${pad(Math.floor(Math.abs(m)/60))}:${pad(Math.abs(m)%60)}`;
+  const pcSaldo = m => (m<0?"−":"+")+pcFmt(m);
+  const pcDataBR = iso => String(iso||"").split("-").reverse().join("/");
+  const pcPlanoNome = d => !d ? "—" : d.tipo==="folga" ? "Folga" : d.tipo==="trabalho" ? `${esc(d.entrada||"--:--")}–${esc(d.saida||"--:--")}` : "Não definido";
+  function pcEstado(mes){return PC_ESCALAS.get(mes)?.status||"inicial";}
+  function pcPlano(uid,dia){
+    if(!uid||!pcDataValida(dia))return null;
+    const cache=PC_ESCALAS.get(dia.slice(0,7));
+    if(!cache || cache.status!=="ok")return null;
+    return cache.byUid.get(uid)?.dias?.[dia] || null;
+  }
+  function pcEscala(uid,mes){
+    const c=PC_ESCALAS.get(mes);
+    return c?.status==="ok" ? c.byUid.get(uid)||null : null;
+  }
+  function pcAtualizarVistas(){
+    if(!MY || ONDIS_ESCALA_SOMENTE) return;
+    // Refaz também os indicadores já existentes, que dependem do horário da escala.
+    if(pontoRef){
+      renderHoje();
+      renderHistorico();
+      if(pcGestor()){renderEquipe();renderRelatorio();}
+    }else{
+      pcRenderEscalaHoje();pcRenderMeuResumo();
+      if(pcGestor()){pcRenderResumoEquipe();pcRenderFechamento();}
+    }
+  }
+  async function pcCarregarEscalas(mes,forcar=false){
+    if(ONDIS_ESCALA_SOMENTE || !MY || !STORE_ID || !pcMesValido(mes))return;
+    const anterior=PC_ESCALAS.get(mes);
+    if(anterior?.status==="loading")return anterior.promise;
+    if(!forcar && anterior?.status==="ok")return;
+    if(!forcar && anterior?.status==="erro")return;
+    const entrada={status:"loading",byUid:new Map(),promise:null,erro:""};
+    PC_ESCALAS.set(mes,entrada);pcAtualizarVistas();
+    entrada.promise=(async()=>{
+      try{
+        const ref=collection(db,"stores",STORE_ID,"pontoEscalas");
+        if(pcGestor()){
+          // Uma consulta indexada para o mês, nunca busca lojas de terceiros.
+          const docs=await getDocs(query(ref,where("mes","==",mes)));
+          docs.forEach(d=>{const x=d.data();if(x.storeId===STORE_ID && x.mes===mes && x.status==="publicada" && x.uid===d.id.slice(0,-(mes.length+1)) && x.dias && typeof x.dias==="object")entrada.byUid.set(x.uid,x);});
+        }else{
+          // Vendedor recebe somente o próprio documento publicado.
+          const snap=await getDoc(doc(db,"stores",STORE_ID,"pontoEscalas",MY.uid+"_"+mes));
+          if(snap.exists()){
+            const x=snap.data();
+            if(x.uid===MY.uid && x.storeId===STORE_ID && x.mes===mes && x.status==="publicada" && x.dias && typeof x.dias==="object")entrada.byUid.set(x.uid,x);
+          }
+        }
+        entrada.status="ok";
+      }catch(error){
+        console.warn("Conferência: não foi possível consultar as escalas:",error);
+        entrada.status="erro";entrada.erro=msgErro(error,"consultar as escalas publicadas");
+      }
+      pcAtualizarVistas();
+    })();
+    return entrada.promise;
+  }
+  function pcRelogioPrevisto(dia,hora,entrada){
+    const base=new Date(dia+"T00:00:00").getTime();
+    const m=pcHorario(hora);if(!Number.isFinite(base)||m==null)return null;
+    let minutos=m;
+    if(entrada && pcHorario(entrada)!=null && minutos<pcHorario(entrada))minutos+=1440;
+    return base+minutos*60000;
+  }
+  function pcMarcacaoTS(m,day){
+    if(!m)return null;
+    const ts=Number(m.ts);if(Number.isFinite(ts)&&ts>0)return ts;
+    return pcRelogioPrevisto(day,m.hora);
+  }
+  function pcChegadaAtrasada(dia,reg,plano){
+    if(!reg?.marcacoes?.entrada || plano?.tipo!=="trabalho")return false;
+    const inicio=pcRelogioPrevisto(dia,plano.entrada),real=pcMarcacaoTS(reg.marcacoes.entrada,dia);
+    return inicio!=null && real!=null && real-inicio>Number(CONFIG.tolerancia||0)*60000;
+  }
+  function pcJornada(dia,reg,plano){
+    const m=reg?.marcacoes||{};
+    if(!plano || !["trabalho","folga"].includes(plano.tipo))return {situacao:"Sem escala",className:"neutral",contabilizar:false};
+    if(plano.tipo==="folga"){
+      if(m.entrada && m.saida){const minutos=minutosTrabalhados(reg);return {situacao:"Trabalhou na folga",className:"warn",contabilizar:true,previstos:0,feitos:minutos,saldo:minutos,atraso:false,antecipada:false};}
+      if(m.entrada)return {situacao:"Folga com ponto incompleto",className:"warn",pendencia:true};
+      return {situacao:"Folga",className:"ok",contabilizar:false};
+    }
+    if(!m.entrada){
+      return {situacao:dia<hojeStr()?"Possível falta":"Aguardando ponto",className:dia<hojeStr()?"warn":"neutral",pendencia:dia<hojeStr()};
+    }
+    if(!m.saida){return {situacao:"Marcação incompleta",className:"warn",pendencia:dia<=hojeStr(),atraso:pcChegadaAtrasada(dia,reg,plano)};}
+    // Sem inferir horas de registro incompleto. Intervalo iniciado sem retorno é pendência.
+    if(m.intervalo && !m.retorno)return {situacao:"Intervalo incompleto",className:"warn",pendencia:true,atraso:pcChegadaAtrasada(dia,reg,plano)};
+    const previsto = [plano.entrada,plano.saida,plano.intervaloInicio,plano.intervaloFim].every(v=>pcHorario(v)!=null)
+      ? scMinutos(plano) : null;
+    if(previsto==null || previsto<=0)return {situacao:"Horários da escala inválidos",className:"warn",pendencia:true};
+    const feitos=minutosTrabalhados(reg);
+    const tEnt=pcMarcacaoTS(m.entrada,dia),tSai=pcMarcacaoTS(m.saida,dia);
+    const pEnt=pcRelogioPrevisto(dia,plano.entrada),pSai=pcRelogioPrevisto(dia,plano.saida,plano.entrada);
+    const atraso=pcChegadaAtrasada(dia,reg,plano);
+    const antecipada=tSai!=null&&pSai!=null&&tSai+60000<pSai;
+    let situacao="No horário";
+    if(atraso && antecipada)situacao="Atraso e saída antecipada";
+    else if(atraso)situacao="Atraso";
+    else if(antecipada)situacao="Saída antecipada";
+    else if(feitos>previsto)situacao="Horas acima do previsto";
+    else if(feitos<previsto)situacao="Horas abaixo do previsto";
+    return {situacao,className:(atraso||antecipada||feitos<previsto)?"warn":feitos>previsto?"positive":"ok",contabilizar:true,previstos:previsto,feitos,saldo:feitos-previsto,atraso,antecipada};
+  }
+  function pcDadosPessoa(uid,mes){
+    const reg=PONTOS.filter(p=>p.uid===uid && (p.data||"").slice(0,7)===mes);
+    const porDia=new Map(reg.map(p=>[p.data,p]));
+    const escala=pcEscala(uid,mes),dias=escala?.dias||{};
+    let previstos=0,feitos=0,apurado=0,apurados=0,excedente=0,debito=0,pendencias=0,atrasos=0,folgasTrabalhadas=0,completos=0,possiveisFaltas=0;
+    const linhas=[];
+    const qtd=new Date(Number(mes.slice(0,4)),Number(mes.slice(5,7)),0).getDate();
+    for(let n=1;n<=qtd;n++){
+      const dia=mes+"-"+pad(n),r=porDia.get(dia)||null,plano=dias[dia]||null;
+      let info=pcJornada(dia,r,plano);
+      // Cadastro manual de Escalas não significa acesso ao registro de ponto.
+      // Não classificar automaticamente como falta um colaborador sem login.
+      if(uid.startsWith("manual_") && !r && plano?.tipo==="trabalho")
+        info={situacao:"Sem registro — colaborador sem login",className:"neutral",pendencia:dia<hojeStr()};
+      if(plano?.tipo==="trabalho" && [plano.entrada,plano.saida,plano.intervaloInicio,plano.intervaloFim].every(x=>pcHorario(x)!=null))previstos+=scMinutos(plano);
+      if(r?.marcacoes?.entrada && r?.marcacoes?.saida){feitos+=minutosTrabalhados(r);completos++;}
+      if(info.contabilizar){apurados++;apurado+=info.saldo;if(info.saldo>0)excedente+=info.saldo;else debito+=info.saldo;if(plano?.tipo==="folga")folgasTrabalhadas++;}
+      if(info.atraso)atrasos++;
+      if(info.pendencia){pendencias++;if(info.situacao==="Possível falta")possiveisFaltas++;}
+      linhas.push({dia,r,plano,info});
+    }
+    return {uid,nome:escala?.nome||reg[0]?.nome||(uid===MY?.uid?(MY?.name||MY?.email||uid):uid),mes,temEscala:!!escala,previstos,feitos,apurado,apurados,excedente,debito,pendencias,atrasos,folgasTrabalhadas,completos,possiveisFaltas,linhas};
+  }
+  function pcResumoMes(mes){
+    const encontrados=new Set(PONTOS.filter(p=>(p.data||"").slice(0,7)===mes&&p.uid).map(p=>p.uid));
+    const cache=PC_ESCALAS.get(mes);
+    if(cache?.status==="ok")for(const uid of cache.byUid.keys())encontrados.add(uid);
+    return [...encontrados].map(uid=>pcDadosPessoa(uid,mes)).sort((a,b)=>a.nome.localeCompare(b.nome,"pt-BR"));
+  }
+  function pcRenderEscalaHoje(){
+    const el=document.getElementById("pcEscalaHoje");if(!el||!MY)return;
+    const dia=hojeStr(),mes=dia.slice(0,7),st=pcEstado(mes);
+    if(st==="inicial"){el.textContent="Consultando sua escala publicada...";pcCarregarEscalas(mes);return;}
+    if(st==="loading"){el.textContent="Consultando sua escala publicada...";return;}
+    if(st==="erro"){el.textContent="Não foi possível consultar a escala agora. Seu registro de ponto continua disponível.";return;}
+    const plano=pcPlano(MY.uid,dia);
+    if(!plano){el.textContent="Sem escala publicada para hoje. Confira seus horários com o gestor.";return;}
+    el.innerHTML=plano.tipo==="folga" ? '<strong>Hoje é sua folga</strong><span>Conforme a escala publicada.</span>' :
+      `<strong>Horário previsto hoje: ${esc(plano.entrada||"--:--")}–${esc(plano.saida||"--:--")}</strong><span>Intervalo ${esc(plano.intervaloInicio||"--:--")}–${esc(plano.intervaloFim||"--:--")}</span>`;
+  }
+  function pcRenderMeuResumo(){
+    const el=document.getElementById("pcMeuResumo");if(!el||!MY)return;
+    const mes=(document.getElementById("histMes")||{}).value||hojeStr().slice(0,7),status=pcEstado(mes);
+    if(status==="inicial"){el.textContent="Consultando sua escala do mês...";pcCarregarEscalas(mes);return;}
+    if(status==="loading"){el.textContent="Consultando sua escala do mês...";return;}
+    if(status==="erro"){el.textContent="Não foi possível comparar com a escala no momento.";return;}
+    const p=pcDadosPessoa(MY.uid,mes);
+    if(!p.temEscala){el.textContent="Não há escala publicada para este mês. O histórico de marcações continua disponível abaixo.";return;}
+    el.innerHTML=`<div><span>Previsto no mês</span><strong>${pcFmt(p.previstos)}</strong></div><div><span>Registrado (completo)</span><strong>${pcFmt(p.feitos)}</strong></div><div><span>Saldo apurado*</span><strong class="${p.apurado<0?"pc-negative":"pc-positive"}">${p.apurados?pcSaldo(p.apurado):"—"}</strong></div><div><span>Pendências</span><strong>${p.pendencias}</strong></div><small>*Apenas dias com marcações completas. Possíveis faltas não viram desconto automaticamente. Consulte o gestor para ajustes e compensações.</small>`;
+  }
+  function pcRenderResumoEquipe(){
+    const el=document.getElementById("pcEquipeEscala");if(!el||!pcGestor())return;
+    const dia=(document.getElementById("equipeData")||{}).value||hojeStr(),mes=dia.slice(0,7),st=pcEstado(mes);
+    if(st==="inicial"){el.textContent="Carregando equipe prevista pela escala...";pcCarregarEscalas(mes);return;}
+    if(st==="loading"){el.textContent="Carregando equipe prevista pela escala...";return;}
+    if(st==="erro"){el.textContent="Escalas indisponíveis. Os pontos já registrados continuam visíveis.";return;}
+    const c=PC_ESCALAS.get(mes),escalados=[...c.byUid.values()].filter(e=>e.dias?.[dia]?.tipo==="trabalho");
+    const presentes=escalados.filter(e=>PONTOS.some(r=>r.uid===e.uid&&r.data===dia&&r.marcacoes?.entrada)).length;
+    const semLogin=escalados.filter(e=>e.uid.startsWith("manual_")&&!PONTOS.some(r=>r.uid===e.uid&&r.data===dia&&r.marcacoes?.entrada)).length;
+    const pendentes=dia<hojeStr()?escalados.filter(e=>!e.uid.startsWith("manual_")&&!PONTOS.some(r=>r.uid===e.uid&&r.data===dia&&r.marcacoes?.entrada)).length:0;
+    el.innerHTML=`<span><b>${escalados.length}</b> programados na escala</span><span><b>${presentes}</b> com entrada registrada</span><span><b>${pendentes}</b> possíveis ausências (dias anteriores)</span>${semLogin?`<span><b>${semLogin}</b> sem login — conferir</span>`:""}`;
+  }
+  function pcRenderFechamento(){
+    const notice=document.getElementById("pcFechamentoAviso"),stats=document.getElementById("pcFechamentoKpis"),table=document.getElementById("pcFechamentoTabela");
+    if(!notice||!pcGestor())return;
+    const mes=(document.getElementById("relMes")||{}).value||hojeStr().slice(0,7),status=pcEstado(mes);
+    if(status==="inicial"){notice.textContent="Carregando escalas publicadas do mês...";stats.innerHTML="";table.innerHTML="";pcCarregarEscalas(mes);return;}
+    if(status==="loading"){notice.textContent="Carregando escalas publicadas do mês...";stats.innerHTML="";table.innerHTML="";return;}
+    if(status==="erro"){notice.textContent="Falha ao consultar as escalas. Use Atualizar escalas para tentar novamente.";stats.innerHTML="";table.innerHTML="";return;}
+    const arr=pcResumoMes(mes);
+    const total=(key)=>arr.reduce((x,p)=>x+(p[key]||0),0);
+    const escalaram=arr.filter(p=>p.temEscala).length;
+    notice.textContent=`${escalaram} colaborador(es) com escala publicada neste mês. Saldo de horas considera apenas dias fechados e não substitui validação do gestor.`;
+    stats.innerHTML=`<div><span>Horas previstas</span><strong>${pcFmt(total("previstos"))}</strong></div><div><span>Horas registradas</span><strong>${pcFmt(total("feitos"))}</strong></div><div><span>Saldo apurado</span><strong class="${total("apurado")<0?"pc-negative":"pc-positive"}">${total("apurados")?pcSaldo(total("apurado")):"—"}</strong></div><div><span>Pendências</span><strong>${total("pendencias")}</strong></div>`;
+    if(!arr.length){table.innerHTML='<div class="hint">Ainda não há escalas ou marcações neste mês.</div>';return;}
+    const rows=arr.map(p=>`<tr><td><strong>${esc(p.nome)}</strong>${p.temEscala?"":'<small class="pc-no-schedule">Sem escala publicada</small>'}</td><td>${p.temEscala?pcFmt(p.previstos):"—"}</td><td>${pcFmt(p.feitos)}</td><td>${p.temEscala&&p.apurados?`<strong class="${p.apurado<0?"pc-negative":"pc-positive"}">${pcSaldo(p.apurado)}</strong>`:"—"}</td><td>${p.atrasos}</td><td>${p.pendencias}</td><td><button type="button" class="btn sm pc-btn-sheet" data-pc-uid="${esc(p.uid)}">Ver espelho</button></td></tr>`).join("");
+    table.innerHTML=`<table class="pc-compare-table"><thead><tr><th>Colaborador</th><th>Previsto</th><th>Registrado</th><th>Saldo*</th><th>Atrasos</th><th>Pendências</th><th></th></tr></thead><tbody>${rows}</tbody></table>`;
+    table.querySelectorAll("[data-pc-uid]").forEach(b=>b.addEventListener("click",()=>abrirEspelhoPonto(b.dataset.pcUid)));
+  }
+  window.atualizarComparacaoPonto=async function(){
+    if(!pcGestor())return;
+    const meses=new Set([hojeStr().slice(0,7),(document.getElementById("relMes")||{}).value,(document.getElementById("equipeData")||{}).value?.slice(0,7)]);
+    await Promise.all([...meses].filter(pcMesValido).map(m=>pcCarregarEscalas(m,true)));
+  };
+  let pcEspelhoAtual=null;
+  window.abrirEspelhoPonto=async function(uid){
+    if(!pcGestor()||!uid)return;
+    const mes=(document.getElementById("relMes")||{}).value||hojeStr().slice(0,7);
+    await pcCarregarEscalas(mes);
+    if(pcEstado(mes)!=="ok"){alert("Não foi possível consultar as escalas deste mês.");return;}
+    const p=pcResumoMes(mes).find(x=>x.uid===uid);
+    if(!p){alert("Colaborador não encontrado neste mês.");return;}
+    pcEspelhoAtual={uid,mes};
+    document.getElementById("pcSheetTitle").textContent="Espelho mensal · "+p.nome;
+    document.getElementById("pcSheetSub").textContent=`${LOJA_NOME} · ${mes.slice(5,7)}/${mes.slice(0,4)} · Emitido em ${new Date().toLocaleString("pt-BR")}`;
+    const linhas=p.linhas.map(({dia,r,plano,info})=>{
+      const m=r?.marcacoes||{};
+      return `<tr><td>${esc(pcDataBR(dia))}</td><td>${pcPlanoNome(plano)}</td><td>${esc(m.entrada?.hora||"—")}</td><td>${esc(m.intervalo?.hora||"—")}</td><td>${esc(m.retorno?.hora||"—")}</td><td>${esc(m.saida?.hora||"—")}</td><td>${m.entrada&&m.saida?pcFmt(minutosTrabalhados(r)):"—"}</td><td>${info.contabilizar?pcSaldo(info.saldo):"—"}</td><td>${esc(info.situacao)}</td></tr>`;
+    }).join("");
+    document.getElementById("pcSheetBody").innerHTML=`<div class="pc-sheet-metrics"><span>Previsto <b>${p.temEscala?pcFmt(p.previstos):"—"}</b></span><span>Registrado <b>${pcFmt(p.feitos)}</b></span><span>Saldo apurado <b>${p.temEscala&&p.apurados?pcSaldo(p.apurado):"—"}</b></span><span>Pendências <b>${p.pendencias}</b></span></div><div class="pc-table-scroll"><table class="pc-sheet-table"><thead><tr><th>Dia</th><th>Escala</th><th>Entrada</th><th>Intervalo</th><th>Retorno</th><th>Saída</th><th>Horas</th><th>Saldo*</th><th>Situação</th></tr></thead><tbody>${linhas}</tbody></table></div>`;
+    document.getElementById("modalEspelhoPonto").classList.add("show");
+  };
+  window.fecharEspelhoPonto=function(){document.getElementById("modalEspelhoPonto").classList.remove("show");pcEspelhoAtual=null;};
+  window.imprimirEspelhoPonto=function(){if(pcEspelhoAtual && pcGestor())window.print();};
+  // ===== FIM: CONFERÊNCIA DE JORNADA =====
+
   function renderTudo(){ renderHoje(); renderHistorico(); if(MY.role==="admin"||MY.role==="superadmin"){ renderEquipe(); renderRelatorio(); } renderOcorrencias(); }
 
   window.showTab=function(t){
@@ -879,6 +1112,8 @@
       if(b) b.classList.toggle("active",x===t);
     });
     if(t==="escala" && MY && STORE_ID) carregarEscala();
+    if(t==="historico" && MY && !ONDIS_ESCALA_SOMENTE)pcCarregarEscalas((document.getElementById("histMes")||{}).value||hojeStr().slice(0,7));
+    if(t==="equipe" && pcGestor())pcCarregarEscalas((document.getElementById("relMes")||{}).value||hojeStr().slice(0,7));
   };
 
   // calcula horas trabalhadas de um registro (em minutos)
@@ -904,6 +1139,17 @@
   function statusDoDia(reg){
     if(!reg||!reg.marcacoes||!reg.marcacoes.entrada) return {tag:"falta",label:"Sem entrada"};
     if(!reg.marcacoes.saida && reg.data!==hojeStr()) return {tag:"atraso",label:"Incompleto"};
+    // Quando existe escala publicada, o status considera o horário individual.
+    // Sem escala, conserva o comportamento anterior baseado na configuração da loja.
+    const plano=pcPlano(reg.uid,reg.data);
+    if(plano){
+      const comp=pcJornada(reg.data,reg,plano);
+      if(comp.situacao==="Atraso" || comp.situacao==="Atraso e saída antecipada")return {tag:"atraso",label:comp.situacao};
+      if(comp.situacao==="Marcação incompleta")return {tag:"atraso",label:"Incompleto"};
+      if(comp.situacao==="Trabalhou na folga" || comp.situacao==="Horas acima do previsto")return {tag:"extra",label:comp.situacao};
+      if(comp.situacao==="Saída antecipada" || comp.situacao==="Horas abaixo do previsto")return {tag:"atraso",label:comp.situacao};
+      return {tag:"ok",label:comp.situacao};
+    }
     // atraso: entrada depois do horário + tolerância
     const [eh,em]=CONFIG.entrada.split(":").map(Number);
     const ent=new Date(reg.marcacoes.entrada.ts);
@@ -938,7 +1184,9 @@
     const proximo = !m.entrada ? "Entrada" : !m.saida ? (!m.intervalo ? "Intervalo ou Saída" : !m.retorno ? "Retorno" : "Saída") : "Jornada concluída";
     document.getElementById("pontoOrientacao").textContent = m.saida ? "Jornada concluída. Suas marcações estão registradas." : "Próximo passo: " + proximo;
     window.PontoFacial?.renderBater();
-    const st=statusDoDia(reg);
+    pcRenderEscalaHoje();
+    const st=pcPlano(MY.uid,hojeStr())?.tipo==="folga" && !m.entrada
+      ? {tag:"ok",label:"Folga prevista"} : statusDoDia(reg);
     const stEl=document.getElementById("statusHoje");
     stEl.className="tag "+st.tag; stEl.textContent=st.label;
   }
@@ -948,7 +1196,14 @@
     const mes=(document.getElementById("histMes")||{}).value || hojeStr().slice(0,7);
     const meus=PONTOS.filter(p=> p.uid===MY.uid && (p.data||"").slice(0,7)===mes).sort((a,b)=> (b.data||"").localeCompare(a.data||""));
     let totMin=0, faltas=0, atrasos=0, extraMin=0;
-    meus.forEach(r=>{ totMin+=minutosTrabalhados(r); const s=statusDoDia(r); if(s.tag==="atraso")atrasos++; if(s.tag==="extra"){ const ex=minutosTrabalhados(r)-CONFIG.carga*60; if(ex>0)extraMin+=ex; } });
+    meus.forEach(r=>{
+      totMin+=minutosTrabalhados(r);
+      const status=statusDoDia(r),comp=pcJornada(r.data,r,pcPlano(r.uid,r.data));
+      if(pcPlano(r.uid,r.data) ? comp.atraso : status.label==="Atrasado")atrasos++;
+      const extra=comp.contabilizar?Math.max(0,comp.saldo):(r.marcacoes?.saida?Math.max(0,minutosTrabalhados(r)-CONFIG.carga*60):0);
+      extraMin+=extra;
+    });
+    pcRenderMeuResumo();
     document.getElementById("histKpis").innerHTML=`
       <div class="kpi"><div class="t">Dias trabalhados</div><div class="v">${meus.length}</div></div>
       <div class="kpi"><div class="t">Horas no mês</div><div class="v" style="font-size:18px">${fmtMin(totMin)}</div></div>
@@ -971,7 +1226,11 @@
     const dia=(document.getElementById("equipeData")||{}).value || hojeStr();
     const doDia=PONTOS.filter(p=> p.data===dia);
     const presentes=doDia.filter(p=>p.marcacoes&&p.marcacoes.entrada).length;
-    const atrasados=doDia.filter(p=>statusDoDia(p).tag==="atraso").length;
+    const atrasados=doDia.filter(p=>{
+      const plano=pcPlano(p.uid,p.data);
+      return plano ? pcChegadaAtrasada(p.data,p,plano) : statusDoDia(p).label==="Atrasado";
+    }).length;
+    pcRenderResumoEquipe();
     document.getElementById("equipeKpis").innerHTML=`
       <div class="kpi"><div class="t">Presentes</div><div class="v">${presentes}</div></div>
       <div class="kpi"><div class="t">Atrasados</div><div class="v">${atrasados}</div></div>
@@ -1166,14 +1425,16 @@
       if(!porPessoa[k]) porPessoa[k]={ nome:r.nome, dias:0, min:0, atrasos:0, extra:0 };
       porPessoa[k].dias++;
       porPessoa[k].min+=minutosTrabalhados(r);
-      const s=statusDoDia(r);
-      if(s.tag==="atraso") porPessoa[k].atrasos++;
-      const ex=minutosTrabalhados(r)-CONFIG.carga*60; if(r.marcacoes&&r.marcacoes.saida&&ex>0) porPessoa[k].extra+=ex;
+      const status=statusDoDia(r),comp=pcJornada(r.data,r,pcPlano(r.uid,r.data));
+      if(pcPlano(r.uid,r.data) ? comp.atraso : status.label==="Atrasado")porPessoa[k].atrasos++;
+      const ex=comp.contabilizar?Math.max(0,comp.saldo):(r.marcacoes?.saida?Math.max(0,minutosTrabalhados(r)-CONFIG.carga*60):0);
+      porPessoa[k].extra+=ex;
     });
     const arr=Object.values(porPessoa).sort((a,b)=>(a.nome||"").localeCompare(b.nome||""));
-    if(arr.length===0){ document.getElementById("relTabela").innerHTML=estadoVazio("📊","Sem dados neste mês","Assim que a equipe registrar pontos, o resumo por colaborador (horas, atrasos e extras) aparecerá aqui."); return; }
+    if(arr.length===0){ document.getElementById("relTabela").innerHTML=estadoVazio("📊","Sem dados neste mês","Assim que a equipe registrar pontos, o resumo por colaborador (horas, atrasos e extras) aparecerá aqui."); pcRenderFechamento(); return; }
     const rows=arr.map(p=>`<tr><td><b>${esc(p.nome||"—")}</b></td><td>${p.dias}</td><td>${fmtMin(p.min)}</td><td>${p.atrasos}</td><td>${fmtMin(p.extra)}</td></tr>`).join("");
     document.getElementById("relTabela").innerHTML=`<table><thead><tr><th>Colaborador</th><th>Dias</th><th>Horas totais</th><th>Atrasos</th><th>Hora extra</th></tr></thead><tbody>${rows}</tbody></table>`;
+    pcRenderFechamento();
   };
 
   window.exportarPontoCSV=function(){
@@ -1258,6 +1519,17 @@
     <div class="cardHead"><h2>Histórico de correções do ponto</h2><button class="btn" onclick="fecharHistoricoAjustes()">Fechar</button></div>
     <p class="hint" style="text-align:left;padding:0 0 12px">Registro interno das alterações administrativas realizadas a partir desta versão.</p>
     <div id="auditDetails"></div>
+  </div>
+</div>
+
+<!-- ESPELHO MENSAL: prévia de conferência, não substitui documento oficial -->
+<div class="modalBack pc-sheet-modal" id="modalEspelhoPonto">
+  <div class="modal pc-sheet-dialog" role="dialog" aria-modal="true" aria-labelledby="pcSheetTitle">
+    <div class="pc-sheet-top"><div><div class="pc-reconcile-kicker">RELATÓRIO DE JORNADA</div><h2 id="pcSheetTitle">Espelho mensal</h2><p id="pcSheetSub"></p></div>
+      <div class="pc-sheet-buttons"><button type="button" class="btn pc-print-btn" onclick="imprimirEspelhoPonto()">Imprimir / salvar PDF</button><button type="button" class="btn" onclick="fecharEspelhoPonto()">Fechar</button></div>
+    </div>
+    <div id="pcSheetBody"></div>
+    <p class="pc-reconcile-footer">Documento gerencial para conferência. Não substitui espelho oficial regulamentado nem representa fechamento definitivo; pendências, compensações e justificativas devem ser validadas.</p>
   </div>
 </div>
 

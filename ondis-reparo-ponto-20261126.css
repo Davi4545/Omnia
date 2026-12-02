@@ -386,3 +386,69 @@ body[data-ondis-refresh="timeclock"] .sc-manual-description span {font-size:12px
 body[data-ondis-refresh="timeclock"] .sc-manual-register .sc-field {flex:1 1 210px;}
 body[data-ondis-refresh="timeclock"] .sc-manual-register .sc-btn {flex:0 0 auto;}
 @media(max-width:670px) {body[data-ondis-refresh="timeclock"] .sc-manual-register .sc-btn {width:100%;}}
+
+/* ONDIS Ponto — conferência de escala, banco de horas e espelho mensal (2026-12-02).
+   Tudo é somente leitura; o planejador de Escalas permanece isolado. */
+body[data-ondis-refresh="timeclock"] .pc-shift-preview{margin:11px 0 4px;padding:12px 16px;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;border:1px solid #ead3dc;background:#fff7f9;color:#6a2740;border-radius:12px;font-size:12px;line-height:1.5}
+body[data-ondis-refresh="timeclock"] .pc-shift-preview strong{color:#932040;font-size:13px;font-weight:850}
+body[data-ondis-refresh="timeclock"] .pc-shift-preview span{color:#786a77}
+body[data-ondis-refresh="timeclock"] .pc-balance-person{background:#fff;border:1px solid #e3e9f0;border-radius:15px;padding:16px;margin-bottom:15px;color:#647287;font-size:12px;display:flex;gap:14px;flex-wrap:wrap;align-items:start}
+body[data-ondis-refresh="timeclock"] .pc-balance-person>div{flex:1 1 125px;min-width:0;display:flex;flex-direction:column;gap:6px}
+body[data-ondis-refresh="timeclock"] .pc-balance-person span{color:#77869a;font-size:11px;font-weight:750}
+body[data-ondis-refresh="timeclock"] .pc-balance-person strong{font-size:20px;line-height:1.1;font-weight:900;color:#29364d;font-variant-numeric:tabular-nums}
+body[data-ondis-refresh="timeclock"] .pc-balance-person small{flex:1 0 100%;font-size:10px;line-height:1.5;color:#7f8997}
+body[data-ondis-refresh="timeclock"] .pc-team-schedule{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;color:#647187;font-size:12px}
+body[data-ondis-refresh="timeclock"] .pc-team-schedule span{display:flex;align-items:center;gap:7px;background:#fff8fa;border:1px solid #f1dfe5;border-radius:9px;padding:9px 12px}
+body[data-ondis-refresh="timeclock"] .pc-team-schedule b{font-size:15px;color:#a41b3f}
+body[data-ondis-refresh="timeclock"] .pc-reconcile{margin-top:18px;padding:22px!important;border:1px solid #e9e1e5!important;background:#fff!important;color:#29394e!important}
+body[data-ondis-refresh="timeclock"] .pc-reconcile-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;margin-bottom:15px}
+body[data-ondis-refresh="timeclock"] .pc-reconcile-head h2{font-size:20px!important;letter-spacing:-.025em;font-weight:900;color:#26374e;margin:5px 0 6px}
+body[data-ondis-refresh="timeclock"] .pc-reconcile-head p{color:#768297;font-size:12px;line-height:1.55;max-width:700px}
+body[data-ondis-refresh="timeclock"] .pc-reconcile-kicker{font-size:10px;color:#ab2044;font-weight:900;letter-spacing:.13em}
+body[data-ondis-refresh="timeclock"] .pc-refresh{background:#fff6f8!important;border-color:#efd0d9!important;color:#96223f!important;font-weight:800}
+body[data-ondis-refresh="timeclock"] .pc-reconcile-note{background:#f8f9fc;border:1px solid #e8edf4;border-radius:10px;padding:10px 13px;font-size:11px;color:#69788c;margin-bottom:15px}
+body[data-ondis-refresh="timeclock"] .pc-reconcile-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:16px}
+body[data-ondis-refresh="timeclock"] .pc-reconcile-stats>div{display:flex;flex-direction:column;gap:8px;min-width:0;background:#fff;border:1px solid #e5e9f1;border-radius:13px;padding:15px 16px}
+body[data-ondis-refresh="timeclock"] .pc-reconcile-stats span{font-size:10px;font-weight:750;color:#7b8798}
+body[data-ondis-refresh="timeclock"] .pc-reconcile-stats strong{font-size:22px;color:#263950;font-weight:900;line-height:1.15;font-variant-numeric:tabular-nums}
+body[data-ondis-refresh="timeclock"] .pc-negative{color:#a72846!important}
+body[data-ondis-refresh="timeclock"] .pc-positive{color:#137b5a!important}
+body[data-ondis-refresh="timeclock"] .pc-table-scroll{width:100%;overflow-x:auto}
+body[data-ondis-refresh="timeclock"] .pc-compare-table,body[data-ondis-refresh="timeclock"] .pc-sheet-table{width:100%;border-collapse:collapse;min-width:660px;font-size:12px}
+body[data-ondis-refresh="timeclock"] .pc-compare-table thead th,body[data-ondis-refresh="timeclock"] .pc-sheet-table th{font-size:10px;background:#f6f7fa;color:#718198;font-weight:850;text-transform:uppercase;letter-spacing:.025em;padding:11px 10px;border-bottom:1px solid #e4e9f0;text-align:left}
+body[data-ondis-refresh="timeclock"] .pc-compare-table td,body[data-ondis-refresh="timeclock"] .pc-sheet-table td{font-size:11px;color:#29374c;padding:12px 10px;border-bottom:1px solid #edf0f4;vertical-align:middle}
+body[data-ondis-refresh="timeclock"] .pc-compare-table td strong{font-weight:850}
+body[data-ondis-refresh="timeclock"] .pc-no-schedule{display:block;font-size:9px;color:#9a7885;margin-top:4px}
+body[data-ondis-refresh="timeclock"] .pc-btn-sheet{background:#fff6f8!important;color:#a11d41!important;border-color:#efcdd8!important;white-space:nowrap}
+body[data-ondis-refresh="timeclock"] .pc-reconcile-footer{font-size:10px;color:#8390a0;line-height:1.6;margin-top:12px}
+body[data-ondis-refresh="timeclock"] .pc-sheet-modal .pc-sheet-dialog{width:min(1100px,100%);max-width:1100px;padding:26px;background:#fff;color:#293950;border:1px solid #e2e8f0}
+body[data-ondis-refresh="timeclock"] .pc-sheet-modal .pc-sheet-top{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:18px}
+body[data-ondis-refresh="timeclock"] .pc-sheet-top h2{font-size:21px;color:#29374d;margin:6px 0}
+body[data-ondis-refresh="timeclock"] .pc-sheet-top p{font-size:11px;color:#738095}
+body[data-ondis-refresh="timeclock"] .pc-sheet-buttons{display:flex;gap:8px;flex-wrap:wrap}
+body[data-ondis-refresh="timeclock"] .pc-print-btn{background:#b71b42!important;color:#fff!important;border-color:#b71b42!important}
+body[data-ondis-refresh="timeclock"] .pc-sheet-buttons .btn:not(.pc-print-btn){background:#f7f9fc!important;color:#48576d!important;border-color:#dfe6ef!important}
+body[data-ondis-refresh="timeclock"] .pc-sheet-metrics{display:flex;flex-wrap:wrap;gap:9px;margin-bottom:15px}
+body[data-ondis-refresh="timeclock"] .pc-sheet-metrics span{flex:1 1 140px;display:flex;flex-direction:column;gap:6px;padding:12px 15px;border-radius:11px;border:1px solid #e5eaf0;color:#76869b;font-size:11px}
+body[data-ondis-refresh="timeclock"] .pc-sheet-metrics b{font-size:17px;color:#29384c;font-variant-numeric:tabular-nums}
+body[data-ondis-refresh="timeclock"] .pc-sheet-table{min-width:800px}
+body[data-ondis-refresh="timeclock"] .pc-sheet-table td{padding:9px 7px;font-variant-numeric:tabular-nums}
+@media(max-width:720px){
+  body[data-ondis-refresh="timeclock"] .pc-reconcile{padding:15px!important}
+  body[data-ondis-refresh="timeclock"] .pc-reconcile-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  body[data-ondis-refresh="timeclock"] .pc-reconcile-stats>div{padding:12px}
+  body[data-ondis-refresh="timeclock"] .pc-reconcile-stats strong{font-size:19px}
+  body[data-ondis-refresh="timeclock"] .pc-sheet-modal .pc-sheet-dialog{padding:15px}
+}
+@media print{
+  @page{size:A4 landscape;margin:12mm}
+  body[data-ondis-refresh="timeclock"]{background:#fff!important;color:#1f2937!important}
+  body[data-ondis-refresh="timeclock"] > :not(#modalEspelhoPonto){display:none!important}
+  body[data-ondis-refresh="timeclock"] #modalEspelhoPonto{display:block!important;position:static!important;inset:auto!important;background:#fff!important;overflow:visible!important;padding:0!important;width:100%!important;height:auto!important}
+  body[data-ondis-refresh="timeclock"] #modalEspelhoPonto .pc-sheet-dialog{max-width:none!important;width:100%!important;padding:0!important;border:0!important;box-shadow:none!important;margin:0!important;overflow:visible!important}
+  body[data-ondis-refresh="timeclock"] #modalEspelhoPonto .pc-sheet-buttons{display:none!important}
+  body[data-ondis-refresh="timeclock"] #modalEspelhoPonto .pc-table-scroll{overflow:visible!important}
+  body[data-ondis-refresh="timeclock"] #modalEspelhoPonto .pc-sheet-table{min-width:0!important;font-size:8px!important}
+  body[data-ondis-refresh="timeclock"] #modalEspelhoPonto .pc-sheet-table th,body[data-ondis-refresh="timeclock"] #modalEspelhoPonto .pc-sheet-table td{font-size:8px!important;padding:5px!important}
+  body[data-ondis-refresh="timeclock"] #modalEspelhoPonto .pc-sheet-table tr{break-inside:avoid}
+}
