@@ -225,15 +225,8 @@
       <section id="pfBaterCard" class="pfPunchCard" aria-label="Reconhecimento facial para registro de ponto" hidden>
         <div class="pfPunchGlyph" aria-hidden="true"><svg width="29" height="29" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3H5a2 2 0 0 0-2 2v2m14-4h2a2 2 0 0 1 2 2v2M3 17v2a2 2 0 0 0 2 2h2m14-4v2a2 2 0 0 1-2 2h-2"/><circle cx="12" cy="10" r="3"/><path d="M7.8 18c.7-2.4 2.1-3.5 4.2-3.5s3.5 1.1 4.2 3.5"/></svg></div>
         <div class="pfPunchCopy"><strong>Reconhecimento facial</strong><span id="pfBaterInfo">Carregando configurações de segurança...</span></div>
-        <button type="button" id="pfBaterBtn" class="pfPunchAction" onclick="window.PontoFacial?.abrirMeuPonto()">Abrir câmera</button>
+        <button type="button" id="pfBaterBtn" class="pfPunchAction" onclick="window.PontoFacial?.abrirMeuPonto()">Bater ponto</button>
       </section>
-      <div class="pc-actions-label" id="pfManualLabel">SELECIONE A MARCAÇÃO</div>
-      <div class="pontoBtns">
-        <button class="pontoBtn" id="btnEntrada" onclick="baterPonto('entrada')"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4"/><path d="M5 16v4h14v-4"/></svg></span>Entrada</button>
-        <button class="pontoBtn" id="btnIntervalo" onclick="baterPonto('intervalo')"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h14v5a7 7 0 0 1-14 0V8Z"/><path d="M18 9h2a2 2 0 0 1 0 4h-2M3 21h17"/></svg></span>Intervalo</button>
-        <button class="pontoBtn" id="btnRetorno" onclick="baterPonto('retorno')"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2 6"/><path d="M20 4v7h-7"/></svg></span>Retorno</button>
-        <button class="pontoBtn" id="btnSaida" onclick="baterPonto('saida')"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4"/><path d="M5 20h14"/></svg></span>Saída</button>
-      </div>
       <section class="pc-issue-trigger" aria-label="Falha ao bater ponto">
         <div><strong>Não conseguiu registrar seu ponto?</strong><p>Comunique o problema ao gestor. O aviso fica registrado com data e hora e não substitui a marcação.</p></div>
         <button type="button" class="pc-issue-btn" id="btnAbrirOcorrencia" onclick="abrirOcorrenciaPonto()">Erro ao bater ponto</button>
@@ -282,7 +275,6 @@
       <div class="cardHead">
         <h2><span class="onx-title-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>Equipe — situação do dia</h2>
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-          <button class="btn good" onclick="abrirAddPonto()">+ Adicionar ponto</button>
           <input id="equipeData" type="date" style="padding:8px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);color:#e7eefc;font-size:13px" onchange="renderEquipe()"/>
         </div>
       </div>
@@ -326,7 +318,7 @@
   </div>
 </div>
 
-<script src="./ponto-facial.js?v=20261130.5"></script>
+<script src="./ponto-facial.js?v=20261202.2"></script>
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
   import { getAuth, onAuthStateChanged, signOut }
@@ -506,38 +498,11 @@
     return null;
   }
 
-  window.baterPonto = async function(tipo){
-    if(gravandoPonto) return;
-    if(!MY || !pontoRef || !STORE_ID){ alert("Aguarde o carregamento da loja e tente novamente."); return; }
-    // Bloqueio na interface: as Regras Firestore / backend ainda precisam impedir gravações externas.
-    if(!window.PontoFacial || !window.PontoFacial.podeRegistrarWeb()){
-      alert("Para registrar a jornada nesta loja, utilize a identificação facial. Se tiver algum impedimento, solicite orientação ao administrador.");
-      return;
-    }
-    const hoje=hojeStr();
-    const id=MY.uid+"_"+hoje;
-    gravandoPonto=true;
-    const el=document.getElementById("pontoConnection");
-    if(el) el.textContent="Registrando com segurança…";
-    showLoading("Registrando "+tipo+"...");
-    try{
-      await runTransaction(db, async transaction=>{
-        const ref=doc(pontoRef,id);
-        const atual=await transaction.get(ref);
-        const dados=atual.exists()?atual.data():{};
-        const m={...(dados.marcacoes||{})};
-        const erro=validacaoMarcacao(m,tipo);
-        if(erro){ const e=new Error(erro); e.isFlow=true; throw e; }
-        const agora=new Date();
-        m[tipo]={hora:hhmm(agora),ts:agora.getTime(),loc:minhaLoc?{...minhaLoc}:null,metodo:"web"};
-        transaction.set(ref,{...dados,id,uid:MY.uid,nome:dados.nome||MY.name||MY.email,data:hoje,storeId:STORE_ID,marcacoes:m,atualizadoEm:agora.toISOString()});
-      });
-    }catch(e){ console.error("Registro do ponto:",e); alert(e.isFlow?e.message:msgErro(e,"registrar o ponto")); }
-    finally{
-      gravandoPonto=false;
-      hideLoading();
-      if(el) el.innerHTML='<span class="pc-dot"></span> Sincronização Firebase';
-    }
+  // Não existe marcação manual comum. Toda batida deve passar pelo fluxo de câmera.
+  // Esta função permanece apenas para bloquear chamadas de interfaces antigas em cache.
+  window.baterPonto = function(){
+    alert("Para bater o ponto, use o reconhecimento facial. Em caso de problema, informe uma ocorrência ao gestor.");
+    return false;
   };
 
   // ===== OCORRÊNCIAS DE PONTO / SOLICITAÇÕES DE CORREÇÃO =====
@@ -1244,23 +1209,17 @@
         <td>${hm(m.saida)}</td><td><b>${fmtMin(minutosTrabalhados(r))}</b></td>
         <td><span class="tag ${s.tag}">${s.label}</span></td>
         <td>
-          <button class="btn sm" style="padding:3px 8px" onclick="abrirEditarPonto('${r.id}')">Editar</button>
           ${r.auditoriaCorrecoes?.length ? `<button class="btn sm" style="padding:3px 8px" onclick="abrirHistoricoAjustes('${r.id}')">Histórico</button>` : ""}
-          <button class="btn bad sm" onclick="excluirPonto('${r.id}','${(r.nome||"").replace(/'/g,"")}','${r.data}')">Excluir</button>
         </td></tr>`;
     }).join("");
     document.getElementById("equipeTabela").innerHTML=`<table><thead><tr><th>Colaborador</th><th>Entrada</th><th>Interv.</th><th>Retorno</th><th>Saída</th><th>Horas</th><th>Status</th><th>Ação</th></tr></thead><tbody>${rows}</tbody></table>`;
   };
 
   // Excluir registro de ponto (só admin/super)
-  window.excluirPonto=async function(id, nome, data){
-    if(!(MY.role==="admin"||MY.role==="superadmin")){ alert("Sem permissão."); return; }
-    const dataFmt=(data||"").split("-").reverse().join("/");
-    if(!confirm(`Excluir o ponto de "${nome}" do dia ${dataFmt}?\n\nIsso apaga TODAS as marcações desse dia (entrada, intervalo, retorno, saída). Esta ação não pode ser desfeita.`)) return;
-    showLoading("Excluindo ponto...");
-    try{ await deleteDoc(doc(pontoRef, id)); }
-    catch(e){ console.error(e); alert(msgErro(e,"excluir o registro")); }
-    hideLoading();
+  // Histórico preservado: a exclusão não é uma alternativa à identificação facial.
+  window.excluirPonto = function(){
+    alert("Registros de ponto não podem ser excluídos pela interface. Use uma ocorrência para solicitar correção auditada.");
+    return false;
   };
 
   // ===== EDITAR / ADICIONAR PONTO (admin/super) =====
@@ -1268,6 +1227,9 @@
 
   window.abrirEditarPonto=function(id){
     if(!(MY.role==="admin"||MY.role==="superadmin")){ alert("Sem permissão."); return; }
+    if(!ocorrenciaEmEdicao || !OCORRENCIAS.some(o=>o.id===ocorrenciaEmEdicao && o.status==="pendente" && PONTOS.some(p=>p.id===id && p.uid===o.uid && p.data===o.data))){
+      alert("Ajustes manuais só podem ser feitos a partir de uma ocorrência pendente."); return;
+    }
     const reg = PONTOS.find(p=>p.id===id);
     if(!reg){ alert("Registro não encontrado."); return; }
     pontoEditId = id;
@@ -1287,6 +1249,9 @@
 
   window.abrirAddPonto=function(){
     if(!(MY.role==="admin"||MY.role==="superadmin")){ alert("Sem permissão."); return; }
+    if(!ocorrenciaEmEdicao || !OCORRENCIAS.some(o=>o.id===ocorrenciaEmEdicao && o.status==="pendente")){
+      alert("Para incluir uma marcação sem reconhecimento facial, analise uma ocorrência enviada pelo funcionário."); return;
+    }
     pontoEditId = null;
     document.getElementById("epTitulo").textContent = "Adicionar ponto";
     document.getElementById("epMotivo").value = "";
@@ -1345,6 +1310,9 @@
   }
   window.salvarPonto=async function(){
     if(!(MY.role==="admin"||MY.role==="superadmin")){ alert("Sem permissão."); return; }
+    if(!ocorrenciaEmEdicao || !OCORRENCIAS.some(o=>o.id===ocorrenciaEmEdicao && o.status==="pendente")){
+      alert("Correções manuais precisam estar vinculadas a uma ocorrência pendente."); return;
+    }
     const dataStr=document.getElementById("epData").value;
     if(!/^\d{4}-\d{2}-\d{2}$/.test(dataStr)){ alert("Escolha uma data válida."); return; }
     const horas={

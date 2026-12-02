@@ -20,7 +20,7 @@
 (function(){
   "use strict";
 
-  const DEFAULTS = { ativo:false, limiar:0.50, provaDeVida:"virar", permitirManual:true, exigirFacial:false };
+  const DEFAULTS = { ativo:true, limiar:0.50, provaDeVida:"virar", permitirManual:false, exigirFacial:true };
   const MIN_FACE = 0.20;       // largura mínima do rosto (fração do vídeo): ignora quem está longe
   const FRAMES_ESTAVEIS = 3;   // quadros seguidos reconhecendo a mesma pessoa
   const MARGEM = 0.04;         // diferença mínima p/ o 2º colocado (evita sósia/ambiguidade)
@@ -216,6 +216,10 @@
   // Uma transação evita sobrescrever marcações feitas por outro dispositivo simultaneamente.
   async function registrarBatida(pessoa, tipo, extra){
     if(!B || !B.fs || !B.fs.runTransaction) return { ok:false, msg:"Módulo de gravação indisponível." };
+    // Não permite que outro fluxo interno registre sem passar pela verificação facial.
+    if(!extra || extra.metodo !== "facial" || !Number.isFinite(extra.dist) || extra.dist < 0 || extra.dist > CFG.limiar){
+      return { ok:false, msg:"Reconhecimento facial obrigatório. Identifique o rosto novamente." };
+    }
     const hoje = B.hojeStr(), id = pessoa.uid + "_" + hoje;
     const ref = B.fs.doc(B.pontoRef, id);
     try{
@@ -300,12 +304,10 @@
       </div>
       <div class="pfRodape">
         <button class="peq" id="pfSair">✕ Sair do quiosque</button>
-        <button class="peq" id="pfManualBtn" style="display:none">Não consegui — registrar manualmente</button>
       </div>`;
     document.body.appendChild(q);
     K.video = elQ("pfVideo");
     elQ("pfSair").onclick = () => fecharQuiosque();
-    elQ("pfManualBtn").onclick = () => abrirManual();
     document.addEventListener("visibilitychange", onVisibilidade);
     return q;
   }
@@ -314,8 +316,7 @@
   }
 
   function mostrarManualSeNecessario(){
-    const b = elQ("pfManualBtn");
-    if(b) b.style.display = (CFG.permitirManual && !CFG.exigirFacial && GALERIA.length) ? "inline-block" : "none";
+    // Modo manual removido: reconhecimento facial é a única marcação normal.
   }
 
   function irParaProcurando(msg, sub, erro){
@@ -353,6 +354,7 @@
   async function salvar(tipo){
     if(K.estado !== "confirmar" || !K.cand) return;
     const { pessoa, dist: d, manual } = K.cand;
+    if(manual){ irParaProcurando("Registro manual indisponível", "Utilize a câmera para bater ponto.", true); return; }
     clearTimeout(K.tConfirmar);
     K.estado = "salvando"; setAcoes(""); setMsg("Registrando…", "");
     const extra = manual ? { metodo:"manual-quiosque", conferir:true } : { metodo:"facial", dist: Math.round(d * 1000) / 1000 };
@@ -370,20 +372,6 @@
       K.tPronto = setTimeout(() => irParaProcurando(), PRONTO_MS + 2000);
     }
     return r;
-  }
-
-  function abrirManual(){
-    if(!CFG.permitirManual || CFG.exigirFacial) return;
-    clearTimeout(K.tPronto); clearTimeout(K.tConfirmar);
-    K.estado = "manual"; K.manual = true; setOk(false);
-    setMsg("Quem é você?", "Escolha seu nome. O registro ficará marcado ⚠️ para o administrador conferir.");
-    const lista = GALERIA.slice().sort((a, b) => (a.nome || "").localeCompare(b.nome || ""));
-    setAcoes(`<div class="pfGrid">${lista.map(p => `<button data-u="${esc(p.uid)}">${esc(p.nome || p.uid)}</button>`).join("")}</div><button class="peq" id="pfCancelar">Voltar</button>`);
-    elQ("pfAcoes").querySelectorAll("button[data-u]").forEach(b => b.onclick = () => {
-      const p = GALERIA.find(x => x.uid === b.getAttribute("data-u"));
-      if(p) irParaConfirmar(p, 0, true);
-    });
-    const c = elQ("pfCancelar"); if(c) c.onclick = () => irParaProcurando();
   }
 
   // Recebe os rostos detectados num quadro e decide o que fazer (máquina de estados).
@@ -789,7 +777,10 @@
   /* ===================== CONFIGURAÇÃO (cartão na aba Config) ===================== */
   async function carregarCfg(){
     const s = await B.fs.getDoc(refCfg());
-    CFG = s.exists() ? Object.assign({},DEFAULTS,s.data()) : Object.assign({},DEFAULTS);
+    // Leitura compatível com configurações antigas; impede liberar registro sem face.
+    CFG = Object.assign({}, DEFAULTS, s.exists() ? s.data() : {}, {
+      ativo:true, exigirFacial:true, permitirManual:false, provaDeVida:"virar"
+    });
     return CFG;
   }
   function urlQuiosque(){ return location.origin + location.pathname + "?quiosque=1"; }
@@ -800,17 +791,14 @@
     <div class="card" style="max-width:520px">
       <div class="cardHead"><h2>🙂 Reconhecimento facial (quiosque)</h2></div>
       <div class="hint" style="text-align:left;padding:0 0 8px">Um tablet fixo na loja reconhece quem está na frente e registra o ponto. Só o código numérico do rosto é guardado, não a foto.</div>
-      <div class="field"><label><input type="checkbox" id="pfCfgAtivo" ${CFG.ativo ? "checked" : ""}/> Ativar reconhecimento facial</label></div>
+      <div class="hint" style="text-align:left;padding:8px 0;font-weight:700;color:#9f1239">Reconhecimento facial obrigatório. Marcações sem verificação do rosto estão desativadas.</div>
       <div class="field"><label>Rigor do reconhecimento</label>
         <select id="pfCfgLimiar">
           <option value="0.55" ${CFG.limiar >= 0.54 ? "selected" : ""}>Mais flexível (reconhece mais fácil, erra um pouco mais)</option>
           <option value="0.50" ${(CFG.limiar > 0.47 && CFG.limiar < 0.54) ? "selected" : ""}>Equilibrado (recomendado)</option>
           <option value="0.45" ${CFG.limiar <= 0.47 ? "selected" : ""}>Rigoroso (erra menos, mas pode recusar com pouca luz)</option>
         </select></div>
-      <div class="field"><label>Prova de vida (evita foto de celular na frente da câmera)</label>
-        <select id="pfCfgVida"><option value="virar" ${CFG.provaDeVida === "virar" ? "selected" : ""}>Virar o rosto para um lado e voltar</option><option value="off" ${CFG.provaDeVida === "off" ? "selected" : ""}>Desligada</option></select></div>
-      <div class="field"><label><input type="checkbox" id="pfCfgObrigatorio" ${CFG.exigirFacial ? "checked" : ""}/> Exigir reconhecimento facial para marcações normais</label><small>Ative somente depois de cadastrar os rostos. Funcionários sem cadastro deverão procurar a gestão; correções excepcionais continuam auditadas.</small></div>
-      <div class="field"><label><input type="checkbox" id="pfCfgManual" ${CFG.permitirManual ? "checked" : ""} ${CFG.exigirFacial ? "disabled" : ""}/> Permitir registro manual no tablet (fica marcado ⚠️ para conferência)</label></div>
+      <div class="hint" style="text-align:left;padding:0 0 8px">Confirmação de presença ativada: vire o rosto para um lado e volte a olhar de frente. Para falhas de câmera, o funcionário deve comunicar uma ocorrência para análise do gestor.</div>
       <div class="pfRow" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">
         <button class="btn good" id="pfCfgSalvar">Salvar</button>
         <button class="btn" id="pfCfgRostos">👤 Cadastrar / gerenciar rostos</button>
@@ -820,20 +808,19 @@
         <button class="btn" id="pfCopiar" style="padding:3px 8px;margin-left:6px">Copiar</button></div>
       <div class="hint" style="text-align:left;margin-top:8px">⚠️ Controle interno de jornada. A conferência acontece no navegador e não substitui ponto homologado para fins legais. O rosto é dado pessoal sensível (LGPD): colete o consentimento de cada pessoa.</div>
     </div>`;
-    elQ("pfCfgObrigatorio").onchange = () => { const m = elQ("pfCfgManual"); if(elQ("pfCfgObrigatorio").checked){ m.checked=false; m.disabled=true; } else m.disabled=false; };
     elQ("pfCfgSalvar").onclick = salvarCfg;
     elQ("pfCfgRostos").onclick = abrirCadastro;
-    elQ("pfCfgAbrir").onclick = async () => { await salvarCfg(true); abrirQuiosque(); };
+    elQ("pfCfgAbrir").onclick = async () => { if(await salvarCfg(true)) abrirQuiosque(); };
     elQ("pfCopiar").onclick = async () => { try{ await navigator.clipboard.writeText(urlQuiosque()); elQ("pfCopiar").textContent = "Copiado!"; }catch(e){ prompt("Copie o endereço:", urlQuiosque()); } };
   }
 
   async function salvarCfg(silencioso){
     const novaCfg = {
-      ativo: !!elQ("pfCfgAtivo").checked,
+      ativo: true,
       limiar: parseFloat(elQ("pfCfgLimiar").value) || DEFAULTS.limiar,
-      provaDeVida: elQ("pfCfgVida").value === "off" ? "off" : "virar",
-      permitirManual: !elQ("pfCfgObrigatorio").checked && !!elQ("pfCfgManual").checked,
-      exigirFacial: !!elQ("pfCfgObrigatorio").checked
+      provaDeVida: "virar",
+      permitirManual: false,
+      exigirFacial: true
     };
     if(novaCfg.exigirFacial && !novaCfg.ativo){ alert("Ative o reconhecimento facial antes de torná-lo obrigatório."); return; }
     if(novaCfg.exigirFacial){
@@ -847,26 +834,25 @@
       renderBater();
       B.onFaceChange?.();
       if(silencioso !== true) alert("Configuração salva!");
-    }catch(e){ alert(erroRegras(e)); }
+      return true;
+    }catch(e){ alert(erroRegras(e)); return false; }
   }
 
   /* ===================== REGISTRO FACIAL NO PRÓPRIO PONTO ===================== */
   const SELF = { rodando:false, video:null, stream:null, timer:null, fase:"", estavel:null, vida:null, pessoa:null, desc:null, d:Infinity, candidato:null, nTentativas:0 };
-  function facialObrigatorio(){ return CFG.ativo && CFG.exigirFacial; }
-  function podeRegistrarWeb(){ return cfgStatus === "pronto" && !facialObrigatorio(); }
+  function facialObrigatorio(){ return true; }
+  function podeRegistrarWeb(){ return false; }
   function renderBater(){
     const card = document.getElementById("pfBaterCard"), btn=document.getElementById("pfBaterBtn");
     const msg=document.getElementById("pfBaterInfo"), view=document.getElementById("viewBater");
     if(!card || !btn || !msg || !view) return;
-    card.hidden = !CFG.ativo && cfgStatus === "pronto";
-    view.classList.toggle("pfRequired",cfgStatus !== "pronto" || facialObrigatorio());
-    btn.disabled = cfgStatus !== "pronto" || !CFG.ativo;
+    card.hidden = false;
+    view.classList.add("pfRequired");
+    btn.disabled = cfgStatus !== "pronto";
     msg.textContent = cfgStatus === "carregando" ? "Consultando a política de registro da loja..."
       : cfgStatus === "erro" ? "Não foi possível consultar a política de segurança. Contate o administrador."
-      : !CFG.ativo ? "Reconhecimento facial não está habilitado nesta loja."
-      : facialObrigatorio() ? "Registro obrigatório por biometria. Entrada, intervalo, retorno e saída exigem reconhecimento do rosto."
-      : "Registre seu ponto pela câmera, sem selecionar seu nome manualmente.";
-    btn.textContent = B && B.isAdmin ? "Bater ponto" : "Iniciar câmera";
+      : "Registro obrigatório por reconhecimento facial. Entrada, intervalo, retorno e saída exigem verificar o rosto pela câmera.";
+    btn.textContent = "Bater ponto";
   }
   function selfMsg(t,sub,isError){
     const el=document.getElementById("pfSelfMsg"), es=document.getElementById("pfSelfSub");
