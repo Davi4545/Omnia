@@ -1060,6 +1060,26 @@ body{ background-attachment: fixed; }
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <link href="./ondis-premium.css?v=13.6-avatar-ranking" rel="stylesheet"/>
 <script src="./ondis-premium.js?v=13.3"></script>
+<script src="./equipe-360.js?v=20261207"></script>
+<style id="ondisInteligenciaStyles">
+.ondisIntelOpsCard,.ondisIntelDataCard{margin-top:20px;padding:18px 20px;background:#fff;border:1px solid #e8d9dc;border-radius:16px;color:#25212a}
+.ondisIntelOpsCard h2,.ondisIntelDataCard h2{color:#812b3c;margin:0 0 10px;font-size:18px}
+.ondisIntelLead{font-size:12px;color:#73636a;line-height:1.55;margin:4px 0 12px}
+.ondisIntelGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:14px 0}
+.ondisIntelTile{padding:13px 15px;border-radius:12px;background:#fcf8f9;border:1px solid #eee3e6}
+.ondisIntelTile b{display:block;font-size:15px;color:#582634}.ondisIntelTile small{display:block;margin-top:6px;line-height:1.45;color:#6d5961}
+.ondisIntelWarn{border-left:3px solid #ba4255;padding:10px 12px;background:#fff8f9;border-radius:8px;margin:8px 0}
+.ondisIntelWarn strong{display:block;color:#922c42}.ondisIntelWarn span{font-size:12px;color:#5e4c52}
+.ondisIntelTableWrap{width:100%;overflow-x:auto}.ondisIntelTable{width:100%;border-collapse:collapse;font-size:13px}
+.ondisIntelTable th,.ondisIntelTable td{text-align:left;padding:10px;border-bottom:1px solid #f0e5e8;white-space:nowrap}
+.ondisIntelTable th{color:#7c2b3a;font-weight:750;background:#fcf0f2!important}.ondisIntelTable td{color:#3f3038}.ondisIntelTable tr{background:#fff!important}.ondisIntelTable tr:nth-child(even){background:#fcf9f9!important}
+.ondisIntelHead{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.ondisIntelHead .field{min-width:150px}.ondisIntelHead input{width:100px;max-width:100px}
+.ondisSimultaneousActions{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:10px 0}
+.ondisSimultaneousActions span{font-size:12px;font-weight:700;color:#8e3c50}
+.ondisSimultaneousBtn{background:#fff3f5!important;border-color:#ca99a5!important;color:#82273b!important;font-size:12px!important}
+@media(max-width:620px){.ondisIntelOpsCard,.ondisIntelDataCard{padding:14px 12px}.ondisIntelGrid{grid-template-columns:1fr}}
+</style>
 <script>document.documentElement.classList.add("modsPending");setTimeout(function(){document.documentElement.classList.remove("modsPending");},6000);</script>
 
 <style id="ondis-race2d-style">
@@ -1100,7 +1120,7 @@ body{ background-attachment: fixed; }
 
   <nav class="sideNav">
     <div class="sideSection">ONDIS</div>
-    <button class="navItem active" id="tabOps"><span class="ni"><svg class="ondis-ui-icon" aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h16l-1 11H5L4 9Z"/><path d="M9 10V7a3 3 0 0 1 6 0v3"/></svg></span><span class="nl">Operação</span></button>
+    <button class="navItem active" id="tabOps"><span class="ni"><svg class="ondis-ui-icon" aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h16l-1 11H5L4 9Z"/><path d="M9 10V7a3 3 0 0 1 6 0v3"/></svg></span><span class="nl">Lista da Vez</span></button>
     <button class="navItem" id="btnFrenteLoja" onclick="location.href='./frente-loja.html?view=venda'" title="Abrir a frente de loja e lançar venda"><span class="ni"><svg class="ondis-ui-icon" aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h14v18l-3-2-4 2-4-2-3 2V3Z"/><path d="M8 8h8M8 12h8"/></svg></span><span class="nl">Frente de Loja</span></button>
     <button class="navItem" id="tabDados"><span class="ni"><svg class="ondis-ui-icon" aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h7l2 2h9v10H3V7Z"/></svg></span><span class="nl">Dados</span></button>
     <button class="navItem" id="tabMetas"><span class="ni"><svg class="ondis-ui-icon" aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg></span><span class="nl">Metas</span></button>
@@ -1123,7 +1143,7 @@ body{ background-attachment: fixed; }
 <div class="appContent">
 <div class="contentTopbar">
   <button class="hamb" id="btnToggleSidebar" onclick="toggleSidebar()" title="Ocultar/mostrar menu" aria-label="Alternar menu"><svg class="ondis-ui-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-  <div class="topbarTitle" id="viewTitle">Operação</div>
+  <div class="topbarTitle" id="viewTitle">Lista da Vez</div>
   <div class="accountMenu" id="accountMenu">
     <button class="btn accBtn" id="btnAccount" onclick="toggleAccountMenu()" aria-label="Abrir menu da conta"><svg class="ondis-ui-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="m19 13 2-1-2-1-.5-2 1-2-2-2-2 1-2-.5-1-2-1 2-2 .5-2-1-2 2 1 2-.5 2-2 1 2 1 .5 2-1 2 2 2 2-1 2 .5 1 2 1-2 2-.5 2 1 2-2-1-2z"/></svg><span>Conta</span></button>
     <div class="accountDrop" id="accountDrop">
@@ -1138,7 +1158,7 @@ body{ background-attachment: fixed; }
 <main class="wrap">
 <!-- OPERACAO -->
 <div id="viewOps">
-<div class="opsPageTitle"><div><span class="opsKicker">CENTRAL DE ATENDIMENTO · ONDIS</span><h1>Operação em tempo real</h1><p>Organize a vez de cada vendedor e acompanhe cada atendimento.</p></div><span class="opsLiveBadge"><i></i> Painel ativo</span></div>
+<div class="opsPageTitle"><div><span class="opsKicker">CENTRAL DE ATENDIMENTO · ONDIS</span><h1>Lista da Vez em tempo real</h1><p>Organize a vez de cada vendedor e acompanhe cada atendimento.</p></div><span class="opsLiveBadge"><i></i> Painel ativo</span></div>
 <div class="grid">
 <section class="card opsQueueCard">
 <div class="cardHeader">
@@ -1173,6 +1193,7 @@ body{ background-attachment: fixed; }
 </div>
 </section>
 </div>
+<section class="card ondisIntelOpsCard" id="ondisIntelOps" aria-label="Radar e metas da Lista da Vez"></section>
 </div>
 <!-- DADOS -->
 <div id="viewDados" style="display:none">
@@ -1228,6 +1249,7 @@ body{ background-attachment: fixed; }
         </div>
 </div>
 </section>
+<section class="card ondisIntelDataCard" id="ondisIntelDados" aria-label="Inteligência comercial na aba Dados"></section>
 </div>
 <!-- METAS -->
 <div id="viewMetas" style="display:none">
@@ -2532,7 +2554,7 @@ body{ background-attachment: fixed; }
       return;
     }
 
-    tag.textContent = `${currents.length} atendendo`;
+    tag.textContent = `${currents.length} atendimento(s) ativo(s)`;
     tag.className = "tag good";
 
     const tk = todayKey();
@@ -2562,6 +2584,7 @@ body{ background-attachment: fixed; }
           <div class="attStat"><small>PA (venda)</small><b>${st.paPerSale.toFixed(2)}</b></div>
         </div>
         <div class="attInfoBox"><b>▱ Informações da venda</b>Atendimento em andamento. Registre o resultado para alimentar conversão, ranking, CRM e Lista da Vez.</div>
+        <div class="ondisSimultaneousActions"><span>${c.simultaneous ? "Atendimento simultâneo" : "Atendimento principal"}</span><button class="btn ondisSimultaneousBtn" type="button" data-act="simultaneous" data-cid="${cid}">+ Atender outro cliente</button></div>
         <button class="cancelAttendSmall" data-act="cancelAttend" data-cid="${cid}">↩ Cancelar atendimento</button>
         <div class="attDecision">
           <button class="btn good" data-act="sold" data-cid="${cid}">✓ VENDEU</button>
@@ -2613,6 +2636,7 @@ body{ background-attachment: fixed; }
             </section>
             <div class="field" style="min-width:100%;margin-top:8px"><label>O que aconteceu?</label><textarea id="exObs_${cid}" rows="2" placeholder="Ex: garantia da armação ou troca de tamanho/modelo"></textarea></div>
           </div>
+          <div class="field" style="min-width:100%;margin-top:8px"><label>Perfil do atendimento (para análise de oportunidades)</label><select id="attendanceProfile_${cid}"><option value="padrao">Padrão</option><option value="rapido">Rápido</option><option value="consultivo">Consultivo</option><option value="complexo">Complexo</option></select><small style="font-size:11px;opacity:.75">Classificação operacional informada pelo vendedor; usada apenas para ponderar a distribuição de oportunidades.</small></div>
           <div class="field" style="min-width:100%;margin-top:8px"><label>Observação (opcional)</label><input id="saleObs_${cid}" placeholder="Ex: cliente só pesquisando / voltou depois / detalhes do atendimento" /></div>
           <div class="actions" style="margin-top:9px"><button class="btn good" data-act="finalize" data-cid="${cid}">Finalizar</button><button class="btn" data-act="cancel" data-cid="${cid}">Cancelar</button></div>
         </div>
@@ -2641,6 +2665,7 @@ body{ background-attachment: fixed; }
         if(act === 'exchange') showFinalize(cid, 'exchange');
         if(act === 'cancel') hideFinalize(cid);
         if(act === 'cancelAttend') cancelAttendance(cid);
+        if(act === 'simultaneous') addSimultaneousAttendance(cid);
         if(act === 'finalize'){
           const out = e.currentTarget.dataset.outcome || null;
           // store outcome on form
@@ -2666,9 +2691,11 @@ body{ background-attachment: fixed; }
       // remove do atendimento
       state.currents = (state.currents||[]).filter(x=>x && x.id!==cid);
 
-      // volta para a fila (fim da vez)
-      state.pool = (state.pool||[]).filter(x=>x!==s.id);
-      if(!state.queue.includes(s.id)) state.queue.push(s.id);
+      // Só devolve o vendedor à fila quando o último cliente simultâneo sair.
+      if(!isSellerInAttendance(s.id)){
+        state.pool = (state.pool||[]).filter(x=>x!==s.id);
+        if(!state.queue.includes(s.id)) state.queue.push(s.id);
+      }
 
       save(state);
       renderAll();
@@ -3190,7 +3217,7 @@ body{ background-attachment: fixed; }
     if(view === "dayRank"){
       const rows = aggBySeller(recsDay);
       if(rows.length === 0){
-        wrap.innerHTML = `<div class="vazioDados">📊 Nenhuma venda registrada em ${chosenDate}.<br><span>Escolha outra data ou registre atendimentos na aba Operação.</span></div>`;
+        wrap.innerHTML = `<div class="vazioDados">📊 Nenhuma venda registrada em ${chosenDate}.<br><span>Escolha outra data ou registre atendimentos na aba Lista da Vez.</span></div>`;
         return;
       }
       rows.sort((a,b)=>{
@@ -4707,6 +4734,19 @@ body{ background-attachment: fixed; }
     renderAll();
   }
 
+  function addSimultaneousAttendance(cid){
+    const base=getCurrentById(cid); if(!base)return;
+    const vendedor=getSeller(base.sellerId);
+    if(!vendedor || !vendedor.active || vendedor.paused){alert('Vendedor indisponível para novo atendimento.');return;}
+    const ativos=(state.currents||[]).filter(c=>c && c.sellerId===base.sellerId);
+    if(ativos.length>=6){alert('Limite de 6 clientes simultâneos por vendedor para evitar lançamentos acidentais.');return;}
+    const novoId=uid();
+    state.currents.push({id:novoId,sellerId:base.sellerId,startTs:nowTs(),
+      attendanceGroupId:base.attendanceGroupId||base.id,simultaneous:true});
+    // Não remove da lista nem conta uma nova vez do vendedor.
+    save(state);renderAll();
+  }
+
   function callNext(){
     // permite múltiplos atendimentos em paralelo
 
@@ -4732,7 +4772,8 @@ body{ background-attachment: fixed; }
         continue;
       }
 
-      state.currents.push({ id: uid(), sellerId: sid, startTs: nowTs() });
+      const novoId=uid();
+      state.currents.push({ id: novoId, sellerId: sid, startTs: nowTs(), attendanceGroupId:novoId, simultaneous:false });
       state.current = null;
       state.queue.shift();
       save(state);
@@ -4825,6 +4866,10 @@ body{ background-attachment: fixed; }
       noSale,
       ...(exchange ? {exchange} : {}),
       soldCategories,
+      attendanceId:c.id,
+      attendanceGroupId:c.attendanceGroupId||c.id,
+      attendanceSimultaneous:!!c.simultaneous,
+      attendanceProfile:$("attendanceProfile_"+cid)?.value || 'padrao',
       obs,
       ...clientRef
     };
@@ -4861,11 +4906,14 @@ body{ background-attachment: fixed; }
     // remove deste atendimento
     state.currents = (state.currents||[]).filter(x=>x.id!==cid);
 
-    // volta pra fila se estiver ativo e não pausado
-    if(s.active && !s.paused){
-      state.queue.push(sid);
-    } else if(s.active && !state.pool.includes(sid)){
-      state.pool.push(sid);
+    // Uma sessão por CLIENTE; o vendedor só retorna à fila depois
+    // que TODOS os seus atendimentos paralelos forem concluídos.
+    if(!isSellerInAttendance(sid)){
+      if(s.active && !s.paused){
+        if(!state.queue.includes(sid)) state.queue.push(sid);
+      } else if(s.active && !state.pool.includes(sid)){
+        state.pool.push(sid);
+      }
     }
 
     save(state);
@@ -6258,6 +6306,81 @@ body{ background-attachment: fixed; }
 // ======================
   // UI / NAV
   // ======================
+  // Reaproveita o registro original do módulo: não altera permissões nem a chave 'operacao'.
+  try{if(window.ONDIS_MODULES?.byId?.operacao)window.ONDIS_MODULES.byId.operacao.label='Lista da Vez';}catch(e){}
+  // ===== ONDIS INTELLIGENCE: RADAR, CATEGORIAS, DNA, JUSTIÇA E METAS =====
+  function ondisIntel(mes=monthKey(),dia=todayKey()){
+    if(!window.Equipe360?.analisarInteligencia)return null;
+    return window.Equipe360.analisarInteligencia({sellers:state.sellers||[],
+      records:state.records||[],mes,hoje:dia,clientesAguardando:state.ondisWaitingDay===dia?(state.ondisWaitingClients||0):0});
+  }
+  function ondisDinamica(info, dia=todayKey()){
+    const mk=dia.slice(0,7);
+    return info.map(x=>{
+      const alvo=sellerGoalDay(x.id,mk);
+      const rec=(state.records||[]).filter(r=>r && r.sellerId===x.id && r.dateKey===dia && r.outcome==='sold');
+      const ja=rec.reduce((a,r)=>a+Number(r.value||0),0);
+      const falta=Math.max(0,alvo-ja);
+      const vendasNec=x.ticket>0 ? Math.ceil(falta/x.ticket) : null;
+      const atendNec=vendasNec!==null && x.conversao>0 ? Math.ceil(vendasNec/(x.conversao/100)) : null;
+      return {...x,alvo,ja,falta,vendasNec,atendNec};
+    });
+  }
+  function ondisTable(head,rows){
+    return '<div class="ondisIntelTableWrap"><table class="ondisIntelTable"><thead><tr>'+
+      head.map(h=>'<th>'+escOpt(h)+'</th>').join('')+'</tr></thead><tbody>'+
+      (rows.length?rows.map(row=>'<tr>'+row.map(c=>'<td>'+escOpt(c)+'</td>').join('')+'</tr>').join(''):
+        '<tr><td colspan="'+head.length+'">Aguardando dados suficientes.</td></tr>')+
+      '</tbody></table></div>';
+  }
+  function ondisMetaTabela(info){
+    return ondisTable(['Vendedor','Meta diária','Vendido hoje','Falta','Vendas estimadas','Atendimentos estimados'],
+      ondisDinamica(info).map(x=>[x.nome, x.alvo>0?formatMoney(x.alvo):'Não configurada',
+        formatMoney(x.ja),x.alvo>0?formatMoney(x.falta):'—',
+        x.alvo<=0?'—':x.falta<=0?'Atingida':x.vendasNec??'Sem ticket',
+        x.alvo<=0?'—':x.falta<=0?'Atingida':x.atendNec??'Sem conversão histórica']));
+  }
+  function renderInteligenciaOps(){
+    const el=$('ondisIntelOps');if(!el)return;
+    const i=ondisIntel();if(!i)return;
+    const admin=['admin','superadmin'].includes(window.OMNIA_USER?.role||'');
+    const espera=state.ondisWaitingDay===todayKey() ? (Number(state.ondisWaitingClients)||0) : 0;
+    el.innerHTML='<div class="ondisIntelHead"><div><h2>Radar de desempenho · Lista da Vez</h2><p class="ondisIntelLead">Indicadores calculados com atendimentos registrados; alertas aparecem quando os critérios são atingidos.</p></div>'+
+      '<div class="field"><label for="ondisEsperando">Clientes aguardando (manual)</label><input type="number" id="ondisEsperando" min="0" max="999" value="'+Math.max(0,Math.floor(espera))+'" '+(admin?'':'disabled')+'><small>Informado pelo gestor</small></div></div>'+
+      '<div class="ondisIntelGrid">'+
+      '<div class="ondisIntelTile"><b>'+i.total+' oportunidades</b><small>Atendimentos comerciais neste mês</small></div>'+
+      '<div class="ondisIntelTile"><b>'+(i.conversao==null?'—':i.conversao.toFixed(1).replace('.',',')+'%')+' de conversão</b><small>Vendas ÷ atendimentos comerciais</small></div>'+
+      '<div class="ondisIntelTile"><b>'+(i.justica==null?'—':i.justica+'/100')+' justiça comercial</b><small>Equilíbrio indicativo, sem ajuste completo por escala</small></div></div>'+
+      i.alertas.map(a=>'<div class="ondisIntelWarn"><strong>'+escOpt(a.tipo)+'</strong><span>'+escOpt(a.texto)+'</span></div>').join('')+
+      '<h2 style="margin-top:20px">Meta dinâmica · Hoje</h2><p class="ondisIntelLead">Estimativa a partir da meta diária, do ticket e da conversão do mês; recalculada após cada atendimento registrado. Não é previsão garantida.</p>'+ondisMetaTabela(i.info);
+    if(admin){
+      const input=el.querySelector('#ondisEsperando');
+      input.addEventListener('change',()=>{
+        const v=Math.max(0,Math.min(999,Math.floor(Number(input.value)||0)));
+        state.ondisWaitingClients=v;
+        state.ondisWaitingDay=todayKey();
+        save(state);renderInteligenciaOps();
+      });
+    }
+  }
+  function renderInteligenciaDados(){
+    const el=$('ondisIntelDados');if(!el)return;
+    const chosenMonth=$('dataMonth')?.value||monthKey();
+    const i=ondisIntel(chosenMonth);if(!i)return;
+    const porVendedor=i.info.flatMap(x=>x.categoria.map(c=>[x.nome,c.categoria,c.atendimentos,c.vendas,c.conversao.toFixed(1)+'%']));
+    const justica=i.justica===null?'Sem amostra suficiente':(i.justica+'/100 (estimativa)');
+    el.innerHTML='<h2>ONDIS Intelligence · Análises comerciais</h2><p class="ondisIntelLead">Diagnósticos indicativos baseados nos registros do período selecionado. Trocas não são vendas e categorias não informadas não são incluídas na conversão por categoria.</p>'+
+      '<div class="ondisIntelGrid"><div class="ondisIntelTile"><b>'+justica+'</b><small>Índice de distribuição ponderada por pico e perfil de atendimento. Não mede escala nem disponibilidade completa.</small></div>'+
+      '<div class="ondisIntelTile"><b>'+i.categorias.length+' categorias</b><small>Com registros classificados na Lista da Vez</small></div>'+
+      '<div class="ondisIntelTile"><b>'+i.info.length+' vendedores ativos</b><small>Perfis e hipóteses detalhados na Equipe 360°</small></div></div>'+
+      '<h2 style="margin-top:16px">Conversão por categoria e vendedor</h2>'+ondisTable(['Vendedor','Categoria','Oportunidades','Vendas','Conversão'],porVendedor)+
+      '<h2 style="margin-top:16px">Diagnóstico automático de possíveis causas</h2>'+i.info.map(x=>'<div class="ondisIntelWarn"><strong>'+escOpt(x.nome)+' · '+escOpt(x.dna.perfil)+'</strong><span>'+escOpt(x.dna.hipoteses.join(' | ')||'Nenhum desvio relevante na amostra')+'</span></div>').join('')+
+      '<p class="ondisIntelLead">As diferenças podem refletir escalas, fluxo, tipo de cliente e qualidade de registro. Não trate hipóteses como causas comprovadas.</p>'+
+      '<h2 style="margin-top:16px">Distribuição de oportunidades em horários de pico</h2>'+ondisTable(['Vendedor','Atendimentos','Em horas de pico','Oportunidades ponderadas'],
+        i.info.map(x=>[x.nome,x.atendimentos,x.horariosPico,x.ponderadas.toFixed(1)]))+
+      '<p class="ondisIntelLead">Para os perfis ONDIS DNA e o Mapa de Competências completo, abra a Equipe 360°.</p>';
+  }
+
   function renderAll(){
     window.OMNIA_RENDER = renderAll;
     applyTheme();
@@ -6266,13 +6389,15 @@ body{ background-attachment: fixed; }
     renderQueue();
     renderPool();
     renderCurrent();
-    if($("viewDados").style.display !== "none") renderData();
+    if($("viewOps").style.display !== "none") renderInteligenciaOps();
+    if($("viewDados").style.display !== "none"){renderData();renderInteligenciaDados();}
     if($("viewMetas").style.display !== "none") renderGoals();
     if($("viewMetasRank").style.display !== "none") renderMetaRank();
     if($("viewNoConv").style.display !== "none") renderNoConv();
   }
 
   $("btnCallNext").addEventListener("click", callNext);
+  $("dataMonth")?.addEventListener("change",()=>{if($("viewDados")?.style.display!=="none")renderInteligenciaDados();});
 
   // Tabs/views
   function setTab(tab){
@@ -6297,20 +6422,20 @@ body{ background-attachment: fixed; }
       if(el) el.classList.remove("active");
     }
 
-    const titulos = { ops:"Operação", dados:"Dados", metas:"Metas", metasRank:"Ranking de Metas", noConv:"Não Convertidos", dashboard:"Dashboard", seller:"Liga ONDIS" };
+    const titulos = { ops:"Lista da Vez", dados:"Dados", metas:"Metas", metasRank:"Ranking de Metas", noConv:"Não Convertidos", dashboard:"Dashboard", seller:"Liga ONDIS" };
     const show = (vid, tid) => {
       const v = document.getElementById(vid);
       if(v) v.style.display = "block";
       const t = document.getElementById(tid);
       if(t) t.classList.add("active");
-      try{ if(window.setViewTitle) setViewTitle(titulos[tab] || "Operação"); }catch(e){}
+      try{ if(window.setViewTitle) setViewTitle(titulos[tab] || "Lista da Vez"); }catch(e){}
       // no mobile, fecha a gaveta ao escolher
       try{ document.getElementById("appShell")?.classList.remove("mobileOpen"); }catch(e){}
     };
 
     try{
       if(tab === "ops"){ show("viewOps","tabOps"); }
-      else if(tab === "dados"){ show("viewDados","tabDados"); renderData(); }
+      else if(tab === "dados"){ show("viewDados","tabDados"); renderData();renderInteligenciaDados(); }
       else if(tab === "metas"){ show("viewMetas","tabMetas"); renderGoals(); }
       else if(tab === "metasRank"){ show("viewMetasRank","tabMetasRank"); renderMetaRank(); }
       else if(tab === "noConv"){ show("viewNoConv","tabNoConv"); renderNoConv(); }
