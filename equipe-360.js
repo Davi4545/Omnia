@@ -218,11 +218,21 @@
   }
 
   // dados = { mes:"2026-11", hoje:"2026-11-05", sellers, sales, records, pontos }
+  // Diferença efetivamente recebida, sem duplicar vendas do Caixa.
+  function extraTroca(r){
+    if(!r || (r.outcome!=='exchange' && !r.noSale?.isExchange))return 0;
+    const ex=r.exchange||{};
+    const antes=num(ex.oldValue??ex.originalValue),depois=num(ex.newValue??ex.replacementValue);
+    const acrescimo=Math.max(0,Math.round((depois-antes)*100));
+    const pago=Math.max(0,Math.round(num(ex.paidAmount)*100));
+    return Math.min(acrescimo,pago)/100;
+  }
   function calcular(dados){
     const ym = dados.mes, hoje = dados.hoje;
     const vendedores = (dados.sellers || []).filter(x => x && x.active !== false);
     const vendas = (dados.sales || []).filter(s => s && s.status !== "cancelada" && String(s.createdAt || "").slice(0, 7) === ym);
-    const atend = (dados.records || []).filter(r => r && r.monthKey === ym && r.source !== "caixa");
+    const atend = (dados.records || []).filter(r => r && r.monthKey === ym && r.source !== "caixa" && (r.outcome === "sold" || r.outcome === "nosold"));
+    const trocas = (dados.records || []).filter(r => r && r.monthKey === ym && (r.outcome === "exchange" || r.noSale?.isExchange));
     const pontosHoje = (dados.pontos || []).filter(p => p && p.data === hoje && p.marcacoes && p.marcacoes.entrada);
 
     const idsVend = vendedores.map(x => x.id);
@@ -246,20 +256,21 @@
     const linhas = ids.map(id => {
       const vs = vendas.filter(s => s.sellerId === id);
       const fat = vs.reduce((a, s) => a + num(s.total), 0);
+      const extra=trocas.filter(r=>r.sellerId===id).reduce((a,r)=>a+extraTroca(r),0);
       const pecas = vs.reduce((a, s) => a + (s.items || []).reduce((q, i) => q + num(i.qty), 0), 0);
       const at = atend.filter(r => r.sellerId === id);
       const conv = at.filter(r => r.outcome === "sold").length;
       const ativo = idsVend.indexOf(id) !== -1;
       return {
         id, nome: nomeDe(id), ativo,
-        faturamento: fat, vendas: vs.length,
+        faturamento: fat+extra, acrescimoTrocas:extra, vendas: vs.length,
         ticket: vs.length ? fat / vs.length : 0, pa: vs.length ? pecas / vs.length : 0,
         atendimentos: at.length, convertidos: conv, conversao: at.length ? conv / at.length * 100 : null,
         ponto: ativo ? pontoDe(nomeDe(id)) : { estado:"semDados", hora:"" }
       };
     }).sort((a, b) => b.faturamento - a.faturamento || b.atendimentos - a.atendimentos);
 
-    const fatTotal = vendas.reduce((a, s) => a + num(s.total), 0);
+    const fatTotal = vendas.reduce((a,s)=>a+num(s.total),0) + trocas.reduce((a,r)=>a+extraTroca(r),0);
     const convTotal = atend.filter(r => r.outcome === "sold").length;
     const ativosLinhas = linhas.filter(l => l.ativo);
     const presentes = ativosLinhas.filter(l => l.ponto.estado === "presente").length;

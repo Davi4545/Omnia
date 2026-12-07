@@ -1235,7 +1235,7 @@ body{ background-attachment: fixed; }
   <div class="dadosRevenuePeriod"><span id="dadosRevenueMonthLabel">No mês selecionado</span><strong id="dadosRevenueMonth">R$ 0,00</strong><small>Somente vendas concluídas</small></div>
 </div>
 <section class="exchangeReportPanel" aria-label="Resumo de trocas do mês">
-  <div class="exchangeReportHead"><div><span class="exchangeOverline">ACOMPANHAMENTO DE TROCAS</span><h3>Trocas e diferenças de valores</h3><p>Os valores recebidos em trocas são informados separadamente das vendas, metas e comissões.</p></div><span class="exchangeReportPill" id="dataExchangePeriod">Mês selecionado</span></div>
+  <div class="exchangeReportHead"><div><span class="exchangeOverline">ACOMPANHAMENTO DE TROCAS</span><h3>Trocas e diferenças de valores</h3><p>As diferenças positivas efetivamente recebidas entram nas metas do vendedor, sem virar outra venda.</p></div><span class="exchangeReportPill" id="dataExchangePeriod">Mês selecionado</span></div>
   <div class="exchangeReportGrid" id="dataExchangeSummary"></div>
 </section>
 <div class="kpis" id="kpisData"></div>
@@ -1313,10 +1313,10 @@ body{ background-attachment: fixed; }
           <div class="goalsChartLegend goalsChartLegendBottom"><span><i class="goalLegendExpected"></i> Metas acumuladas</span><span><i class="goalLegendReal"></i> Realizado acumulado</span></div>
         </article>
       </div>
-      <p class="goalsInsightsFootnote">Os gráficos usam somente vendas concluídas. Diferenças recebidas por trocas não aumentam automaticamente metas ou comissões.</p>
+      <p class="goalsInsightsFootnote">As metas incluem vendas concluídas e diferenças positivas efetivamente recebidas nas trocas, sem contabilizar outra venda. Comissões seguem suas regras próprias.</p>
       <div id="goalsExchangeNote" class="exchangeGoalNote" role="status"></div>
       <section class="exchangeReportPanel goalsExchangePanel" aria-label="Trocas do mês das metas">
-        <div class="exchangeReportHead"><div><span class="exchangeOverline">TROCAS DO PERÍODO</span><h3>Impacto financeiro paralelo à meta</h3><p>Os valores abaixo ajudam a acompanhar diferenças e pendências sem alterar o atingimento.</p></div><span class="exchangeReportPill" id="goalsExchangePeriod">Mês selecionado</span></div>
+        <div class="exchangeReportHead"><div><span class="exchangeOverline">TROCAS DO PERÍODO</span><h3>Impacto das trocas na meta</h3><p>As diferenças recebidas aumentam o atingimento das metas. Valores pendentes e créditos não entram.</p></div><span class="exchangeReportPill" id="goalsExchangePeriod">Mês selecionado</span></div>
         <div class="exchangeReportGrid" id="goalsExchangeSummary"></div>
       </section>
     </section>
@@ -1330,7 +1330,7 @@ body{ background-attachment: fixed; }
       <div class="goalsProgressItem"><div class="goalsProgressHead"><strong>Decêndio atual</strong><b id="goalWeeklyText"></b></div><div class="bar"><i id="barWeekly"></i></div><span>Falta <b id="goalWeeklyLeft"></b></span></div>
       <div class="goalsProgressItem"><div class="goalsProgressHead"><strong>Meta mensal</strong><b id="goalMonthlyText"></b></div><div class="bar"><i id="barMonthly"></i></div><span>Falta <b id="goalMonthlyLeft"></b></span></div>
     </div>
-    <div class="goalsSectionHead"><div><span class="goalsEyebrow">METAS INDIVIDUAIS</span><h3>Meta do vendedor</h3><p>Os valores mensais individuais já salvos continuam válidos.</p></div></div>
+    <div class="goalsSectionHead"><div><span class="goalsEyebrow">METAS INDIVIDUAIS</span><h3>Meta do vendedor</h3><p>O gestor define a meta individual; as dezenas seguem a distribuição da loja.</p></div></div>
     <div class="goalsVendorGrid">
       <div class="field"><label for="goalVendorDivisor">Dividir meta da loja por</label><input id="goalVendorDivisor" inputmode="decimal" placeholder="Ex: 3,5"/></div>
       <div class="field"><label for="goalVendorSelect">Vendedor</label><select id="goalVendorSelect"></select></div>
@@ -1359,7 +1359,7 @@ body{ background-attachment: fixed; }
   <div class="rankKpiStrip" id="metaRankKpis"></div>
   <div class="exchangeGoalNote" id="metaRankExchangeNote" role="status"></div>
   <section class="exchangeReportPanel rankExchangePanel" aria-label="Resumo de trocas do ranking de metas">
-    <div class="exchangeReportHead"><div><span class="exchangeOverline">TROCAS NO MÊS</span><h3>Recebimentos paralelos ao ranking</h3><p>Acompanhe trocas, diferenças e créditos sem mexer na classificação por vendas.</p></div><span class="exchangeReportPill" id="metaRankExchangePeriod">Mês selecionado</span></div>
+    <div class="exchangeReportHead"><div><span class="exchangeOverline">TROCAS NO MÊS</span><h3>Diferenças recebidas no ranking</h3><p>As diferenças positivas recebidas contam na meta e no ranking, sem aumentar o número de vendas.</p></div><span class="exchangeReportPill" id="metaRankExchangePeriod">Mês selecionado</span></div>
     <div class="exchangeReportGrid" id="metaRankExchangeSummary"></div>
   </section>
   <div class="rankGoalGrid">
@@ -1462,7 +1462,7 @@ body{ background-attachment: fixed; }
 
   <div class="dashboardExecutiveKpis" id="dashKpis"></div>
   <section class="exchangeReportPanel exchangeDashReport" aria-label="Trocas e saldos do período">
-    <div class="exchangeReportHead"><div><span class="exchangeOverline">TROCAS E GARANTIAS</span><h3>Diferenças dos atendimentos</h3><p>Recebimentos de trocas não entram automaticamente nas metas ou comissões.</p></div></div>
+    <div class="exchangeReportHead"><div><span class="exchangeOverline">TROCAS E GARANTIAS</span><h3>Diferenças dos atendimentos</h3><p>Diferenças positivas recebidas nas trocas entram nas metas; comissões seguem regras próprias.</p></div></div>
     <div class="exchangeReportGrid" id="dashExchangeSummary"></div>
   </section>
 
@@ -2134,22 +2134,20 @@ body{ background-attachment: fixed; }
   }
 
   function weekOfMonth(dateKeyStr){
-    const day = Number(dateKeyStr.slice(8,10));
-    if(day <= 7) return 1;
-    if(day <= 14) return 2;
-    if(day <= 21) return 3;
-    return 4;
+    // Compatibilidade com chamadas antigas: a meta agora usa três dezenas.
+    return periodoDecendio(dateKeyStr);
   }
 
   function agg(records){
     let atend=records.length;
-    let sales=0, revenue=0, pieces=0, totalTime=0;
+    let sales=0, revenue=0, salesRevenue=0, pieces=0, totalTime=0;
     for(const r of records){
       if(r.outcome === "sold"){
         sales++;
-        revenue += Number(r.value||0);
+        salesRevenue+=Number(r.value||0);
         pieces += Number(r.pieces||0);
       }
+      revenue += receitaMetaRegistro(r);
       totalTime += Math.max(0, (r.tsEnd||r.tsStart||0) - (r.tsStart||0));
     }
     const commercial=records.filter(r=>r.outcome==='sold'||r.outcome==='nosold').length;
@@ -2157,12 +2155,12 @@ body{ background-attachment: fixed; }
     const paPerSale = sales>0 ? (pieces/sales) : 0;
     const paPerAttend = atend>0 ? (pieces/atend) : 0;
     const avgTimeSec = atend>0 ? Math.round((totalTime/atend)/1000) : 0;
-    return { atend, sales, revenue, pieces, conv, paPerSale, paPerAttend, avgTimeSec };
+    return { atend, sales, revenue, salesRevenue, pieces, conv, paPerSale, paPerAttend, avgTimeSec };
   }
 
   // ===== ONDIS V13 · Trocas com valores (sem duplicar vendas) =====
   // Produtos envolvidos NÃO são novas vendas: só o adicional efetivamente recebido
-  // entra no demonstrativo de entradas de troca, separado das metas/comissões.
+  // entra no demonstrativo de entradas de troca, integrado às metas, separado das comissões.
   function exchangeCents(v){
     const n=Number(v);
     return Number.isFinite(n)&&n>=0?Math.round(n*100):0;
@@ -2182,6 +2180,22 @@ body{ background-attachment: fixed; }
     if(!Number.isFinite(old)||!Number.isFinite(news))return null; // legacy sem valores
     return exchangeCalc(old,news,Number(ex.paidAmount||0));
   }
+  // ONDIS: adicional de troca contabilizado UMA VEZ nas metas, jamais como uma nova venda.
+  // Só considera o valor efetivamente recebido, limitado à diferença positiva.
+  function adicionalTrocaMeta(r){
+    if(!r || !(r.outcome==='exchange'||r.noSale?.isExchange)) return 0;
+    const detalhe=exchangeDetails(r);
+    return detalhe && detalhe.difference>0 ? Math.max(0,Number(detalhe.paidAmount||0)) : 0;
+  }
+  function receitaMetaRegistro(r){
+    if(!r)return 0;
+    if(r.outcome==='sold')return Math.max(0,Number(r.value||0));
+    return adicionalTrocaMeta(r);
+  }
+  function totalReceitaMeta(registros){
+    return Math.round((registros||[]).reduce((total,r)=>total+receitaMetaRegistro(r)*100,0))/100;
+  }
+  function periodoDecendio(data){ const dia=Number(String(data||'').slice(8,10));return dia<=10?1:dia<=20?2:3; }
   function exchangeTotals(records){
     const exchanges=records.filter(r=>r?.outcome==='exchange'||r?.noSale?.isExchange);
     const info=exchanges.map(exchangeDetails).filter(Boolean);
@@ -2983,9 +2997,9 @@ body{ background-attachment: fixed; }
         <div class="hint">Ordenado por <b>Conversão</b>. Empate por <b>mais vendas</b> e, em seguida, <b>faturamento</b>.</div>
       </div>
       ${summary}
-      <div class="exchangeGoalNote" role="status">Trocas do dia: ${exToday.count} · Recebido nas trocas: ${formatMoney(exToday.received)} · Diferenças pendentes: ${formatMoney(exToday.pending)}. Separadas das vendas do ranking.</div>
+      <div class="exchangeGoalNote" role="status">Trocas do dia: ${exToday.count} · Recebido nas trocas: ${formatMoney(exToday.received)} · Diferenças pendentes: ${formatMoney(exToday.pending)}. Computadas na meta do vendedor sem contar nova venda.</div>
       <section class="exchangeReportPanel" aria-label="Resumo das trocas do ranking do dia">
-        <div class="exchangeReportHead"><div><span class="exchangeOverline">TROCAS DO DIA</span><h3>Valores paralelos ao ranking</h3><p>Os recebimentos das trocas ficam separados da classificação comercial.</p></div><span class="exchangeReportPill">${tk.split('-').reverse().join('/')}</span></div>
+        <div class="exchangeReportHead"><div><span class="exchangeOverline">TROCAS DO DIA</span><h3>Diferenças recebidas na meta</h3><p>Diferenças positivas recebidas entram no atingimento da meta, sem contar outra venda.</p></div><span class="exchangeReportPill">${tk.split('-').reverse().join('/')}</span></div>
         <div class="exchangeReportGrid">${exchangeSummaryCards(exToday,{count:'Trocas do dia', returned:'Valor devolvido', newProducts:'Novo produto', received:'Diferença recebida', pending:'Saldo pendente', credit:'Crédito do cliente'})}</div>
       </section>
       <div class="rankingPodiumWrap">${podium}</div>
@@ -3031,53 +3045,40 @@ body{ background-attachment: fixed; }
     return table;
   }
 
-  // Abre modal com todas as vendas do vendedor no mês (mais recente primeiro)
-  function abrirVendasVendedor(sid, monthKey){
-    const s = getSeller(sid);
-    const nome = s?.name || "Vendedor";
-    const podeEditar = window.OMNIA_USER && (window.OMNIA_USER.role==="admin" || window.OMNIA_USER.role==="superadmin");
-    // guarda contexto para adicionar/editar
-    VENDAS_CTX = { sid, monthKey, nome };
-    // todas as vendas do vendedor no mês escolhido, só as que venderam, ordenadas por data desc
-    const regs = state.records
-      .filter(r=> r.sellerId===sid && r.monthKey===monthKey && r.outcome==="sold")
-      .sort((a,b)=> (b.tsEnd||b.tsStart||0) - (a.tsEnd||a.tsStart||0));
-
-    const totalFat = regs.reduce((acc,r)=> acc + Number(r.value||0), 0);
-    const totalPecas = regs.reduce((acc,r)=> acc + Number(r.pieces||0), 0);
-
-    const colspan = podeEditar ? 5 : 4;
-    let linhas;
-    if(regs.length===0){
-      linhas = `<tr><td colspan="${colspan}" style="text-align:center;color:#9db0d0;padding:20px">Nenhuma venda registrada neste mês.</td></tr>`;
-    } else {
-      linhas = regs.map(r=>{
-        const dt = new Date(r.tsStart);
-        const dia = r.dateKey.split("-").reverse().join("/");
-        const hh = String(dt.getHours()).padStart(2,"0");
-        const mm = String(dt.getMinutes()).padStart(2,"0");
-        const btnEditar = podeEditar ? `<td><button class="btn" style="padding:3px 9px;font-size:12px" onclick="abrirEditarVenda('${r.id}')">✏️</button></td>` : "";
-        return `<tr>
-          <td>${dia}</td>
-          <td>${hh}:${mm}</td>
-          <td><b>${formatMoney(r.value||0)}</b></td>
-          <td>${formatNum(r.pieces||0)}</td>
-          ${btnEditar}
-        </tr>`;
-      }).join("");
-    }
-
-    const box = document.getElementById("vendasVendedorModal");
-    box.querySelector(".vvTitulo").textContent = "Vendas de " + nome;
-    box.querySelector(".vvResumo").innerHTML =
-      `${regs.length} venda(s) · Faturamento ${formatMoney(totalFat)} · ${formatNum(totalPecas)} peça(s)`;
-    box.querySelector(".vvBody").innerHTML = linhas;
-    // botão adicionar venda (só admin/super)
-    const addBtn = document.getElementById("vvAddBtn");
-    if(addBtn) addBtn.style.display = podeEditar ? "inline-block" : "none";
-    // cabeçalho da coluna de ação
-    const thAcao = document.getElementById("vvThAcao");
-    if(thAcao) thAcao.style.display = podeEditar ? "table-cell" : "none";
+  // Histórico do vendedor: vendas e diferenças recebidas de trocas, por dia.
+  function abrirVendasVendedor(sid, monthKey, filtroDia=''){
+    const vendedor=getSeller(sid);
+    const nome=vendedor?.name||'Vendedor';
+    const podeEditar=!!(window.OMNIA_USER && ['admin','superadmin'].includes(window.OMNIA_USER.role));
+    VENDAS_CTX={sid,monthKey,nome,filtroDia};
+    const registros=state.records.filter(r=>r.sellerId===sid && r.monthKey===monthKey
+      && (r.outcome==='sold'||adicionalTrocaMeta(r)>0)
+      && (!filtroDia||r.dateKey===filtroDia))
+      .sort((a,b)=>(b.tsEnd||b.tsStart||0)-(a.tsEnd||a.tsStart||0));
+    const vendas=registros.filter(r=>r.outcome==='sold');
+    const adicional=registros.reduce((total,r)=>total+adicionalTrocaMeta(r),0);
+    const pecas=vendas.reduce((total,r)=>total+Number(r.pieces||0),0);
+    const total=totalReceitaMeta(registros);
+    const colspan=podeEditar?6:5;
+    const linhas=registros.length?registros.map(r=>{
+      const dt=new Date(r.tsStart||r.tsEnd||Date.now());
+      const dia=String(r.dateKey||'').split('-').reverse().join('/');
+      const hora=String(dt.getHours()).padStart(2,'0')+':'+String(dt.getMinutes()).padStart(2,'0');
+      const troca=r.outcome!=='sold';
+      const acao=podeEditar?`<td>${!troca?`<button class="btn" style="padding:3px 9px;font-size:12px" onclick="abrirEditarVenda('${r.id}')" title="Editar venda">Editar</button>`:'—'}</td>`:'';
+      return `<tr><td>${dia}</td><td>${hora}</td><td>${troca?'Diferença da troca':'Venda'}</td><td><b>${formatMoney(receitaMetaRegistro(r))}</b></td><td>${troca?'—':formatNum(r.pieces||0)}</td>${acao}</tr>`;
+    }).join(''):`<tr><td colspan="${colspan}" style="text-align:center;padding:20px">Nenhuma venda ou diferença recebida neste período.</td></tr>`;
+    const box=$('vendasVendedorModal');
+    box.querySelector('.vvTitulo').textContent='Vendas de '+nome;
+    box.querySelector('.vvResumo').textContent=`${vendas.length} venda(s) · ${formatMoney(total)} na meta (${formatMoney(adicional)} em diferenças de trocas) · ${formatNum(pecas)} peça(s)`;
+    box.querySelector('.vvBody').innerHTML=linhas;
+    const filtro=$('vvDataFiltro');
+    filtro.min=monthKey+'-01';filtro.max=monthKey+'-'+String(daysInMonth(monthKey)).padStart(2,'0');
+    filtro.value=filtroDia;
+    filtro.onchange=()=>abrirVendasVendedor(sid,monthKey,filtro.value);
+    $('vvTodosDias').onclick=()=>abrirVendasVendedor(sid,monthKey,'');
+    const add=$('vvAddBtn');if(add)add.style.display=podeEditar?'inline-block':'none';
+    const th=$('vvThAcao');if(th)th.style.display=podeEditar?'table-cell':'none';
     openModal(box);
   }
   window.fecharVendasVendedor = function(){ closeModal(document.getElementById("vendasVendedorModal")); };
@@ -3091,7 +3092,7 @@ body{ background-attachment: fixed; }
     document.getElementById("evVendaTitulo").textContent = "Adicionar venda — " + VENDAS_CTX.nome;
     document.getElementById("evVendaValor").value = "";
     document.getElementById("evVendaPecas").value = "";
-    document.getElementById("evVendaData").value = todayKey();
+    document.getElementById("evVendaData").value = VENDAS_CTX.filtroDia || todayKey();
     document.getElementById("evVendaExcluir").style.display = "none";
     openModal(document.getElementById("editVendaModal"));
   };
@@ -3185,9 +3186,9 @@ body{ background-attachment: fixed; }
 
     // Apenas vendas de fato concluídas: não inclui trocas, garantias ou não-vendas.
     const nowDateKey=todayKey();
-    const isSaleSoFar=r=>r && r.outcome==='sold' && r.dateKey && r.dateKey<=nowDateKey;
-    const allRevenue=state.records.reduce((total,r)=>total+(isSaleSoFar(r)?Number(r.value||0):0),0);
-    const monthRevenue=recsMonth.reduce((total,r)=>total+(isSaleSoFar(r)?Number(r.value||0):0),0);
+    const isSaleSoFar=r=>r && r.dateKey && r.dateKey<=nowDateKey;
+    const allRevenue=totalReceitaMeta(state.records.filter(isSaleSoFar));
+    const monthRevenue=totalReceitaMeta(recsMonth.filter(isSaleSoFar));
     $('dadosRevenueAllTime').textContent=formatMoney(allRevenue);
     $('dadosRevenueMonth').textContent=formatMoney(monthRevenue);
     $('dadosRevenueMonthLabel').textContent='No mês de '+chosenMonth.slice(5,7)+'/'+chosenMonth.slice(0,4);
@@ -3200,7 +3201,7 @@ body{ background-attachment: fixed; }
       { t:"Vendas (mês)", v: formatNum(a.sales) },
       { t:"Conversão (mês)", v: a.conv.toFixed(1) + "%", cls:"good" },
       { t:"P.A. (por venda)", v: a.paPerSale.toFixed(2) },
-      { t:"Faturamento (mês)", v: formatMoney(monthRevenue), cls:"good" },
+      { t:"Resultado para metas (mês)", v: formatMoney(monthRevenue), cls:"good" },
     ];
     const el = $("kpisData");
     el.innerHTML = "";
@@ -3240,10 +3241,10 @@ body{ background-attachment: fixed; }
       });
       table.appendChild(tb);
       wrap.appendChild(table);
-      wrap.querySelectorAll(".linkVend").forEach(b=> b.addEventListener("click", ()=> abrirVendasVendedor(b.dataset.sid, chosenMonth)));
+      wrap.querySelectorAll(".linkVend").forEach(b=> b.addEventListener("click", ()=> abrirVendasVendedor(b.dataset.sid, chosenMonth, view==='dayRank'?chosenDate:'')));
       const dica = document.createElement("div");
       dica.className = "hint"; dica.style.textAlign = "left";
-      dica.innerHTML = "💡 Clique no nome de um vendedor para ver todas as vendas dele no mês.";
+      dica.innerHTML = "💡 Clique no vendedor para selecionar um dia e conferir vendas e diferenças positivas de trocas.";
       wrap.appendChild(dica);
       return;
     }
@@ -3315,11 +3316,11 @@ body{ background-attachment: fixed; }
       });
       table.appendChild(tb);
       wrap.appendChild(table);
-      wrap.querySelectorAll(".linkVend").forEach(b=> b.addEventListener("click", ()=> abrirVendasVendedor(b.dataset.sid, chosenMonth)));
+      wrap.querySelectorAll(".linkVend").forEach(b=> b.addEventListener("click", ()=> abrirVendasVendedor(b.dataset.sid, chosenMonth, view==='dayRank'?chosenDate:'')));
       const dica = document.createElement("div");
       dica.className = "hint";
       dica.style.textAlign = "left";
-      dica.innerHTML = "💡 Clique no nome de um vendedor para ver todas as vendas dele.";
+      dica.innerHTML = "💡 Clique no vendedor para filtrar por dia e conferir as diferenças recebidas nas trocas.";
       wrap.appendChild(dica);
       return;
     }
@@ -3433,14 +3434,16 @@ body{ background-attachment: fixed; }
     if(!g.closedWeeks) g.closedWeeks={};
     g.levels=Object.assign({basePct:100,superPct:120,diamondPct:150},g.levels||{});
     g.levels.basePct=100;
+    if(g.decendios?.source==='user' && Array.isArray(g.decendios.targets) && g.decendios.targets.length===3){
+      g.monthly=Math.round(g.decendios.targets.reduce((n,v)=>n+Math.max(0,Number(v)||0),0)*100)/100;
+    }
     return g;
   }
   function sum(arr){return arr.reduce((a,b)=>a+Number(b||0),0);}
   function getMonthRevenueSold(mk){
-    return state.records.filter(r=>r.monthKey===mk && r.outcome==='sold')
-      .reduce((sum,r)=>sum+Number(r.value||0),0);
+    return totalReceitaMeta(state.records.filter(r=>r.monthKey===mk));
   }
-  // Mantido para outras telas que ainda usam o ranking semanal.
+  // Compatibilidade com distribuição antiga: não sobrescrever as metas decendiais.
   function autoRedistributeGoals(mk){
     const g=getGoalsForMonth(mk),remaining=Math.max(0,Number(g.monthly||0)-getMonthRevenueSold(mk));
     const open=[1,2,3,4].filter(w=>!g.closedWeeks[String(w)]),weights=g.basePercents.map(x=>Number(x||0));
@@ -3655,6 +3658,8 @@ body{ background-attachment: fixed; }
     next.targets[i-1]=target;
     next.basePercents[i-1]=target/monthly*100;
     g.decendios={...next,source:'user',version:1};
+    g.monthly=Math.round(sum(next.targets)*100)/100;
+    if($('goalMonthly'))$('goalMonthly').value=goalMoneyInput(g.monthly);
     // Pendências de outros períodos continuam no rascunho e NÃO são gravadas.
     if(goalsDraft?.month===mk){
       goalsDraft.data.d.targets[i-1]=target;
@@ -3669,13 +3674,16 @@ body{ background-attachment: fixed; }
   function renderGoalsProgress(gOverride=null,dOverride=null){
     const mk=$('goalMonth').value||monthKey(),g=gOverride||getGoalsForMonth(mk),d=dOverride||getDecendios(mk,g);
     const today=todayKey(),current=decendioOfDate(today),sameMonth=mk===monthKey();
-    const sold=state.records.filter(r=>r.monthKey===mk&&r.outcome==='sold');
-    const monthRevenue=sum(sold.map(r=>r.value));
-    const dayRevenue=sum(sold.filter(r=>r.dateKey===today).map(r=>r.value));
-    const periodRevenue=sum(sold.filter(r=>decendioOfDate(r.dateKey)===current).map(r=>r.value));
+    const sold=state.records.filter(r=>r.monthKey===mk);
+    const monthRevenue=totalReceitaMeta(sold);
+    const dayRevenue=totalReceitaMeta(sold.filter(r=>r.dateKey===today));
+    const periodRevenue=totalReceitaMeta(sold.filter(r=>decendioOfDate(r.dateKey)===current));
     const monthlyTarget=Number(g.monthly||0),periodTarget=Number(d.targets[current-1]||0);
     const remaining=Math.max(0,monthlyTarget-monthRevenue);
-    const dailyTarget=remaining/remainingDaysInMonthFromToday(mk);
+    const dia=Number(today.slice(8,10));
+    const periodoFinal=current===1?10:current===2?20:daysInMonth(mk);
+    const diasRestantes=Math.max(1,periodoFinal-dia+1);
+    const dailyTarget=Math.max(0,periodTarget-periodRevenue)/diasRestantes;
     const ratio=(n,t)=>t>0?clamp(n/t*100,0,100):0;
     $('goalDailyText').textContent=`${formatMoney(dayRevenue)} / ${formatMoney(dailyTarget)}`;
     $('goalWeeklyText').textContent=`${formatMoney(periodRevenue)} / ${formatMoney(periodTarget)} (D${current})`;
@@ -3701,12 +3709,12 @@ body{ background-attachment: fixed; }
     const elBars=$('goalsChartBars'),elAtt=$('goalsChartAttainment'),elTrend=$('goalsChartTrend');
     if(!elBars||!elAtt||!elTrend)return;
     const targets=Array.from({length:3},(_,i)=>Math.max(0,Number(d.targets[i]||0)));
-    const revenues=[1,2,3].map(dec=>sum(sold.filter(r=>decendioOfDate(r.dateKey)===dec).map(r=>Math.max(0,Number(r.value||0)))));
+    const revenues=[1,2,3].map(dec=>totalReceitaMeta(sold.filter(r=>decendioOfDate(r.dateKey)===dec)));
     const monthly=Math.max(0,Number(g.monthly||0));
     const total=Math.max(0,Number(monthRevenue||0));
     const ex=exchangeTotals(state.records.filter(r=>r.monthKey===mk));
     const exInfo=$('goalsExchangeNote');
-    if(exInfo)exInfo.textContent=`Trocas no período: ${ex.count} · Diferenças recebidas: ${formatMoney(ex.received)} · Pendentes: ${formatMoney(ex.pending)}. Valores separados do atingimento da meta.`;
+    if(exInfo)exInfo.textContent=`Trocas no período: ${ex.count} · Diferenças recebidas: ${formatMoney(ex.received)} · Pendentes: ${formatMoney(ex.pending)}. Diferenças efetivamente recebidas já incluídas no atingimento da meta.`;
     const exPeriod=$('goalsExchangePeriod'); if(exPeriod) exPeriod.textContent = 'Mês '+mk.slice(5,7)+'/'+mk.slice(0,4);
     renderExchangeSummary('goalsExchangeSummary', ex, {count:'Trocas do mês', returned:'Valor devolvido', newProducts:'Novo produto', received:'Diferença recebida', pending:'Saldo pendente', credit:'Crédito do cliente'});
     const moneyShort=(n)=>'R$ '+new Intl.NumberFormat('pt-BR',{notation:'compact',maximumFractionDigits:1}).format(Number(n||0));
@@ -3872,17 +3880,20 @@ body{ background-attachment: fixed; }
     const mk=$('goalMonth').value||monthKey(),sid=$('goalVendorSelect')?.value||'',box=$('kpisVendorGoals');
     if(!box)return;
     const g=previewG||getGoalsForMonth(mk),d=previewD||getDecendios(mk,g),today=todayKey(),period=decendioOfDate(today);
-    const sold=state.records.filter(r=>r.monthKey===mk&&r.sellerId===sid&&r.outcome==='sold');
-    const month=sum(sold.map(r=>r.value));
-    const day=sum(sold.filter(r=>r.dateKey===today).map(r=>r.value));
-    const dec=sum(sold.filter(r=>decendioOfDate(r.dateKey)===period).map(r=>r.value));
+    const sold=state.records.filter(r=>r.monthKey===mk&&r.sellerId===sid);
+    const month=totalReceitaMeta(sold);
+    const day=totalReceitaMeta(sold.filter(r=>r.dateKey===today));
+    const dec=totalReceitaMeta(sold.filter(r=>decendioOfDate(r.dateKey)===period));
     const storeMonthly=Number(g.monthly||0);
     const currentInput=$('goalVendorMonthlyOverride');
     const customValue=currentInput&&document.activeElement===currentInput?readGoalNumber(currentInput,'money'):null;
     const customPct=$('goalVendorMonthlyPct')&&document.activeElement===$('goalVendorMonthlyPct')?readGoalNumber($('goalVendorMonthlyPct'),'vendorPercent'):null;
     const vm=customPct!==null?storeMonthly*customPct/100:customValue!==null?customValue:getVendorMonthlyTarget(mk,sid);
     const ratio=storeMonthly>0?vm/storeMonthly:0;
-    const vd=parseBRNumber($('goalDaily').value||'0')*ratio, vdec=Number(d.targets[period-1]||0)*ratio;
+    const endDia=period===1?10:period===2?20:daysInMonth(mk);
+    const inicioDia=period===1?1:period===2?11:21;
+    const vdec=Number(d.targets[period-1]||0)*ratio;
+    const vd=vdec/Math.max(1,endDia-inicioDia+1);
     box.innerHTML=[
       {t:'Hoje (vendedor)',v:`${formatMoney(day)} / ${formatMoney(vd)}`},
       {t:`Decêndio ${period} (vendedor)`,v:`${formatMoney(dec)} / ${formatMoney(vdec)}`},
@@ -3931,9 +3942,11 @@ body{ background-attachment: fixed; }
     if([1,2,3].some(i=>old.closed[String(i)]&&centsGoal(old.targets[i-1])!==centsGoal(d.targets[i-1]))){
       alert('Decêndios fechados não podem ser alterados.');return;
     }
-    // A soma dos decêndios é independente da meta mensal: não ajustar um período por outro.
-    const updated={...d,targets:[...d.targets],basePercents:monthly>0?d.targets.map(x=>x/monthly*100):[0,0,0],closed:{...d.closed}};
-    g.monthly=monthly;
+    // A meta mensal consolidada equivale à soma das 3 metas definidas pelo gestor.
+    const totalDecenios=Math.round(sum(d.targets)*100)/100;
+    const totalMensal=totalDecenios>0?totalDecenios:monthly;
+    const updated={...d,targets:[...d.targets],basePercents:totalMensal>0?d.targets.map(x=>x/totalMensal*100):[0,0,0],closed:{...d.closed}};
+    g.monthly=totalMensal;
     g.levels=levels;
     g.decendios={...updated,source:'user',version:1};
     goalsDraft=null;
@@ -3971,26 +3984,26 @@ body{ background-attachment: fixed; }
     $("metaRankMonth").value = mk;
     const saved = getGoalsForMonth(mk);
     const inputMeta = parseBRNumber($("metaRankMonthly").value);
-    const monthlyTarget = inputMeta || Number(saved.monthly||0);
+    const monthlyTarget = Number(saved.monthly||0) || inputMeta;
     if(!inputMeta && monthlyTarget) $("metaRankMonthly").value = String(monthlyTarget).replace(".", ",");
     const mode = $("metaRankMode").value;
     const monthRecords = state.records.filter(r=>r.monthKey===mk);
     const soldMonth = monthRecords.filter(r=>r.outcome==="sold");
     const aStore = agg(monthRecords);
-    const monthRevenue = soldMonth.reduce((s,r)=>s+Number(r.value||0),0);
+    const monthRevenue = totalReceitaMeta(monthRecords);
     const pctStore = monthlyTarget>0 ? clamp((monthRevenue/monthlyTarget)*100,0,999) : 0;
     const lack = Math.max(0,monthlyTarget-monthRevenue);
     const activeCount = (state.sellers||[]).filter(s=>s.active!==false).length;
-    const ticket = aStore.sales>0 ? aStore.revenue/aStore.sales : 0;
+    const ticket = aStore.sales>0 ? aStore.salesRevenue/aStore.sales : 0;
     const ex=exchangeTotals(monthRecords);
     const exNote=$('metaRankExchangeNote');
-    if(exNote)exNote.textContent=`Trocas/garantias: ${ex.count} · Valor pago nas trocas: ${formatMoney(ex.received)} · Pendente: ${formatMoney(ex.pending)}. Não entram nas metas e no ranking de vendas.`;
+    if(exNote)exNote.textContent=`Trocas/garantias: ${ex.count} · Valor pago nas trocas: ${formatMoney(ex.received)} · Pendente: ${formatMoney(ex.pending)}. Diferenças efetivamente recebidas entram nas metas e no ranking, sem contar outra venda.`;
     const exPeriod=$('metaRankExchangePeriod'); if(exPeriod) exPeriod.textContent = 'Mês '+mk.slice(5,7)+'/'+mk.slice(0,4);
     renderExchangeSummary('metaRankExchangeSummary', ex, {count:'Trocas do mês', returned:'Valor devolvido', newProducts:'Novo produto', received:'Pago na troca', pending:'Pendente', credit:'Crédito do cliente'});
 
     const kpis = $("metaRankKpis");
     const cards=[
-      {icon:'▥',label:'Faturamento (mês)',value:formatMoney(monthRevenue),sub:`${pctStore.toFixed(1)}% da meta`,tone:'blue'},
+      {icon:'▥',label:'Resultado para meta (mês)',value:formatMoney(monthRevenue),sub:`${pctStore.toFixed(1)}% da meta`,tone:'blue'},
       {icon:'◎',label:'Meta total',value:formatMoney(monthlyTarget),sub:'Meta do mês',tone:'purple'},
       {icon:'◉',label:'Atingido',value:`${pctStore.toFixed(1)}%`,sub:'Progresso geral',tone:'green'},
       {icon:'↗',label:'Falta atingir',value:formatMoney(lack),sub:'Para a meta',tone:'amber'},
@@ -4003,7 +4016,7 @@ body{ background-attachment: fixed; }
     if(ring) ring.innerHTML=`<div class="rankRingWrap"><div class="rankRing" style="--pct:${clamp(pctStore,0,100)}"><div><strong>${pctStore.toFixed(1)}%</strong><span>alcançado</span></div></div><div class="rankRingInfo"><strong>${formatMoney(monthRevenue)}</strong><span>alcançado</span><div class="rankMiniBar"><i style="width:${clamp(pctStore,0,100)}%"></i></div><div class="rankScale"><span>R$ 0</span><span>${formatMoney(monthlyTarget)}</span></div><small>Falta <b>${formatMoney(lack)}</b> para atingir a meta.</small></div></div>`;
 
     const days=daysInMonth(mk), daily=[], cumulative=[]; let running=0;
-    for(let d=1;d<=days;d++){ const dk=`${mk}-${String(d).padStart(2,'0')}`; const val=soldMonth.filter(r=>r.dateKey===dk).reduce((s,r)=>s+Number(r.value||0),0); running+=val; daily.push(val); cumulative.push(running); }
+    for(let d=1;d<=days;d++){ const dk=`${mk}-${String(d).padStart(2,'0')}`; const val=totalReceitaMeta(monthRecords.filter(r=>r.dateKey===dk)); running+=val; daily.push(val); cumulative.push(running); }
     const chart=$("rankEvolutionChart");
     if(chart){
       const max=Math.max(monthlyTarget, ...cumulative, 1); const pts=cumulative.map((v,i)=>`${(i/(Math.max(1,days-1)))*100},${96-(v/max)*82}`).join(' '); const goalPts=Array.from({length:days},(_,i)=>`${(i/(Math.max(1,days-1)))*100},${96-((monthlyTarget*(i+1)/days)/max)*82}`).join(' ');
@@ -4034,8 +4047,8 @@ body{ background-attachment: fixed; }
     if(!rows.length){table.innerHTML='<div class="rankEmpty">Sem resultados registrados nesse mês ainda.</div>';} else {
       table.innerHTML=`<div class="rankTable"><div class="rankTr rankTh"><span>Posição</span><span>Vendedor</span><span>Progresso</span><span>Atingido</span><span>Meta</span><span>% Meta</span></div>${rows.map((r,i)=>{const name=r.seller?.name||'Vendedor';const initials=name.split(/\s+/).slice(0,2).map(x=>x[0]).join('');const photo=r.seller?.photo?`<img src="${r.seller.photo}" alt="">`:`<b>${initials}</b>`; return `<div class="rankTr"><span><i class="rankPos p${i+1}">${i+1}</i></span><span class="rankSeller"><span class="rankAvatar">${photo}</span><span><b>${name}</b><small>${r.sales} venda(s) · P.A. ${(r.paPerSale||0).toFixed(2)} · T.M. ${formatMoney(r.tm)}</small></span></span><span><div class="rankRowBar"><i style="width:${clamp(r.pct,0,100)}%"></i></div><small>${r.pct.toFixed(1)}%</small></span><span>${formatMoney(r.revenue)}</span><span>${formatMoney(r.goal)}</span><span><div class="rankPctCircle" style="--pct:${clamp(r.pct,0,100)}"><b>${r.pct.toFixed(1)}%</b></div></span></div>`;}).join('')}<div class="rankTr team"><span><i class="rankPos">•</i></span><span class="rankSeller"><span class="rankAvatar team">♟</span><span><b>Equipe da loja</b><small>Total da equipe</small></span></span><span><div class="rankRowBar"><i style="width:${clamp(pctStore,0,100)}%"></i></div><small>${pctStore.toFixed(1)}%</small></span><span>${formatMoney(monthRevenue)}</span><span>${formatMoney(monthlyTarget)}</span><span><div class="rankPctCircle" style="--pct:${clamp(pctStore,0,100)}"><b>${pctStore.toFixed(1)}%</b></div></span></div></div>`;
     }
-    const toggle=$("rankSpaceToggleBtn"), panel=$("rankSpacePanel"); if(toggle&&panel&&!toggle.dataset.bound){ toggle.dataset.bound='1'; toggle.onclick=()=>{const open=panel.style.display==='none';panel.style.display=open?'block':'none';toggle.textContent=open?'✕ Ocultar progresso':'📊 Ver progresso por etapas'; if(open) renderMoonRace(mk,monthlyTarget,mode,aggBySeller(soldMonth).sort((a,b)=>b.revenue-a.revenue),monthRevenue);}; }
-    if(panel&&panel.style.display!=='none') renderMoonRace(mk,monthlyTarget,mode,aggBySeller(soldMonth).sort((a,b)=>b.revenue-a.revenue),monthRevenue);
+    const toggle=$("rankSpaceToggleBtn"), panel=$("rankSpacePanel"); if(toggle&&panel&&!toggle.dataset.bound){ toggle.dataset.bound='1'; toggle.onclick=()=>{const open=panel.style.display==='none';panel.style.display=open?'block':'none';toggle.textContent=open?'✕ Ocultar progresso':'📊 Ver progresso por etapas'; if(open) renderMoonRace(mk,monthlyTarget,mode,aggBySeller(monthRecords).sort((a,b)=>b.revenue-a.revenue),monthRevenue);}; }
+    if(panel&&panel.style.display!=='none') renderMoonRace(mk,monthlyTarget,mode,aggBySeller(monthRecords).sort((a,b)=>b.revenue-a.revenue),monthRevenue);
   }
 
   function renderMoonRace(mk, monthlyTarget, mode, rows, storeRevenue){
@@ -4208,7 +4221,7 @@ body{ background-attachment: fixed; }
     const {recs,sel,scope}=dashFilterRecords();
     const sold=recs.filter(r=>r.outcome==="sold");
     const a=agg(recs);
-    const ticket=a.sales>0?a.revenue/a.sales:0;
+    const ticket=a.sales>0?a.salesRevenue/a.sales:0;
     const noSales=recs.filter(r=>r.outcome==='nosold').length;
     const exchanges=exchangeTotals(recs);
     renderExchangeSummary('dashExchangeSummary', exchanges, {count:'Trocas / garantias', returned:'Devolvido', newProducts:'Novo produto', received:'Recebido a mais', pending:'Pendente', credit:'Crédito do cliente'});
@@ -4223,7 +4236,7 @@ body{ background-attachment: fixed; }
     const sellerRows=aggBySeller(recs).map(row=>({
       ...row,
       nome:getSeller(row.sellerId)?.name||"Vendedor",
-      ticket:row.sales?row.revenue/row.sales:0
+      ticket:row.sales?row.salesRevenue/row.sales:0
     }));
     const bestSeller=[...sellerRows].sort((x,y)=>y.revenue-x.revenue)[0];
 
@@ -4931,7 +4944,7 @@ body{ background-attachment: fixed; }
   // ======================
   const BADGE_DEFS = {
     DAY_GOAL:{icon:"✅",title:"Meta do Dia",desc:"Bateu a meta diária.",points:80},
-    WEEK_GOAL:{icon:"🏁",title:"Semana Conquistada",desc:"Bateu a meta da semana.",points:250},
+    WEEK_GOAL:{icon:"🏁",title:"Dezena Conquistada",desc:"Bateu a meta da dezena.",points:250},
     MONTH_GOAL:{icon:"🌙",title:"Meta Lunar",desc:"Chegou a 100% da meta mensal.",points:700},
     GOAL_80:{icon:"🪐",title:"Órbita de Plutão",desc:"Alcançou 80% da meta mensal.",val:80,points:120},
     GOAL_120:{icon:"🔴",title:"Missão Marte",desc:"Alcançou a Meta 2 da temporada.",val:120,points:500},
@@ -5056,11 +5069,11 @@ body{ background-attachment: fixed; }
   }
 
   const DEFAULT_WEEKLY_MISSIONS = [
-    { id:"week_goal", badge:"WEEK_GOAL", metric:"weekGoal", title:"Conquistar a meta da semana", enabled:true },
+    { id:"week_goal", badge:"WEEK_GOAL", metric:"weekGoal", title:"Conquistar a meta da dezena", enabled:true },
     { id:"conversion", badge:"TOP_CONV", metric:"conversion", title:"Conversão de excelência", enabled:true },
     { id:"pa", badge:"PA_GOLD", metric:"pa", title:"P.A. de ouro", enabled:true },
     { id:"ticket", badge:"TM_SUPREME", metric:"ticket", title:"Ticket médio de elite", enabled:true },
-    { id:"best_sale", badge:"BIG_SALE", metric:"bestSale", title:"Venda suprema da semana", enabled:true },
+    { id:"best_sale", badge:"BIG_SALE", metric:"bestSale", title:"Venda suprema da dezena", enabled:true },
     { id:"month_goal", badge:"MONTH_GOAL", metric:"monthGoal", title:"Avançar na meta mensal", enabled:true }
   ];
 
@@ -5088,7 +5101,7 @@ body{ background-attachment: fixed; }
     // Aqui tentamos inferir para manter a galeria (ATIVADO/BLOQUEADO) funcionando.
     const titleToDef = {
       "Meta do Dia Batida":"DAY_GOAL",
-      "Meta da Semana Batida":"WEEK_GOAL",
+      "Meta da Dezena Batida":"WEEK_GOAL",
       "Meta do Mês Batida":"MONTH_GOAL",
       "Rei da Conversão":"TOP_CONV",
       "Venda Suprema":"BIG_SALE",
@@ -5139,28 +5152,20 @@ body{ background-attachment: fixed; }
     return (Number(g.monthly||0) / Math.max(1, divisor));
   }
 
-  function sellerGoalWeek(sid, mk, week){
-    const seller = getSeller(sid);
-    const historical = seller?.archived && seller?.historicGoalSnapshots?.[mk];
-    if(historical?.weekly && Number.isFinite(Number(historical.weekly[week-1]))) return Number(historical.weekly[week-1]);
-    const g = getGoalsForMonth(mk);
-    const divisor = Number(state.options.vendorDivisor||0) || ((state.sellers||[]).filter(s=>s.active).length || 1);
-    const ovM = (state.vendorGoalsByMonth?.[mk]||{})[sid];
-    if(Number(ovM||0) > 0){
-      const base = (g.basePercents||[25,25,25,25]).map(x=>Number(x||0));
-      const s = base.reduce((a,b)=>a+b,0) || 100;
-      const pct = (base[week-1]||0) / s;
-      return Number(ovM) * pct;
-    }
-    return (Number(g.weekTargets?.[week-1]||0) / Math.max(1, divisor));
+  function sellerGoalWeek(sid, mk, dec){
+    const g=getGoalsForMonth(mk);
+    const d=getDecendios(mk,g);
+    const totalLoja=Number(g.monthly||0);
+    const vendedor=sellerGoalMonthly(sid,mk);
+    const fracao=totalLoja>0?vendedor/totalLoja:0;
+    return Math.max(0,Number(d.targets[dec-1]||0)*fracao);
   }
-
-  function sellerGoalDay(sid, mk){
-    const m = sellerGoalMonthly(sid, mk);
-    const days = daysInMonth(mk);
-    return m / Math.max(1, days);
+  function sellerGoalDay(sid, mk, dia=todayKey()){
+    const dezena=periodoDecendio(dia);
+    const inicio=dezena===1?1:dezena===2?11:21;
+    const fim=dezena===1?10:dezena===2?20:daysInMonth(mk);
+    return sellerGoalWeek(sid,mk,dezena)/Math.max(1,fim-inicio+1);
   }
-
   function sellerRecsInMonth(sid, mk){
     return state.records.filter(r=> r.sellerId===sid && r.monthKey===mk);
   }
@@ -5168,14 +5173,14 @@ body{ background-attachment: fixed; }
     return state.records.filter(r=> r.sellerId===sid && r.monthKey===mk && r.outcome==='sold');
   }
   function sellerRevenueDay(sid, tk){
-    return state.records.filter(r=> r.sellerId===sid && r.dateKey===tk && r.outcome==='sold').reduce((s,r)=>s+Number(r.value||0),0);
+    return totalReceitaMeta(state.records.filter(r=>r.sellerId===sid && r.dateKey===tk));
   }
   function sellerRevenueWeek(sid, mk, week){
-    return state.records.filter(r=> r.sellerId===sid && r.monthKey===mk && r.outcome==='sold' && weekOfMonth(r.dateKey)===week).reduce((s,r)=>s+Number(r.value||0),0);
+    return totalReceitaMeta(state.records.filter(r=>r.sellerId===sid && r.monthKey===mk && weekOfMonth(r.dateKey)===week));
   }
 
   function evaluateSellerBadgesAfterRecord(rec){
-    if(rec.outcome !== 'sold') return;
+    if(rec.outcome !== 'sold' && adicionalTrocaMeta(rec)<=0) return;
     const sid = rec.sellerId;
     const mk = rec.monthKey;
     const tk = rec.dateKey;
@@ -5189,20 +5194,20 @@ body{ background-attachment: fixed; }
     }
 
     // Sale-based instant badges
-    const v = Number(rec.value||0);
+    const v = rec.outcome==='sold'?Number(rec.value||0):0;
     const dBig = getBadgeDef('BIG_SALE'), dTop = getBadgeDef('SALE_TOP'), dResp = getBadgeDef('SALE_RESPECT');
     if(v > (dBig.val??5000)) award(`SELLER_${sid}_${rec.id}_BIG_SALE`, 'BIG_SALE');
     if(v >= (dTop.min??1500) && v <= (dTop.max??2000)) award(`SELLER_${sid}_${rec.id}_SALE_TOP`, 'SALE_TOP');
     if(v >= (dResp.min??2500) && v <= (dResp.max??3500)) award(`SELLER_${sid}_${rec.id}_SALE_RESPECT`, 'SALE_RESPECT');
 
     // Day goal
-    const dayGoal = sellerGoalDay(sid, mk);
+    const dayGoal = sellerGoalDay(sid, mk, tk);
     const dayRev = sellerRevenueDay(sid, tk);
     if(dayGoal>0 && dayRev >= dayGoal){
       award(`SELLER_${sid}_${tk}_DAY_GOAL`, 'DAY_GOAL', { dateKey:tk });
     }
 
-    // Week goal
+    // Meta da dezena
     const wGoal = sellerGoalWeek(sid, mk, week);
     const wRev = sellerRevenueWeek(sid, mk, week);
     if(wGoal>0 && wRev >= wGoal){
@@ -5211,7 +5216,7 @@ body{ background-attachment: fixed; }
 
     // Month goal
     const mGoal = sellerGoalMonthly(sid, mk);
-    const mRev = sellerSoldInMonth(sid, mk).reduce((s,r)=>s+Number(r.value||0),0);
+    const mRev = totalReceitaMeta(sellerRecsInMonth(sid,mk));
     if(mGoal>0 && mRev >= mGoal){
       award(`SELLER_${sid}_${mk}_MONTH_GOAL`, 'MONTH_GOAL');
     }
@@ -5220,7 +5225,7 @@ body{ background-attachment: fixed; }
     if(monthPct >= Number(getBadgeDef('GOAL_120').val||120)) award(`SELLER_${sid}_${mk}_GOAL_120`, 'GOAL_120');
     if(monthPct >= Number(getBadgeDef('GOAL_150').val||150)) award(`SELLER_${sid}_${mk}_GOAL_150`, 'GOAL_150');
     const [yy,mm]=mk.split('-').map(Number); const prevDate=new Date(yy,mm-2,1); const prevMk=`${prevDate.getFullYear()}-${String(prevDate.getMonth()+1).padStart(2,'0')}`;
-    const prevGoal=sellerGoalMonthly(sid,prevMk); const prevRev=sellerSoldInMonth(sid,prevMk).reduce((s,r)=>s+Number(r.value||0),0); const prevPct=prevGoal>0?(prevRev/prevGoal)*100:0;
+    const prevGoal=sellerGoalMonthly(sid,prevMk); const prevRev=totalReceitaMeta(sellerRecsInMonth(sid,prevMk)); const prevPct=prevGoal>0?(prevRev/prevGoal)*100:0;
     const evo=monthPct-prevPct; if(prevGoal>0 && evo>=Number(getBadgeDef('EVOLUTION_GOAL').val||15)) award(`SELLER_${sid}_${mk}_EVOLUTION_GOAL`, 'EVOLUTION_GOAL');
     const prevAll=agg(sellerRecsInMonth(sid,prevMk)); if(prevAll.atend>0 && (a?.conv||0)-prevAll.conv>=Number(getBadgeDef('CONV_EVOLUTION').val||10)) award(`SELLER_${sid}_${mk}_CONV_EVOLUTION`, 'CONV_EVOLUTION');
     const winMonths=(state.badges?.earned||[]).filter(e=>e.scope==='seller'&&e.sellerId===sid&&e.def==='MONTH_GOAL').map(e=>e.monthKey).filter(Boolean);
@@ -5255,7 +5260,7 @@ body{ background-attachment: fixed; }
     }
 
     // Ticket médio
-    const tm = a.sales>0 ? (a.revenue/a.sales) : 0;
+    const tm = a.sales>0 ? (a.salesRevenue/a.sales) : 0;
     const dTmS = getBadgeDef('TM_SILVER'), dTmG = getBadgeDef('TM_GOLD'), dTmSup = getBadgeDef('TM_SUPREME');
     if(tm >= (dTmS.min??600) && tm <= (dTmS.max??699.99)) award(`SELLER_${sid}_${mk}_TM_SILVER`, 'TM_SILVER');
     if(tm >= (dTmG.min??800) && tm <= (dTmG.max??899.99)) award(`SELLER_${sid}_${mk}_TM_GOLD`, 'TM_GOLD');
@@ -5346,7 +5351,7 @@ body{ background-attachment: fixed; }
           </div>
 
           <div class="arenaFilters ligaFilters" aria-label="Filtros da temporada">
-            <div class="field"><label>Período</label><select id="arenaPeriod"><option value="today">Hoje</option><option value="week">Semana</option><option value="month" selected>Mês</option><option value="quarter">Trimestre</option><option value="semester">Semestre</option><option value="year">Ano</option></select></div>
+            <div class="field"><label>Período</label><select id="arenaPeriod"><option value="today">Hoje</option><option value="decendio">Dezena</option><option value="month" selected>Mês</option><option value="quarter">Trimestre</option><option value="semester">Semestre</option><option value="year">Ano</option></select></div>
             <div class="field"><label>Loja</label><select id="arenaStoreSelect" disabled><option>Loja atual</option></select></div>
             <div class="field"><label>Equipe</label><select id="arenaTeamSelect"><option value="all">Equipe principal</option></select></div>
             <div class="field flex"><label>Vendedor</label><select id="sellerViewSelect"></select></div>
@@ -5362,7 +5367,7 @@ body{ background-attachment: fixed; }
                 <div class="kpis ligaKpis" id="arenaKpis"></div>
                 <div class="ligaHomeBottom">
                   <section class="ligaHomeCard"><div class="ligaHomeCardHead"><b>RANKING GERAL</b><button type="button" data-arena-go="ranking">Ver ranking completo</button></div><div id="arenaOverviewRanking"></div></section>
-                  <section class="ligaHomeCard"><div class="ligaHomeCardHead"><b>DESAFIOS DA SEMANA</b><button type="button" data-arena-go="missions">Ver todos</button></div><div id="arenaOverviewMissions"></div></section>
+                  <section class="ligaHomeCard"><div class="ligaHomeCardHead"><b>DESAFIOS DA DEZENA</b><button type="button" data-arena-go="missions">Ver todos</button></div><div id="arenaOverviewMissions"></div></section>
                   <section class="ligaHomeCard"><div class="ligaHomeCardHead"><b>CONQUISTAS RECENTES</b><button type="button" data-arena-go="achievements">Ver todas</button></div><div id="arenaOverviewAchievements"></div></section>
                 </div>
               </div>
@@ -5533,12 +5538,13 @@ body{ background-attachment: fixed; }
       let start = new Date(year,month-1,1,12);
       let end = new Date(year,month,0,12);
       if(periodEl.value==='today') start=end=new Date(reference.getFullYear(),reference.getMonth(),reference.getDate(),12);
-      if(periodEl.value==='week'){
-        const weekday=(reference.getDay()+6)%7;
-        start=new Date(reference.getFullYear(),reference.getMonth(),reference.getDate()-weekday,12);
-        end=new Date(start.getFullYear(),start.getMonth(),start.getDate()+6,12);
-        const monthStart=new Date(year,month-1,1,12),monthEnd=new Date(year,month,0,12);
-        if(start<monthStart)start=monthStart;if(end>monthEnd)end=monthEnd;if(selectedIsCurrent&&end>now)end=now;
+      if(periodEl.value==='decendio' || periodEl.value==='week'){
+        const day=reference.getDate();
+        const first=day<=10?1:day<=20?11:21;
+        const last=day<=10?10:day<=20?20:daysInMonth(mk2);
+        start=new Date(year,month-1,first,12);
+        end=new Date(year,month-1,last,12);
+        if(selectedIsCurrent && end>now)end=now;
       }
       if(periodEl.value==='quarter'){
         const qStart=Math.floor((month-1)/3)*3;
@@ -5577,7 +5583,7 @@ body{ background-attachment: fixed; }
       const recMonth = sellerRecsInMonth(sid, mk2);
       const soldMonth = sellerSoldInMonth(sid, mk2);
       const aMonth = agg(recMonth);
-      const tmMonth = aMonth.sales>0 ? (aMonth.revenue/aMonth.sales) : 0;
+      const tmMonth = aMonth.sales>0 ? (aMonth.salesRevenue/aMonth.sales) : 0;
 
       // Sala gamer: ranking da equipe, energia coletiva e missões do mês.
       const leagueSellers = (mk2 !== monthKey())
@@ -5585,7 +5591,7 @@ body{ background-attachment: fixed; }
         : active;
       const allGameRows = leagueSellers.map(seller=>{
         const sold = sellerSoldInMonth(seller.id, mk2);
-        const revenue = sold.reduce((total, record)=> total + Number(record.value||0), 0);
+        const revenue = totalReceitaMeta(sellerRecsInMonth(seller.id,mk2));
         const goal = sellerGoalMonthly(seller.id, mk2);
         const pct = goal > 0 ? clamp((revenue/goal)*100, 0, 999) : 0;
         return { seller, revenue, goal, pct, sales:sold.length };
@@ -5646,9 +5652,9 @@ body{ background-attachment: fixed; }
       const levelBase=currentLevel.min, levelTarget=Math.max(levelBase+1,nextLevel.min);
       const levelPct=currentLevel.name==='LENDÁRIO'?100:clamp(((seasonXP-levelBase)/(levelTarget-levelBase))*100,0,100);
       const levelMissing=currentLevel.name==='LENDÁRIO'?0:Math.max(0,levelTarget-seasonXP);
-      const periodLabels={today:'HOJE',week:'SEMANA',month:'MÊS',quarter:'TRIMESTRE',semester:'SEMESTRE',year:'ANO'};
+      const periodLabels={today:'HOJE',week:'DEZENA',decendio:'DEZENA',month:'MÊS',quarter:'TRIMESTRE',semester:'SEMESTRE',year:'ANO'};
       const periodLabel=periodLabels[periodEl.value]||'PERÍODO';
-      const periodSaleLabels={today:'Venda do dia',week:'Venda da semana',month:'Venda do mês',quarter:'Venda do trimestre',semester:'Venda do semestre',year:'Venda do ano'};
+      const periodSaleLabels={today:'Venda do dia',week:'Venda da dezena',decendio:'Venda da dezena',month:'Venda do mês',quarter:'Venda do trimestre',semester:'Venda do semestre',year:'Venda do ano'};
       const periodSaleLabel=periodSaleLabels[periodEl.value]||'Venda do período';
       const periodSales = state.records.filter(r=>r && r.outcome==='sold' && r.dateKey>=fromKey && r.dateKey<=toKey);
       const bestPeriodSale = periodSales.slice().sort((a,b)=>Number(b.value||0)-Number(a.value||0))[0];
@@ -5735,13 +5741,13 @@ body{ background-attachment: fixed; }
       const recRange = state.records.filter(r=> r.sellerId===sid && r.dateKey>=fromKey && r.dateKey<=toKey);
       const soldRange = recRange.filter(r=> r.outcome==='sold');
       const aRange = agg(recRange);
-      const tmRange = aRange.sales>0 ? (aRange.revenue/aRange.sales) : 0;
+      const tmRange = aRange.sales>0 ? (aRange.salesRevenue/aRange.sales) : 0;
 
       // Venda record (mês)
       let best = 0;
       for(const r of soldMonth){ best = Math.max(best, Number(r.value||0)); }
       const monthGoalNow = sellerGoalMonthly(sid, mk2);
-      const monthRevenueNow = soldMonth.reduce((sum,record)=>sum+Number(record.value||0),0);
+      const monthRevenueNow = totalReceitaMeta(recMonth);
       const monthPctNow = monthGoalNow>0 ? clamp((monthRevenueNow/monthGoalNow)*100,0,999) : 0;
 
       kpisEl.innerHTML = `
@@ -5750,19 +5756,19 @@ body{ background-attachment: fixed; }
         <div class="kpi ligaExactKpi"><i>${ligaUiIcon('users',21)}</i><div><div class="t">PARTICIPANTES</div><div class="v">${allGameRows.length}</div><span>vendedores na liga</span><div class="ligaV3Progress"><i style="width:${Math.min(100,allGameRows.length*8)}%"></i></div></div></div>
         <div class="kpi ligaExactKpi"><i>${ligaUiIcon('clock',21)}</i><div><div class="t">TEMPO RESTANTE</div><div class="v">${Math.max(0,Math.ceil((new Date(Number(mk2.slice(0,4)),Number(mk2.slice(5,7)),0,23,59,59)-new Date())/86400000))} <small>dias</small></div><span>para o fim do mês</span><div class="ligaV3Progress"><i style="width:${Math.max(8,100-(new Date().getDate()/daysInMonth(mk2)*100))}%"></i></div></div></div>`;
 
-      // Metas (semana + mês) — baseado no mês referência
+      // Metas (dezena + mês) — baseado no mês de referência
       const w = weekOfMonth(toKey);
       const weekGoal = sellerGoalWeek(sid, mk2, w);
       const monthGoal = sellerGoalMonthly(sid, mk2);
       const weekRev = sellerRevenueWeek(sid, mk2, w);
-      const monthRev = soldMonth.reduce((s,r)=>s+Number(r.value||0),0);
+      const monthRev = totalReceitaMeta(recMonth);
       const pctW = weekGoal>0 ? clamp((weekRev/weekGoal)*100,0,999) : 0;
       const pctM = monthGoal>0 ? clamp((monthRev/monthGoal)*100,0,999) : 0;
 
       metaEl.innerHTML = `
         <div class="ligaPaceHead"><div><span class="ligaEyebrow">Equipe principal</span><b>${teamEnergy.toFixed(1)}% da meta coletiva</b></div><div class="tag">${formatMoney(teamRevenue)} / ${formatMoney(teamGoal)}</div></div>
         <div class="meter good ligaMeter"><i style="width:${teamEnergy}%"></i></div>
-        <div class="ligaPaceStats"><div><span>Semana ${w}</span><strong>${pctW.toFixed(1)}%</strong><small>${formatMoney(weekRev)} de ${formatMoney(weekGoal)}</small></div><div><span>Mês</span><strong>${pctM.toFixed(1)}%</strong><small>${formatMoney(monthRev)} de ${formatMoney(monthGoal)}</small></div><div><span>Venda recorde</span><strong>${formatMoney(best)}</strong><small>Maior venda real do mês</small></div></div>
+        <div class="ligaPaceStats"><div><span>Dezena ${w}</span><strong>${pctW.toFixed(1)}%</strong><small>${formatMoney(weekRev)} de ${formatMoney(weekGoal)}</small></div><div><span>Mês</span><strong>${pctM.toFixed(1)}%</strong><small>${formatMoney(monthRev)} de ${formatMoney(monthGoal)}</small></div><div><span>Venda recorde</span><strong>${formatMoney(best)}</strong><small>Maior venda real do mês</small></div></div>
       `;
       const selectedRank = Math.max(0,allGameRows.findIndex(row=>row.seller.id===sid))+1;
       const rowAhead = selectedRank>1 ? allGameRows[selectedRank-2] : null;
@@ -5894,7 +5900,7 @@ body{ background-attachment: fixed; }
       }
       if(overviewAchievementsEl){const recent=(earned||[]).slice().sort((a,b)=>(b.ts||0)-(a.ts||0)).slice(0,4);overviewAchievementsEl.innerHTML=(recent.length?recent.map(e=>{const defKey=e.def||'';const def=getBadgeDef(defKey)||{};return `<div class="ligaMiniAchievement"><span class="ligaMiniBadgeArt">${badgeArt(defKey,def.title) || ligaUiIcon('medal',24)}</span><div><b>${safeArenaText(def.title||'Conquista')}</b><small>${safeArenaText(def.desc||e.desc||'Conquista desbloqueada')}</small></div><em>+${Number(def.points||0)} XP</em></div>`}).join(''):'<div class="ligaEmptyAchievement">Finalize missões para desbloquear seus primeiros selos.</div>');}
 
-      // XP + estrelas (metas semanais/mensais batidas no mês)
+      // XP + estrelas (metas por dezena/mensais batidas no mês)
       const stars = earned.filter(e=> (e.key||'').includes('_WEEK_GOAL') || (e.key||'').includes('_MONTH_GOAL')).length;
       const target = 12; // 12 estrelas = barra cheia (ajustável)
       const pctXP = clamp((stars/target)*100, 0, 100);
@@ -5906,7 +5912,7 @@ body{ background-attachment: fixed; }
         </div>
         <div class="divider"></div>
         <div class="meter good"><i style="width:${pctXP}%"></i></div>
-        <div class="hint" style="margin-top:8px">${stars>0 ? starIcons : 'Ganhe pontos batendo metas semanais e mensais.'}</div>
+        <div class="hint" style="margin-top:8px">${stars>0 ? starIcons : 'Ganhe pontos batendo metas por dezena e mensais.'}</div>
       `;
 
       const btn = document.getElementById('btnSellerDownloadBadges');
@@ -6001,7 +6007,7 @@ body{ background-attachment: fixed; }
 
     const missionCfg = getWeeklyMissionConfig();
     const metricOptions = [
-      ["weekGoal","Meta semanal (R$)"],["monthGoal","Meta mensal (R$)"],["conversion","Conversão (%)"],
+      ["weekGoal","Meta da dezena (R$)"],["monthGoal","Meta mensal (R$)"],["conversion","Conversão (%)"],
       ["pa","P.A."],["ticket","Ticket médio (R$)"],["bestSale","Melhor venda (R$)"],["salesCount","Quantidade de vendas"],["goalPct","Percentual da meta (%)"]
     ];
     function linhaMissao(m,index){
@@ -6317,9 +6323,9 @@ body{ background-attachment: fixed; }
   function ondisDinamica(info, dia=todayKey()){
     const mk=dia.slice(0,7);
     return info.map(x=>{
-      const alvo=sellerGoalDay(x.id,mk);
-      const rec=(state.records||[]).filter(r=>r && r.sellerId===x.id && r.dateKey===dia && r.outcome==='sold');
-      const ja=rec.reduce((a,r)=>a+Number(r.value||0),0);
+      const alvo=sellerGoalDay(x.id,mk,dia);
+      const rec=(state.records||[]).filter(r=>r && r.sellerId===x.id && r.dateKey===dia);
+      const ja=totalReceitaMeta(rec);
       const falta=Math.max(0,alvo-ja);
       const vendasNec=x.ticket>0 ? Math.ceil(falta/x.ticket) : null;
       const atendNec=vendasNec!==null && x.conversao>0 ? Math.ceil(vendasNec/(x.conversao/100)) : null;
@@ -7771,10 +7777,11 @@ body{ background-attachment: fixed; }
 <div class="hint vvResumo" style="text-align:left;padding:0"></div>
 <button class="btn good" id="vvAddBtn" style="display:none" onclick="abrirAdicionarVenda()">+ Adicionar venda</button>
 </div>
+<div class="field" style="margin:10px 0;max-width:260px"><label for="vvDataFiltro">Filtrar por dia</label><div style="display:flex;gap:8px;align-items:center"><input type="date" id="vvDataFiltro" style="min-width:0;max-width:200px;width:100%"><button type="button" class="btn" id="vvTodosDias" title="Ver todo o mês">Todos</button></div></div>
 <div class="divider"></div>
 <div style="max-height:50vh;overflow:auto">
 <table style="width:100%">
-<thead><tr><th>Dia</th><th>Hora</th><th>Valor</th><th>Peças</th><th id="vvThAcao" style="display:none">Ação</th></tr></thead>
+<thead><tr><th>Dia</th><th>Hora</th><th>Tipo</th><th>Valor na meta</th><th>Peças</th><th id="vvThAcao" style="display:none">Ação</th></tr></thead>
 <tbody class="vvBody"></tbody>
 </table>
 </div>

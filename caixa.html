@@ -360,7 +360,31 @@ function renderNotes(){const el=document.getElementById('notesTable');if(!el)ret
 
 window.openExchange=function(){const valid=SALES.filter(s=>s.status!=='cancelada');if(!valid.length)return alert('Ainda não existem vendas disponíveis para troca.');document.getElementById('exchangeSale').innerHTML=valid.map(s=>`<option value="${s.id}">#${esc(s.number)} · ${esc(s.customer||'Consumidor')} · ${money(s.total)}</option>`).join('');document.getElementById('exchangeNew').innerHTML=PRODUCTS.map(p=>`<option value="${p.id}">${esc(p.nome)} · ${money(productPrice(p))} · ${stockOf(p.id)} un.</option>`).join('');loadExchangeSale();openModal('exchangeModal')}
 window.loadExchangeSale=function(){const s=SALES.find(x=>x.id===document.getElementById('exchangeSale').value);document.getElementById('exchangeOld').innerHTML=(s?.items||[]).map(i=>`<option value="${i.productId}" data-price="${i.unitPrice}">${esc(i.name)} · ${money(i.unitPrice)}</option>`).join('')}
-window.saveExchange=async function(){const sale=SALES.find(x=>x.id===document.getElementById('exchangeSale').value),oldId=document.getElementById('exchangeOld').value,newId=document.getElementById('exchangeNew').value,qty=Math.max(1,num(document.getElementById('exchangeQty').value));if(!sale||!oldId||!newId)return;const oldItem=(sale.items||[]).find(i=>i.productId===oldId),np=productBy(newId);if(!np)return;if(!CFG.allowNegative&&stockOf(newId)<qty)return alert('Estoque insuficiente do novo produto.');await setStock(oldId,stockOf(oldId)+qty,'exchange_in',sale.id);await setStock(newId,stockOf(newId)-qty,'exchange_out',sale.id);const diff=(productPrice(np)-num(oldItem?.unitPrice))*qty,id='t_'+Date.now()+'_'+uid(),ex={id,number:String(Date.now()).slice(-6),createdAt:new Date().toISOString(),saleId:sale.id,saleNumber:sale.number,customer:sale.customer||'',oldProductId:oldId,oldProductName:oldItem?.name||productName(oldId),newProductId:newId,newProductName:np.nome,qty,difference:diff,reason:document.getElementById('exchangeReason').value,createdBy:MY.uid};const ok=await safeSet(doc(db,'stores',STORE_ID,'caixa_trocas',id),ex);if(!ok){EXCHANGES.unshift(ex);localSave('exchanges',EXCHANGES)}closeModal('exchangeModal');refreshAll();flash('Troca registrada')}
+window.saveExchange=async function(){const sale=SALES.find(x=>x.id===document.getElementById('exchangeSale').value),oldId=document.getElementById('exchangeOld').value,newId=document.getElementById('exchangeNew').value,qty=Math.max(1,num(document.getElementById('exchangeQty').value));if(!sale||!oldId||!newId)return;const oldItem=(sale.items||[]).find(i=>i.productId===oldId),np=productBy(newId);if(!np)return;if(!CFG.allowNegative&&stockOf(newId)<qty)return alert('Estoque insuficiente do novo produto.');await setStock(oldId,stockOf(oldId)+qty,'exchange_in',sale.id);await setStock(newId,stockOf(newId)-qty,'exchange_out',sale.id);const diff=(productPrice(np)-num(oldItem?.unitPrice))*qty,id='t_'+Date.now()+'_'+uid(),ex={id,number:String(Date.now()).slice(-6),createdAt:new Date().toISOString(),saleId:sale.id,saleNumber:sale.number,customer:sale.customer||'',oldProductId:oldId,oldProductName:oldItem?.name||productName(oldId),newProductId:newId,newProductName:np.nome,qty,difference:diff,reason:document.getElementById('exchangeReason').value,createdBy:MY.uid,sellerId:sale.sellerId||''};const ok=await safeSet(doc(db,'stores',STORE_ID,'caixa_trocas',id),ex);if(!ok){EXCHANGES.unshift(ex);localSave('exchanges',EXCHANGES)}
+// Sincroniza a troca com a fonte única de metas (stores/{loja}/records).
+// ID determinístico impede contabilização duplicada em nova tentativa da MESMA troca.
+// A troca permanece uma troca: somente a diferença positiva entra na meta.
+let avisoMeta='';
+if(ok && sale.sellerId){
+  const oldTotal=Math.round(num(oldItem?.unitPrice)*qty*100)/100;
+  const newTotal=Math.round(productPrice(np)*qty*100)/100;
+  const pago=Math.max(0,Math.round(diff*100)/100);
+  const when=new Date(ex.createdAt).getTime(),cal=new Date(ex.createdAt);
+  const date=[cal.getFullYear(),String(cal.getMonth()+1).padStart(2,'0'),String(cal.getDate()).padStart(2,'0')].join('-');
+  const rid='cxex_'+id;
+  const rec={id:rid,tsStart:when,tsEnd:when,dateKey:date,monthKey:date.slice(0,7),
+    sellerId:sale.sellerId,outcome:'exchange',value:0,pieces:0,caixa:true,source:'caixa',
+    caixaExchangeId:id,caixaSaleId:sale.id,noSale:{isExchange:true,reason:ex.reason||'Troca'},
+    exchange:{oldValue:oldTotal,newValue:newTotal,difference:Math.round(diff*100)/100,
+      paidAmount:pago,pendingAmount:0,creditAmount:Math.max(0,-Math.round(diff*100)/100),
+      kind:ex.reason||'Troca',currency:'BRL',version:1},
+    clientName:ex.customer||'',obs:'Troca #'+ex.number+' registrada no ONDIS Caixa'};
+  const synched=await safeSet(doc(db,'stores',STORE_ID,'records',rid),rec);
+  if(!synched)avisoMeta=' Atenção: não foi possível sincronizar esta troca com a meta.';
+}else if(ok && !sale.sellerId){
+  avisoMeta=' Atenção: venda original sem vendedor vinculado; a meta não foi atribuída.';
+}
+closeModal('exchangeModal');refreshAll();flash('Troca registrada.'+avisoMeta)}
 function renderExchanges(){const el=document.getElementById('exchangeTable');if(!el)return;el.innerHTML=EXCHANGES.map(x=>`<tr><td><b>#${esc(x.number||x.id.slice(-6))}</b></td><td>${new Date(x.createdAt).toLocaleString('pt-BR')}</td><td>#${esc(x.saleNumber||'-')}</td><td>${esc(x.customer||'Consumidor')}</td><td>${esc(x.oldProductName)}</td><td>${esc(x.newProductName)}</td><td><b>${money(x.difference)}</b></td></tr>`).join('')||emptyRow(7,'Nenhuma troca registrada.');const total=EXCHANGES.length,todayN=EXCHANGES.filter(x=>(x.createdAt||'').slice(0,10)===today()).length,positive=EXCHANGES.filter(x=>num(x.difference)>0).reduce((a,x)=>a+num(x.difference),0);document.getElementById('exchangeKpis').innerHTML=kpi('↔','Trocas',total,'total registrado')+kpi('Hoje','Trocas hoje',todayN,'movimentos','good')+kpi('R$','Diferenças a receber',money(positive),'acumulado','warn')+kpi('▦','Itens movimentados',EXCHANGES.reduce((a,x)=>a+num(x.qty),0),'peças','purple')}
 
 const invScan=document.getElementById('inventoryScan');if(invScan)invScan.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();inventoryScanCode(invScan.value);invScan.value=''}});

@@ -7,69 +7,16 @@
 
 <link rel="stylesheet" href="./ondis-contraste-global-v6.css?v=6.0.0">
 <link rel="stylesheet" href="./ondis-reparo-equipe_360-20261126.css?v=20261126.1">
-<style id="on-team-feature-style">
-/* ONDIS: rotina e comunicados adicionados à Equipe 360°, sem alterar o painel de performance */
-#on-equipe-rotinas{margin:20px 0 34px;color:#242d3d}
-#on-equipe-rotinas .on-head{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;margin:0 0 13px}
-#on-equipe-rotinas h2{font-size:19px;margin:0;color:#242d3d}
-#on-equipe-rotinas .on-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-#on-equipe-rotinas .on-panel{padding:18px;border:1px solid #e7e9f1;border-radius:16px;background:white;box-shadow:0 4px 22px #16213808;min-width:0}
-#on-equipe-rotinas .on-panel-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px}
-#on-equipe-rotinas .on-panel h3{margin:0;font-size:15px}
-#on-equipe-rotinas .on-list{display:grid;gap:9px}
-#on-equipe-rotinas .on-item{border:1px solid #e9eaf0;padding:12px;border-radius:12px;background:#fff}
-#on-equipe-rotinas .on-item strong{display:block;font-size:13px;overflow-wrap:anywhere}
-#on-equipe-rotinas .on-meta{font-size:11px;color:#667085;margin:6px 0;line-height:1.5;overflow-wrap:anywhere;white-space:pre-line}
-#on-equipe-rotinas .on-chip{font-size:10px;font-weight:800;color:#891e39;border-radius:999px;background:#fbeaf0;padding:3px 8px}
-#on-equipe-rotinas .on-btn{border:0;border-radius:10px;background:#ab1839;color:white;padding:9px 12px;cursor:pointer;font-size:12px;font-weight:800}
-#on-equipe-rotinas .on-btn.secondary{background:white;color:#912342;border:1px solid #e0cbd2}
-#on-equipe-rotinas .on-empty{font-size:12px;color:#7b8796;padding:17px;background:#fafbfc;border:1px dashed #dce1e9;border-radius:12px}
-#on-equipe-rotinas .on-error{color:#ae1138;font-size:12px;padding:7px 0}
-#on-equipe-rotinas .on-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:9px}
-.on-team-dialog{border:0;border-radius:19px;padding:24px;width:min(520px,calc(100vw - 24px));max-height:90dvh;overflow:auto;background:white;color:#1f2937;box-shadow:0 25px 85px #11172944}
-.on-team-dialog::backdrop{background:#10182899}
-.on-team-dialog h2{margin:0 0 17px;font-size:19px}
-.on-team-dialog form{display:grid;gap:13px}
-.on-team-dialog label{display:grid;gap:5px;font-size:12px;font-weight:700}
-.on-team-dialog input,.on-team-dialog textarea,.on-team-dialog select{width:100%;box-sizing:border-box;border:1px solid #cfd5df;padding:10px;border-radius:9px;background:#fff;color:#202b3d;font:inherit;font-size:13px}
-.on-team-dialog footer{display:flex;justify-content:flex-end;gap:8px;margin-top:6px}
-.on-team-dialog button{padding:10px 13px;border-radius:9px;border:0;background:#aa1636;color:#fff;cursor:pointer;font-weight:800}
-.on-team-dialog button.secondary{border:1px solid #ddd;background:white;color:#374151}
-@media(max-width:700px){#on-equipe-rotinas .on-columns{grid-template-columns:1fr}}
-</style>
 </head><body data-ondis-refresh="team"><header class="top"><button class="back" onclick="location.href='./index.html'">←</button><div class="brand">ONDIS <small>Equipe 360°</small></div><div class="sp"></div><button class="ai" onclick="ai()">✦ IA</button></header><main class="wrap">
 <div class="hero"><div><h1>Equipe 360°</h1><p>Desempenho real da equipe: venda, atendimento, conversão e ponto — <b id="e360Loja">carregando…</b> · <span id="e360Mes"></span></p></div></div>
 <div id="e360Msg" class="insight" style="display:none"></div>
 <div class="grid" id="e360Kpis"></div>
 <section class="card"><h2>Performance 360°</h2><div id="e360Tabela"><div class="insight"><b>Carregando os dados da sua loja…</b></div></div></section>
 <section class="card"><h2><span class="onx-title-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m7 14 4-4 3 3 5-6"/></svg></span>Coaching ONDIS</h2><div id="e360Coach"></div></section>
-
-<section class="card" id="on-equipe-rotinas" aria-label="Rotina da equipe">
-  <div class="on-head"><div><h2>Rotina da equipe</h2><p style="margin:5px 0 0;color:#667085;font-size:12px">Tarefas distribuídas pelo gestor e comunicados da sua loja.</p></div></div>
-  <div class="on-columns">
-    <div class="on-panel"><div class="on-panel-top"><h3>Minhas tarefas</h3><button id="on-task-new" type="button" class="on-btn" hidden>+ Criar tarefa</button></div><div id="on-task-list" class="on-list"><div class="on-empty">Carregando tarefas…</div></div></div>
-    <div class="on-panel"><div class="on-panel-top"><h3>Comunicados</h3><button id="on-notice-new" type="button" class="on-btn" hidden>+ Novo comunicado</button></div><div id="on-notice-list" class="on-list"><div class="on-empty">Carregando comunicados…</div></div></div>
-  </div>
-</section>
 </main>
-
-<dialog id="on-task-dialog" class="on-team-dialog"><h2>Nova tarefa</h2><form id="on-task-form">
-  <label>O que precisa ser feito?<input name="titulo" required maxlength="160"></label>
-  <label>Responsável<select name="responsavelUid" id="on-task-owner" required></select></label>
-  <label>Prazo<input name="prazo" type="datetime-local" required></label>
-  <label>Prioridade<select name="prioridade"><option value="normal">Normal</option><option value="alta">Alta</option><option value="baixa">Baixa</option></select></label>
-  <label>Instruções<textarea name="descricao" rows="3" maxlength="600"></textarea></label>
-  <footer><button type="button" class="secondary" data-on-close="on-task-dialog">Cancelar</button><button type="submit">Criar tarefa</button></footer>
-</form><div id="on-task-error" class="on-error" role="status"></div></dialog>
-<dialog id="on-notice-dialog" class="on-team-dialog"><h2>Novo comunicado</h2><form id="on-notice-form">
-  <label>Título<input name="titulo" required maxlength="140"></label>
-  <label>Mensagem<textarea name="mensagem" rows="5" required maxlength="1500"></textarea></label>
-  <label>Validade (opcional)<input name="validade" type="date"></label>
-  <footer><button type="button" class="secondary" data-on-close="on-notice-dialog">Cancelar</button><button type="submit">Publicar comunicado</button></footer>
-</form><div id="on-notice-error" class="on-error" role="status"></div></dialog>
 <aside class="agent"><h3><span class="onx-title-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m7 14 4-4 3 3 5-6"/></svg></span>ONDIS Intelligence</h3><p>Posso interpretar esta área e sugerir a próxima ação.</p><div class="chips"><button onclick="ask('Priorizei riscos e oportunidades com maior impacto financeiro.')">O que priorizar?</button><button onclick="ask('Preparei uma leitura executiva desta tela.')">Resumir</button></div><input placeholder="Pergunte ao ONDIS..." onkeydown="if(event.key==='Enter')ask(this.value)"></aside><div class="toast"></div>
 <script src="retail-os.js?v=12"></script>
-<script src="./equipe-360.js?v=1"></script>
+<script src="./equipe-360.js?v=2"></script>
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
   import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
@@ -111,7 +58,7 @@
     document.body.setAttribute("data-loja", STORE_ID);
 
     if(prof.role !== "admin" && prof.role !== "superadmin"){
-      aviso("Indicadores de performance são exclusivos para administradores. Confira abaixo suas tarefas e comunicados.");
+      aviso("O Equipe 360° é exclusivo para administradores da loja.");
       $("e360Tabela").innerHTML = ""; return;
     }
 
@@ -138,33 +85,4 @@
     atualizar();
   });
 </script>
-<script type="module" id="on-team-extras">
-/* Rotina interna: somente acrescenta tarefas e avisos à Equipe 360°. */
-import {initializeApp,getApps,getApp} from 'https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js';
-import {getAuth,onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js';
-import {getFirestore,doc,collection,getDoc,getDocs,query,where,limit,addDoc,setDoc,updateDoc,onSnapshot,serverTimestamp} from 'https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js';
-const cfg={apiKey:'AIzaSyCTjYwOpMpwhGbrsUFPOgO2V-GXAwfcubA',authDomain:'omnia-3b32b.firebaseapp.com',projectId:'omnia-3b32b',storageBucket:'omnia-3b32b.firebasestorage.app',messagingSenderId:'858764463578',appId:'1:858764463578:web:1fabf841013e2053bd44e3'};
-const app=getApps().length?getApp():initializeApp(cfg),auth=getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id);
-const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const today=()=>new Date().toISOString().slice(0,10);
-const fmt=v=>{const d=new Date(String(v).length===10?v+'T12:00:00':v);return Number.isNaN(d.getTime())?'—':d.toLocaleString('pt-BR',{dateStyle:'short',...(String(v).length===10?{}:{timeStyle:'short'})});};
-const err=e=>e?.code==='permission-denied'?'Sem permissão no Firestore. Publique as regras desta funcionalidade.':e?.message||'Falha ao consultar os dados.';
-let me,user,storeId,manager=false,users=[],tasks=[],notices=[],reads=new Set(),offs=[];
-function msg(id,t){$(id).innerHTML=`<div class="on-empty">${esc(t)}</div>`;}
-function resolveStore(p){let saved='';try{saved=sessionStorage.getItem('omnia_loja_ativa')||'';}catch(_){/* storage opcional */}let chosen=typeof window.ONDIS_LOJA?.escolher==='function'?window.ONDIS_LOJA.escolher(p):saved||p.storeId||p.storeIds?.[0];return p.role==='superadmin'||[p.storeId,...(Array.isArray(p.storeIds)?p.storeIds:[])].includes(chosen)?chosen:null;}
-async function people(){users=[{uid:user.uid,name:me.name||user.email||'Meu usuário'}];if(!manager)return;try{const rr=await Promise.all([getDocs(query(collection(db,'users'),where('storeId','==',storeId),limit(100))),getDocs(query(collection(db,'users'),where('storeIds','array-contains',storeId),limit(100)))]);const map=new Map(users.map(x=>[x.uid,x]));rr.forEach(s=>s.forEach(d=>{const p=d.data();if(p.active!==false&&p.pendingApproval!==true)map.set(d.id,{uid:d.id,name:p.name||p.email||d.id});}));users=[...map.values()].sort((a,b)=>a.name.localeCompare(b.name,'pt-BR'));}catch(e){console.warn('ONDIS: carregar equipe',e);}
- $('on-task-owner').innerHTML=users.map(p=>`<option value="${esc(p.uid)}">${esc(p.name)}</option>`).join('');}
-function renderTasks(){const sorted=[...tasks].sort((a,b)=>String(a.prazo).localeCompare(String(b.prazo)));if(!sorted.length){msg('on-task-list','Nenhuma tarefa pendente para acompanhar.');return;}$('on-task-list').innerHTML=sorted.map(t=>{const late=t.status==='pendente'&&new Date(t.prazo).getTime()<Date.now();const state=t.status==='concluida'?'Concluída':late?'Atrasada':'Pendente';return `<article class="on-item"><span class="on-chip">${esc(state)} · ${esc(t.prioridade||'normal')}</span><strong style="margin-top:8px">${esc(t.titulo)}</strong><div class="on-meta">Prazo: ${esc(fmt(t.prazo))}<br>Responsável: ${esc(t.responsavelNome)}<br>${esc(t.descricao||'')}</div>${t.status==='pendente'?`<div class="on-actions"><button class="on-btn secondary" data-on-task-done="${esc(t.id)}">Marcar concluída</button></div>`:''}</article>`;}).join('');}
-function renderNotices(){const visible=notices.filter(n=>!n.validade||n.validade>=today()).sort((a,b)=>(b.criadoEmServidor?.seconds||0)-(a.criadoEmServidor?.seconds||0));if(!visible.length){msg('on-notice-list','Nenhum comunicado publicado.');return;}$('on-notice-list').innerHTML=visible.map(n=>{const has=reads.has(n.id);return `<article class="on-item"><span class="on-chip">${has?'Leitura confirmada':'Comunicado'}</span><strong style="margin-top:8px">${esc(n.titulo)}</strong><div class="on-meta">${esc(n.mensagem)}${n.validade?`<br>Até ${esc(fmt(n.validade))}`:''}</div>${!has?`<div class="on-actions"><button class="on-btn secondary" data-on-notice-read="${esc(n.id)}">Confirmar leitura</button></div>`:''}</article>`;}).join('');}
-function connect(){const taskCol=collection(db,'stores',storeId,'tarefasLoja'),noticeCol=collection(db,'stores',storeId,'comunicadosLoja'),readCol=collection(db,'stores',storeId,'comunicadosConfirmacoes');offs.push(onSnapshot(manager?query(taskCol,limit(100)):query(taskCol,where('responsavelUid','==',user.uid),limit(100)),s=>{tasks=s.docs.map(d=>({id:d.id,...d.data()}));renderTasks();},e=>msg('on-task-list',err(e))));offs.push(onSnapshot(manager?query(noticeCol,limit(100)):query(noticeCol,where('status','==','publicado'),limit(100)),s=>{notices=s.docs.map(d=>({id:d.id,...d.data()}));renderNotices();},e=>msg('on-notice-list',err(e))));offs.push(onSnapshot(query(readCol,where('uid','==',user.uid),limit(200)),s=>{reads=new Set(s.docs.map(d=>d.data().avisoId));renderNotices();},e=>console.warn('ONDIS: confirmações',e)));}
-for(const b of document.querySelectorAll('[data-on-close]'))b.addEventListener('click',()=>$(b.dataset.onClose)?.close());
-$('on-task-new').addEventListener('click',()=>{if(!manager)return;$('on-task-form').reset();$('on-task-error').textContent='';$('on-task-dialog').showModal();});
-$('on-notice-new').addEventListener('click',()=>{if(!manager)return;$('on-notice-form').reset();$('on-notice-error').textContent='';$('on-notice-dialog').showModal();});
-$('on-task-form').addEventListener('submit',async e=>{e.preventDefault();if(!manager)return;const f=e.currentTarget,b=f.querySelector('[type=submit]');if(b.disabled)return;b.disabled=true;const d=Object.fromEntries(new FormData(f)),p=users.find(x=>x.uid===d.responsavelUid);try{if(!p)throw Error('Selecione um funcionário válido.');await addDoc(collection(db,'stores',storeId,'tarefasLoja'),{storeId,titulo:d.titulo.trim(),descricao:d.descricao.trim(),prazo:d.prazo,prioridade:d.prioridade,status:'pendente',responsavelUid:p.uid,responsavelNome:p.name,criadoPor:user.uid,criadoEmServidor:serverTimestamp()});$('on-task-dialog').close();}catch(x){$('on-task-error').textContent=err(x);}finally{b.disabled=false;}});
-$('on-notice-form').addEventListener('submit',async e=>{e.preventDefault();if(!manager)return;const f=e.currentTarget,b=f.querySelector('[type=submit]');if(b.disabled)return;b.disabled=true;const d=Object.fromEntries(new FormData(f));try{await addDoc(collection(db,'stores',storeId,'comunicadosLoja'),{storeId,titulo:d.titulo.trim(),mensagem:d.mensagem.trim(),validade:d.validade||'',status:'publicado',criadoPor:user.uid,criadoEmServidor:serverTimestamp()});$('on-notice-dialog').close();}catch(x){$('on-notice-error').textContent=err(x);}finally{b.disabled=false;}});
-$('on-task-list').addEventListener('click',async e=>{const b=e.target.closest('[data-on-task-done]');if(!b)return;b.disabled=true;try{await updateDoc(doc(db,'stores',storeId,'tarefasLoja',b.dataset.onTaskDone),{status:'concluida',concluidoEmServidor:serverTimestamp()});}catch(x){alert(err(x));b.disabled=false;}});
-$('on-notice-list').addEventListener('click',async e=>{const b=e.target.closest('[data-on-notice-read]');if(!b)return;b.disabled=true;const id=b.dataset.onNoticeRead;try{await setDoc(doc(db,'stores',storeId,'comunicadosConfirmacoes',`${id}_${user.uid}`),{storeId,uid:user.uid,avisoId:id,criadoEmServidor:serverTimestamp()});}catch(x){alert(err(x));b.disabled=false;}});
-onAuthStateChanged(auth,async u=>{offs.forEach(fn=>fn());offs=[];if(!u)return;user=u;try{const snap=await getDoc(doc(db,'users',u.uid));if(!snap.exists())throw Error('Perfil não cadastrado');me=snap.data();if(me.active===false||me.pendingApproval===true)throw Error('Conta inativa ou aguardando aprovação');manager=['admin','superadmin'].includes(me.role);storeId=resolveStore(me);if(!storeId)throw Error('Sem acesso à loja selecionada');$('on-task-new').hidden=!manager;$('on-notice-new').hidden=!manager;await people();connect();}catch(x){msg('on-task-list',err(x));msg('on-notice-list',err(x));}});
-</script>
-
 </body></html>
