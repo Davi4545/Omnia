@@ -66,3 +66,14 @@ body[data-ondis-refresh="crm-full"] .super-drawer .super-body{background:#fff!im
 body[data-ondis-refresh] :is(button,a,input,select,textarea):focus-visible{outline:2px solid #e5092f;outline-offset:2px}
 body[data-ondis-refresh] :is(button,a){touch-action:manipulation}
 body[data-ondis-refresh] :is(dialog[open],[role="dialog"]){max-width:min(96vw,900px)}
+/* ONDIS Equipe 360: leitura completa em celulares sem alterar telas grandes. */
+@media only screen and (max-width:767px){
+ body[data-ondis-refresh="team"] .wrap{max-width:100%!important;width:100%!important;min-width:0!important;padding:0 12px 32px!important;margin:14px auto!important;}
+ body[data-ondis-refresh="team"] .top{min-width:0!important;max-width:100%!important;padding:12px!important;flex-wrap:wrap!important;gap:8px!important;}
+ body[data-ondis-refresh="team"] :is(.hero,.card,.section-card,.e360-section){min-width:0!important;max-width:100%!important;box-sizing:border-box!important;}
+ body[data-ondis-refresh="team"] .hero{padding:16px!important;}
+ body[data-ondis-refresh="team"] :is(.grid,.two-columns,.e360Grid,.e360-summary-grid){grid-template-columns:minmax(0,1fr)!important;}
+ body[data-ondis-refresh="team"] :is(.table-wrap,.tableWrap,.e360-table-wrap){max-width:100%!important;overflow-x:auto!important;-webkit-overflow-scrolling:touch;}
+ body[data-ondis-refresh="team"] table{display:block!important;max-width:100%!important;overflow-x:auto!important;-webkit-overflow-scrolling:touch;}
+ body[data-ondis-refresh="team"] :is(.e360-kpi,.kpi,.e360-card){min-width:0!important;max-width:100%!important;}
+}

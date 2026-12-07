@@ -294,3 +294,17 @@ body[data-ondis-refresh="superadmin"] .modalBack .mulBody{overflow-x:auto}
  body[data-ondis-refresh="superadmin"] .modalBack .mmFoot{gap:7px}
 }
 @media(prefers-reduced-motion:reduce){body[data-ondis-refresh="superadmin"] .sa-panel{animation:none}body[data-ondis-refresh="superadmin"] .sa-button{transition:none}}
+/* ONDIS superadmin: ajustes exclusivos para telas de celular. */
+@media only screen and (max-width:767px){
+ body[data-ondis-refresh="superadmin"]{min-width:0!important;max-width:100vw!important;overflow-x:clip;}
+ body[data-ondis-refresh="superadmin"] :is(.sa-content,.sa-main,.sa-topbar){min-width:0!important;max-width:100%!important;box-sizing:border-box!important;}
+ body[data-ondis-refresh="superadmin"] .sa-content{width:100%!important;padding:16px 12px 40px!important;}
+ body[data-ondis-refresh="superadmin"] .sa-topbar{padding:10px 12px!important;flex-wrap:wrap;gap:8px;}
+ body[data-ondis-refresh="superadmin"] :is(.sa-top-actions,.sa-heading-actions){min-width:0;max-width:100%;flex-wrap:wrap;}
+ body[data-ondis-refresh="superadmin"] .sa-nav{min-width:0!important;max-width:100%;overflow-x:auto!important;-webkit-overflow-scrolling:touch;}
+ body[data-ondis-refresh="superadmin"] .sa-content #kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important;}
+ body[data-ondis-refresh="superadmin"] :is(.sa-grid,.sa-two-cols,.sa-dashboard-columns,.sa-cards){grid-template-columns:minmax(0,1fr)!important;}
+ body[data-ondis-refresh="superadmin"] :is(.sa-panel,.sa-card,.sa-table-wrap){min-width:0!important;max-width:100%!important;}
+ body[data-ondis-refresh="superadmin"] :is(.sa-table-wrap,.sa-table-container){overflow-x:auto!important;-webkit-overflow-scrolling:touch;}
+ body[data-ondis-refresh="superadmin"] :is(.sa-modal,.modal){max-width:calc(100vw - 24px)!important;max-height:calc(100dvh - 24px)!important;overflow-y:auto!important;}
+}

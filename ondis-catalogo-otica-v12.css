@@ -566,3 +566,17 @@ body[data-ondis-refresh="catalog"] #modalLinkGerado .ondisShareModal {
 #modalLinkGerado .ondisShareActions .btn {min-width:105px!important;min-height:42px!important;padding:10px 16px!important;background:#fff!important;border:1px solid #d6deea!important;color:#26374d!important;}
 #modalLinkGerado .ondisShareActions .btn.good {background:#bd0b35!important;color:#fff!important;border-color:#bd0b35!important;}
 @media(max-width:500px){body[data-ondis-refresh="catalog"] #modalLinkGerado .ondisShareModal{padding:19px!important}#modalLinkGerado #ondisShareTitle{font-size:20px!important}#modalLinkGerado .ondisShareActions .btn{flex:1}}
+/* ONDIS catalogo: celulares sem cortes de cards / filtros. */
+@media only screen and (max-width:767px){
+ body[data-ondis-refresh="catalog"] :is(.catalog-main,.wrap,.catalog-main .section,.catalog-main .card){min-width:0!important;max-width:100%!important;box-sizing:border-box!important;}
+ body[data-ondis-refresh="catalog"] .wrap{padding-inline:12px!important;}
+ body[data-ondis-refresh="catalog"] :is(.catalog-toolbar,.catalog-filters,.catalog-main .actions){max-width:100%;min-width:0;flex-wrap:wrap;}
+ body[data-ondis-refresh="catalog"] :is(#gridVitrine,#gridGerenciar){grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;}
+ body[data-ondis-refresh="catalog"] :is(.oticaProductCard,.product-card){min-width:0!important;max-width:100%!important;}
+ body[data-ondis-refresh="catalog"] :is(.oticaProductCard,.product-card) :is(img,svg){max-width:100%;height:auto;}
+ body[data-ondis-refresh="catalog"] :is(.modal,.dialog){max-width:calc(100vw - 24px)!important;max-height:calc(100dvh - 24px)!important;overflow-y:auto!important;}
+ body[data-ondis-refresh="catalog"] :is(.catalog-tabs,.category-tabs,.filters){max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;}
+}
+@media only screen and (max-width:380px){
+ body[data-ondis-refresh="catalog"] :is(#gridVitrine,#gridGerenciar){grid-template-columns:minmax(0,1fr)!important;}
+}

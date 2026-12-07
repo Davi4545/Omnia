@@ -198,3 +198,16 @@ html body.ondis-front .modalBack .modal .modalHead{background:#fff!important;bor
 html body.ondis-front .modalBack .modal .modalBody{background:#fbfcff!important}
 html body.ondis-front .modalBack .modal .modalFoot{background:#fff!important;border-top:1px solid #dce4f0!important}
 html body.ondis-front .modalBack .modal .receipt{background:#fff!important;color:#202d40!important}
+/* ONDIS frente de loja: layout responsivo so em celulares. */
+@media only screen and (max-width:767px){
+ html body.ondis-front .app{grid-template-columns:minmax(0,1fr)!important;max-width:100vw!important;min-width:0!important;}
+ html body.ondis-front :is(.main,.content,.posTop,.posCart,.panel,.cart){min-width:0!important;max-width:100%!important;box-sizing:border-box!important;}
+ html body.ondis-front .content{padding:12px!important;}
+ html body.ondis-front .posTop{height:auto!important;min-height:0!important;max-width:100%;flex-wrap:wrap!important;padding:12px!important;gap:9px!important;}
+ html body.ondis-front .posTitleWrap{max-width:100%;min-width:0!important;flex-wrap:wrap!important;}
+ html body.ondis-front .posTop .topActions{width:100%!important;max-width:100%!important;flex-wrap:wrap!important;gap:6px!important;}
+ html body.ondis-front :is(.posGrid,.posMainGrid,.posCheckoutGrid,.posProductsGrid){grid-template-columns:minmax(0,1fr)!important;min-width:0!important;}
+ html body.ondis-front :is(.posCart,.cart){position:relative!important;top:auto!important;width:100%!important;max-width:100%!important;}
+ html body.ondis-front :is(.modal,.checkoutModal,.posModal){max-width:calc(100vw - 24px)!important;max-height:calc(100dvh - 24px)!important;overflow-y:auto!important;}
+ html body.ondis-front :is(.posTableWrap,.tableWrap,.table-scroll){max-width:100%!important;overflow-x:auto!important;-webkit-overflow-scrolling:touch;}
+}

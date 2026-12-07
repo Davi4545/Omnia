@@ -190,3 +190,82 @@ body:not(.loginPage) :is(.loadingLine,.skeleton,.skeletonLine){
 body:not(.loginPage) .modalBack:has(.modal){backdrop-filter:blur(7px)}
 body:not(.loginPage) .modalHead .close{min-width:40px;min-height:38px}
 @media(prefers-reduced-motion:reduce){body:not(.loginPage) :is(.loadingLine,.skeleton,.skeletonLine){animation:none!important}}
+/* ONDIS | Ajustes exclusivos para celular (ate 767px). Desktop intacto. */
+@media only screen and (max-width:767px) {
+  html {max-width:100%; overflow-x:clip;}
+  body {min-width:0!important; max-width:100%; overflow-x:clip;}
+  body:not(.loginPage) :is(.wrap,.crm-main,.catalog-main,.sa-content,.appContent,main,.main,.content){
+    min-width:0!important; max-width:100%!important; box-sizing:border-box!important;
+  }
+  body:not(.loginPage) :is(.card,.panel,.section-card,.crm-card,.kpi,.item,.chart-card,.dashChartCard,.dash-panel){
+    min-width:0!important; max-width:100%; box-sizing:border-box;
+  }
+  body:not(.loginPage) :is(.row,.actions,.topActions,.cardHead,.section-head,.pageHead,.filterBar,.toolbar){
+    min-width:0; max-width:100%; flex-wrap:wrap;
+  }
+  body:not(.loginPage) :is(.two-columns,.twoCols,.two-col,.two-col-grid,.cols2,.dashboard-two-col,.details-grid){
+    grid-template-columns:minmax(0,1fr)!important;
+  }
+  body:not(.loginPage) :is(.field,.field input,.field select,.field textarea,.input,textarea,select){
+    min-width:0!important; max-width:100%!important; box-sizing:border-box;
+  }
+  body:not(.loginPage) :is(input,select,textarea){font-size:max(16px,1em);}
+  body:not(.loginPage) :is(.tableWrap,.table-wrap,.table-wrapper,.tableContainer,.table-container,.tableScroll,.table-scroll,.scroll-x){
+    max-width:100%!important; min-width:0!important; overflow-x:auto!important; -webkit-overflow-scrolling:touch;
+  }
+  body:not(.loginPage) table:not(.rankTable){
+    display:block;max-width:100%!important;overflow-x:auto!important;-webkit-overflow-scrolling:touch;
+  }
+  body:not(.loginPage) :is(canvas,svg,img,video){max-width:100%;}
+  body:not(.loginPage) :is(.modalBack,.modal-backdrop,.modalOverlay,.dialogOverlay){
+    box-sizing:border-box; max-width:100vw; overflow-y:auto; -webkit-overflow-scrolling:touch;
+  }
+  body:not(.loginPage) :is(.modal,.dialog,[role="dialog"]){
+    box-sizing:border-box!important; max-width:calc(100vw - 24px)!important;
+    max-height:calc(100dvh - 28px); overflow-y:auto; overscroll-behavior:contain;
+  }
+  body:not(.loginPage) :is(.modalBody,.modalContent,.dialogContent){min-width:0;max-width:100%;}
+  body:not(.loginPage) :is(.pageHead,.section-head,.cardHead) :is(h1,h2,h3){
+    max-width:100%; overflow-wrap:anywhere;
+  }
+  body:not(.loginPage) :is(.tabs,.tabBar,.tab-bar,.filterTabs,.navTabs){
+    min-width:0;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;
+  }
+  body:not(.loginPage) :is(.kpi-grid,.kpiGrid,.statsGrid,.summaryGrid){
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  }
+  #viewOps :is(.attCard,.attendingCard,.opsPanel,.queueCard) {min-width:0!important;max-width:100%;}
+  #viewOps :is(.field,.row,.actions){min-width:0;max-width:100%;}
+  #viewOps :is(.queueGrid,.attStatsGrid,.attCards){grid-template-columns:minmax(0,1fr)!important;}
+  #viewOps :is(.attCard,.attCard *){overflow-wrap:break-word;}
+  .crm-main{margin-left:0!important;width:100%!important;}
+  .crm-content{max-width:100%!important; min-width:0!important;padding-inline:12px!important;}
+  .crm-topbar{max-width:100%;gap:8px;flex-wrap:wrap;}
+  .crm-topbar :is(.global-filters,.crm-topbar-actions){max-width:100%;min-width:0;flex-wrap:wrap;}
+  .crm-content :is(.two-columns,.two-column-grid,.two-column,.summary-grid){grid-template-columns:minmax(0,1fr)!important;}
+  .crm-content :is(.crm-grid,.section-card,.client-grid,.activity-grid){max-width:100%;min-width:0;}
+  .crm-nav{max-width:100%;}
+  .catalog-main{min-width:0!important;max-width:100%!important;}
+  .catalog-main :is(.catalog-grid,.filters,.catalog-toolbar){min-width:0!important;max-width:100%;}
+  .catalog-main :is(.catalog-grid,.catalog-cards,.product-grid){grid-template-columns:repeat(2,minmax(0,1fr))!important;}
+  .catalog-main :is(.product-card,.oticaProductCard){min-width:0!important;max-width:100%;}
+  .wrap{padding-left:max(12px,env(safe-area-inset-left))!important;padding-right:max(12px,env(safe-area-inset-right))!important;}
+  .contentTopbar{max-width:100vw;min-width:0;}
+  /* O vídeo de abertura inteiro, sem recortar a imagem em tela vertical. */
+  body.loginPage .systemIntro{width:100vw!important;height:100dvh!important;overflow:hidden!important;background:#000!important;}
+  body.loginPage .systemIntro video,
+  body.loginPage .systemIntro #introVideo{
+    position:absolute!important; inset:0!important; width:100%!important; height:100%!important;
+    object-fit:contain!important;object-position:center!important;background:#000!important;
+  }
+  body.loginPage .introStartGate{padding:16px;box-sizing:border-box;}
+  body.loginPage .introStartCard{width:min(100%,390px);max-width:100%;padding:18px;box-sizing:border-box;}
+  body.loginPage .introStartButton{min-width:0;width:100%;max-width:100%;}
+  body.loginPage .introControls{right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));}
+  body.loginPage .box{max-width:calc(100% - 24px)!important;box-sizing:border-box;}
+}
+@media only screen and (max-width:380px) {
+  body:not(.loginPage) :is(.kpi-grid,.kpiGrid,.statsGrid,.summaryGrid){gap:8px!important;}
+  body:not(.loginPage) :is(.kpi,.statCard){padding:10px!important;}
+  .catalog-main :is(.catalog-grid,.catalog-cards,.product-grid){grid-template-columns:minmax(0,1fr)!important;}
+}

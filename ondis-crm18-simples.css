@@ -118,3 +118,13 @@ body[data-ondis-refresh="crm-simple"] button:focus-visible,body[data-ondis-refre
 body[data-ondis-refresh="crm-simple"] .crm18-mark svg{display:block;width:26px;height:26px;max-width:26px;max-height:26px;color:#fff;stroke:#fff;fill:none}
 body[data-ondis-refresh="crm-simple"] .crmV15Simple .cardHead .onx-title-icon{background:#fff0f3!important;color:#d40a33!important;border-color:#f4d6df!important}
 body[data-ondis-refresh="crm-simple"] .crmV15Simple .cardHead .onx-title-icon svg{stroke:#d40a33!important}
+/* ONDIS CRM simplificado: somente smartphones. */
+@media only screen and (max-width:767px){
+ body[data-ondis-refresh="crm-simple"] .wrap{margin:0!important;width:100%!important;max-width:100%!important;min-width:0!important;padding:12px!important;}
+ body[data-ondis-refresh="crm-simple"] .crmV15Simple{max-width:100%;min-width:0;}
+ body[data-ondis-refresh="crm-simple"] :is(.crmV15Simple .grid,.crmV15Simple .two-cols,.crmV15Simple .two-col,.crmV15Simple .mainGrid){grid-template-columns:minmax(0,1fr)!important;}
+ body[data-ondis-refresh="crm-simple"] :is(.crmV15Simple .card,.crmV15Simple .panel,.crmV15Simple .crm-table){min-width:0!important;max-width:100%!important;}
+ body[data-ondis-refresh="crm-simple"] .tabs{display:flex;overflow-x:auto!important;max-width:100%;flex-wrap:nowrap!important;-webkit-overflow-scrolling:touch;scrollbar-width:thin;}
+ body[data-ondis-refresh="crm-simple"] .tabs :is(button,a){flex:0 0 auto;white-space:nowrap;}
+ body[data-ondis-refresh="crm-simple"] :is(.modal,.drawer){max-width:calc(100vw - 24px)!important;max-height:calc(100dvh - 24px)!important;overflow-y:auto!important;}
+}

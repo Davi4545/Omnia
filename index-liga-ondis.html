@@ -1067,6 +1067,20 @@ body{ background-attachment: fixed; }
 <link rel="stylesheet" href="./ondis-v9.css">
 <script src="./ondis-v9.js" defer></script>
 <link rel="stylesheet" href="./ondis-v11.css?v=12.3.0"><script src="./ondis-v11.js?v=12.3.0" defer></script><link rel="stylesheet" href="./ondis-visual-v4.css?v=4.0.0"/>
+
+<style id="ondis-mobile-only-legacy">
+@media only screen and (max-width:767px){
+  html,body{max-width:100%;min-width:0!important;overflow-x:clip;}
+  body :is(.wrap,.main,.content,.view,.panel,.card){min-width:0!important;max-width:100%!important;box-sizing:border-box!important;}
+  .wrap{width:100%!important;padding:12px!important;}
+  :is(.rankPodiumPanel,.rankTablePanel,.rankSpacePanel,.ligaHomeMain,.ligaHomeRail){min-width:0!important;max-width:100%!important;}
+  :is(.ligaHomeGrid,.ligaV3Grid,.ligaGrid,.rankGrid){grid-template-columns:minmax(0,1fr)!important;}
+  :is(.rankTablePanel,.rankSpacePanel,.tableWrap){overflow-x:auto!important;-webkit-overflow-scrolling:touch;}
+  :is(.modal,.dialog){max-width:calc(100vw - 24px)!important;max-height:calc(100dvh - 24px)!important;overflow-y:auto!important;}
+  :is(.actions,.topActions,.cardHead){min-width:0;max-width:100%;flex-wrap:wrap;}
+  input,select,textarea{max-width:100%;min-width:0;font-size:16px;box-sizing:border-box;}
+}
+</style>
 </head>
 <body>
 <div class="appShell" id="appShell">
