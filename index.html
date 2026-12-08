@@ -1101,6 +1101,48 @@ body{ background-attachment: fixed; }
 <link rel="stylesheet" href="./ondis-metas-visual-v8-2.css?v=8.2.0">
 <link rel="stylesheet" href="./ondis-nao-convertidos-v10.css?v=10.0.0">
 <link rel="stylesheet" href="./ondis-trocas-v13.css?v=13.2"/>
+<style id="ondisDailyStyles">
+/* ONDIS — Metas diárias | novas regras restritas ao módulo */
+.ondisDailyTabs{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 14px}
+.ondisDailyTabs button{border:1px solid var(--line,rgba(135,25,49,.15));background:var(--panel,transparent);color:var(--text,inherit);padding:11px 18px;border-radius:11px;font-weight:800;cursor:pointer}
+.ondisDailyTabs button[aria-selected="true"]{background:#921c3a;color:white;border-color:#921c3a;box-shadow:0 5px 14px rgba(146,28,58,.19)}
+.ondisDailyPanel{color:var(--text,inherit)}
+.ondisDailyPanel .odgIntro{margin:0 0 18px;color:var(--muted,#737b8c);font-size:13px}
+.ondisDailyPanel .odgControls{display:flex;flex-wrap:wrap;gap:13px;align-items:end;margin-bottom:18px}
+.ondisDailyPanel .odgControls .field{min-width:190px;flex:1 1 210px;margin:0}
+.ondisDailyPanel .odgControls input{width:100%;max-width:100%;box-sizing:border-box}
+.ondisDailyPanel .odgState{font-size:13px;font-weight:750;border:1px solid var(--line,rgba(128,128,128,.18));padding:10px 13px;border-radius:10px}
+.ondisDailyPanel .odgState.isReleased{color:#13845a;background:rgba(19,132,90,.08);border-color:rgba(19,132,90,.3)}
+.ondisDailyPanel .odgStats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:18px}
+.ondisDailyPanel .odgStat{border:1px solid var(--line,rgba(128,128,128,.2));border-radius:13px;padding:15px;min-width:0;background:var(--panel,rgba(128,128,128,.03))}
+.ondisDailyPanel .odgStat small{display:block;color:var(--muted,#667085);font-size:12px;margin-bottom:7px}
+.ondisDailyPanel .odgStat strong{display:block;font-size:clamp(17px,2vw,25px);overflow-wrap:anywhere}
+.ondisDailyPanel .odgTrack{height:13px;overflow:hidden;border-radius:100px;background:rgba(115,115,130,.14);margin:14px 0 10px}
+.ondisDailyPanel .odgTrack i{display:block;height:100%;width:0;background:linear-gradient(90deg,#b22645,#f04568);border-radius:100px;transition:width .4s}
+.ondisDailyPanel .odgAdmin{padding:15px;border:1px solid var(--line,rgba(128,128,128,.2));border-radius:14px;margin:16px 0}
+.ondisDailyPanel .odgAdminRow{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px}
+.ondisDailyPanel .odgAdminRow .field{flex:1 1 190px;margin:0}
+.ondisDailyPanel .odgRelease{display:flex;align-items:center;gap:9px;font-size:13px;font-weight:750;padding:12px 2px}
+.ondisDailyPanel .odgRelease input{width:18px;height:18px;accent-color:#921c3a}
+.ondisDailyPanel .odgHistory{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;margin-top:14px}
+.ondisDailyPanel .odgDay{padding:13px;border:1px solid var(--line,rgba(128,128,128,.18));border-radius:11px;text-align:left;background:var(--panel,transparent);color:var(--text,inherit);cursor:pointer}
+.ondisDailyPanel .odgDay.current{outline:2px solid #a32343;outline-offset:1px}
+.ondisDailyPanel .odgDay span{display:block;font-size:12px;color:var(--muted,#667085)}
+.ondisDailyPanel .odgDay b{display:block;margin:5px 0}
+.odgDayBanner{display:none;border-radius:16px;padding:14px 20px;margin:0 0 15px;background:linear-gradient(110deg,#7d1032,#c93656);color:white;box-shadow:0 12px 28px rgba(115,20,48,.2);font-weight:850;text-align:center;line-height:1.45}
+.odgDayBanner.visible{display:block;animation:odgAppear .4s ease}
+.odgDayBanner strong{font-size:clamp(18px,3vw,26px);display:block}
+.odgCelebrate{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:rgba(22,8,22,.77);backdrop-filter:blur(6px);padding:24px;box-sizing:border-box}
+.odgCelebrate .odgWin{background:linear-gradient(145deg,#6d1336,#bc234d);color:white;padding:42px 28px;text-align:center;border-radius:24px;width:min(100%,530px);box-shadow:0 30px 90px #0008;position:relative;overflow:hidden}
+.odgCelebrate .odgWin h2{color:white;font-size:clamp(27px,6vw,40px);margin:12px 0}
+.odgCelebrate .odgWin p{font-size:17px;line-height:1.5;margin:0 0 24px}
+.odgCelebrate .odgWin button{padding:12px 24px;color:#711631;background:white;border:0;border-radius:12px;font-weight:850;cursor:pointer}
+.odgCelebrate .odgSpark{font-size:54px;animation:odgPop 1s infinite alternate}
+@keyframes odgPop{to{transform:scale(1.15) rotate(7deg)}}
+@keyframes odgAppear{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:680px){.ondisDailyPanel .odgStats{grid-template-columns:1fr}.ondisDailyPanel .odgAdminRow .field{flex-basis:100%}.ondisDailyPanel .odgControls .field{flex-basis:100%}.ondisDailyTabs button{flex:1 1 130px}.ondisDailyPanel .odgHistory{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){.odgCelebrate .odgSpark,.odgDayBanner.visible{animation:none}}
+</style>
 </head>
 <body>
 <div class="appShell" id="appShell">
@@ -1193,6 +1235,7 @@ body{ background-attachment: fixed; }
 </div>
 </section>
 </div>
+<div class="odgDayBanner" id="odgVictoryInOps" role="status" aria-live="polite"></div>
 <section class="card ondisIntelOpsCard" id="ondisIntelOps" aria-label="Radar e metas da Lista da Vez"></section>
 </div>
 <!-- DADOS -->
@@ -1253,6 +1296,11 @@ body{ background-attachment: fixed; }
 </div>
 <!-- METAS -->
 <div id="viewMetas" style="display:none">
+<div class="ondisDailyTabs" role="tablist" aria-label="Tipos de metas">
+  <button type="button" id="odgTabDec" role="tab" aria-selected="true" aria-controls="odgDecPanel">Metas por dezenas</button>
+  <button type="button" id="odgTabDay" role="tab" aria-selected="false" aria-controls="odgDailyPanel">Metas diárias</button>
+</div>
+<div id="odgDecPanel" role="tabpanel">
 <section class="card ondisGoalsCard">
   <div class="cardHeader">
     <div class="goalsHeading">
@@ -1341,6 +1389,18 @@ body{ background-attachment: fixed; }
     <p class="goalsVendorHint" id="goalsVendorHint">Valor e porcentagem do vendedor ficam sincronizados. Deixe o valor em branco para usar a divisão automática da loja.</p>
     <div class="kpis goalsVendorKpis" id="kpisVendorGoals"></div>
     <p class="goalsNote">Os campos semanais antigos ficam armazenados sem alterações. Fechamentos e redistribuições novos pertencem somente aos decêndios.</p>
+  </div>
+</section>
+</div>
+<section class="card ondisGoalsCard ondisDailyPanel" id="odgDailyPanel" role="tabpanel" hidden style="display:none">
+  <div class="cardHeader"><div class="goalsHeading"><span class="goalsEyebrow">METAS DA EQUIPE</span><h2>Metas diárias</h2><p>O gestor define o valor de cada dia e libera para a equipe. Os lançamentos de vendas e trocas são contabilizados automaticamente.</p></div></div>
+  <div class="cardBody">
+    <div class="odgControls"><div class="field"><label for="odgDayPick">Dia de referência</label><input id="odgDayPick" type="date"/></div><div class="field"><label for="odgMonthPick">Mês para consultar</label><input id="odgMonthPick" type="month"/></div><div class="odgState" id="odgStatus" role="status">Aguardando configuração</div></div>
+    <div id="odgVictoryInGoals" class="odgDayBanner" role="status" aria-live="polite"></div>
+    <div class="odgStats"><div class="odgStat"><small>Meta do dia</small><strong id="odgTarget">—</strong></div><div class="odgStat"><small>Realizado em vendas e trocas</small><strong id="odgActual">R$ 0,00</strong></div><div class="odgStat"><small id="odgMissingLabel">Falta para a meta</small><strong id="odgRemaining">—</strong></div></div>
+    <div class="odgTrack"><i id="odgProgress"></i></div><p class="odgIntro" id="odgProgressLabel" role="status">Meta ainda não liberada pelo gestor.</p>
+    <div class="odgAdmin" id="odgAdminBox" hidden style="display:none"><div class="goalsSectionHead"><div><h3>Configuração do gestor</h3><p>A meta diária é independente dos valores definidos para as dezenas. Liberar a meta torna o objetivo visível para a equipe.</p></div></div><div class="odgAdminRow"><div class="field"><label for="odgValue">Valor da meta do dia (R$)</label><input id="odgValue" inputmode="decimal" placeholder="Ex: 5000,00"/></div><label class="odgRelease"><input type="checkbox" id="odgReleased"/> Liberar meta para a equipe</label><button id="odgSave" class="btn good" type="button">Salvar meta do dia</button></div><p id="odgSaveInfo" class="odgIntro" role="status">Somente gestores podem configurar e liberar metas.</p></div>
+    <div class="goalsSectionHead"><div><h3>Calendário de metas do mês</h3><p>Acompanhe os objetivos liberados e selecione um dia para consultar o desempenho.</p></div></div><div id="odgDayGrid" class="odgHistory"></div>
   </div>
 </section>
 </div>
@@ -3418,6 +3478,148 @@ body{ background-attachment: fixed; }
   }
 
   // ======================
+  // METAS DIÁRIAS — armazenadas em coleção própria com escrita exclusiva do gestor.
+  // Estado compartilhado em tempo real; não é persistido no app/state.
+  // ======================
+  const dailyGoalsRecords = new Map();
+  let dailyTodayGoal = null;
+  let dailyGoalsLoadedMonth = '';
+  let dailyGoalTab = 'dec';
+  let dailyGoalsRenderedKey = '';
+  const dailyManager = () => ['admin','superadmin'].includes(String(window.OMNIA_USER?.role||''));
+  function dailyGoalRevenue(day){
+    // Usa a mesma fonte das metas decendiais, sem duplicar trocas recebidas.
+    return totalReceitaMeta((state.records||[]).filter(r=>r.dateKey===day));
+  }
+  function dailyGoalRecord(day){
+    const d=(day===todayKey()&&dailyTodayGoal)?dailyTodayGoal:dailyGoalsRecords.get(day);
+    return d&&d.liberada===true&&Number(d.valor)>0?d:null;
+  }
+  function dailyGoalDaySelected(){return $('odgDayPick')?.value||todayKey();}
+  function selectDailyTab(tab){
+    dailyGoalTab=tab==='day'?'day':'dec';
+    const day=dailyGoalTab==='day';
+    $('odgTabDay')?.setAttribute('aria-selected',String(day));
+    $('odgTabDec')?.setAttribute('aria-selected',String(!day));
+    if($('odgDailyPanel')){$('odgDailyPanel').hidden=!day;$('odgDailyPanel').style.display=day?'block':'none';}
+    if($('odgDecPanel')){$('odgDecPanel').hidden=day;$('odgDecPanel').style.display=day?'none':'block';}
+    if(day)renderDailyGoals();
+  }
+  function dailyGoalBanner(el,day,record,achieved){
+    if(!el)return;
+    const on=day===todayKey() && !!record && achieved;
+    el.classList.toggle('visible',on);
+    if(on)el.innerHTML='<strong>Meta diária batida!</strong> A equipe alcançou '+formatMoney(record.valor)+' hoje. Parabéns pelo resultado!';
+    else el.textContent='';
+  }
+  function showDailyCelebration(day,record){
+    if(day!==todayKey()||!record)return;
+    const storageKey='ondis_daily_win_'+String(window.OMNIA_STORE_ID||'')+'_'+day+'_'+Math.round(record.valor*100);
+    try{if(sessionStorage.getItem(storageKey)==='1')return;sessionStorage.setItem(storageKey,'1');}catch(e){}
+    if(document.getElementById('odgCelebrate'))return;
+    const overlay=document.createElement('div');overlay.id='odgCelebrate';overlay.className='odgCelebrate';
+    overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-label','Meta diária alcançada');
+    overlay.innerHTML='<div class="odgWin"><div class="odgSpark" aria-hidden="true">★</div><h2>Meta diária batida!</h2><p>Parabéns à equipe! Vocês alcançaram a meta de <strong>'+formatMoney(record.valor)+'</strong> de hoje.</p><button id="odgCloseWin" type="button">Continuar</button></div>';
+    overlay.addEventListener('click',e=>{if(e.target===overlay)overlay.remove();});
+    document.body.appendChild(overlay);
+    overlay.querySelector('button').addEventListener('click',()=>overlay.remove());
+    overlay.querySelector('button').focus();
+  }
+  function syncDailyGoalVictory(){
+    const day=todayKey(),g=dailyGoalRecord(day);
+    const achieved=!!g&&dailyGoalRevenue(day)+0.005>=Number(g.valor);
+    dailyGoalBanner($('odgVictoryInGoals'),day,g,achieved);
+    dailyGoalBanner($('odgVictoryInOps'),day,g,achieved);
+    if(achieved && ($('viewOps')?.style.display!=='none'||$('viewMetas')?.style.display!=='none'))showDailyCelebration(day,g);
+  }
+  function dailyGoalInputDay(){
+    const day=dailyGoalDaySelected(),mk=day.slice(0,7);
+    if($('odgMonthPick')&&$('odgMonthPick').value!==mk)$('odgMonthPick').value=mk;
+    window.ONDIS_DAILY_GOALS_SET_MONTH?.(mk);
+    renderDailyGoals();
+  }
+  function renderDailyGoals(){
+    const pick=$('odgDayPick');if(!pick)return;
+    if(!pick.value)pick.value=todayKey();
+    const day=pick.value,mk=day.slice(0,7),raw=(day===todayKey()&&dailyTodayGoal)?dailyTodayGoal:dailyGoalsRecords.get(day),goal=dailyGoalRecord(day);
+    const admin=dailyManager(),actual=dailyGoalRevenue(day),target=Number(goal?.valor||0),done=!!goal&&actual+0.005>=target;
+    const info=$('odgStatus');
+    if(info){info.classList.toggle('isReleased',!!goal);info.textContent=goal?(done?'Meta batida':'Meta liberada'):(raw?'Aguardando liberação':'Sem meta liberada');}
+    if($('odgTarget'))$('odgTarget').textContent=goal?formatMoney(target):'Não liberada';
+    if($('odgActual'))$('odgActual').textContent=formatMoney(actual);
+    if($('odgMissingLabel'))$('odgMissingLabel').textContent=done?'Acima da meta':'Falta para a meta';
+    if($('odgRemaining'))$('odgRemaining').textContent=goal?formatMoney(done?Math.max(0,actual-target):Math.max(0,target-actual)):'—';
+    const pct=goal?Math.max(0,actual/target*100):0;
+    if($('odgProgress'))$('odgProgress').style.width=Math.min(100,pct)+'%';
+    if($('odgProgressLabel'))$('odgProgressLabel').textContent=goal?(pct.toFixed(1).replace('.',',')+'% atingido. Vendas e diferenças positivas recebidas nas trocas entram no resultado automaticamente.'):'A meta não foi liberada pelo gestor. Os registros do dia continuam sendo contabilizados.';
+    if($('odgAdminBox')){$('odgAdminBox').hidden=!admin;$('odgAdminBox').style.display=admin?'block':'none';}
+    if(admin){
+      const key=day+'|'+(raw?.valor??'')+'|'+(raw?.liberada??'');
+      if(dailyGoalsRenderedKey!==key){
+        if($('odgValue'))$('odgValue').value=raw?.valor?goalMoneyInput(raw.valor):'';
+        if($('odgReleased'))$('odgReleased').checked=raw?.liberada===true;
+        dailyGoalsRenderedKey=key;
+      }
+    }
+    const grid=$('odgDayGrid');
+    if(grid){
+      const days=daysInMonth(mk),html=[];
+      for(let i=1;i<=days;i++){
+        const date=mk+'-'+String(i).padStart(2,'0'),item=dailyGoalRecord(date),sum=dailyGoalRevenue(date);
+        const label=item?sum+0.005>=Number(item.valor)?'Atingida':formatMoney(sum)+' / '+formatMoney(item.valor):'Não liberada';
+        html.push('<button type="button" class="odgDay'+(date===day?' current':'')+'" data-odg-day="'+date+'"><span>Dia '+String(i).padStart(2,'0')+'</span><b>'+(item?formatMoney(item.valor):'—')+'</b><span>'+label+'</span></button>');
+      }
+      grid.innerHTML=html.join('');
+      grid.querySelectorAll('[data-odg-day]').forEach(btn=>btn.addEventListener('click',()=>{pick.value=btn.dataset.odgDay;dailyGoalsRenderedKey='';dailyGoalInputDay();}));
+    }
+    syncDailyGoalVictory();
+  }
+  window.ONDIS_DAILY_GOALS_RECEIVE=(mk,rows)=>{
+    if(mk!==dailyGoalsLoadedMonth){dailyGoalsRecords.clear();dailyGoalsLoadedMonth=mk;}
+    for(const k of [...dailyGoalsRecords.keys()])if(k.startsWith(mk+'-'))dailyGoalsRecords.delete(k);
+    (rows||[]).forEach(r=>{if(r?.data&&r.data.slice(0,7)===mk)dailyGoalsRecords.set(r.data,r);});
+    dailyGoalsRenderedKey='';
+    if($('odgDayPick')?.value?.slice(0,7)===mk)renderDailyGoals();
+    else syncDailyGoalVictory();
+  };
+  window.ONDIS_DAILY_GOALS_RECEIVE_TODAY=(r)=>{
+    dailyTodayGoal=r||null;
+    if($('odgDayPick')?.value===todayKey())renderDailyGoals();
+    else syncDailyGoalVictory();
+  };
+  window.ONDIS_DAILY_GOALS_FAIL=(message)=>{const el=$('odgSaveInfo');if(el)el.textContent=message||'Não foi possível consultar as metas diárias.';};
+  function dailyGoalMonthChanged(){
+    const mk=$('odgMonthPick')?.value||monthKey();
+    if(!/^\d{4}-\d{2}$/.test(mk))return;
+    const day=mk===monthKey()?todayKey():mk+'-01';
+    $('odgDayPick').value=day;
+    dailyGoalsRenderedKey='';
+    window.ONDIS_DAILY_GOALS_SET_MONTH?.(mk);
+    renderDailyGoals();
+  }
+  async function saveDailyGoal(){
+    if(!dailyManager()){alert('Somente gestores podem liberar metas diárias.');return;}
+    const data=dailyGoalDaySelected(),valor=readGoalNumber($('odgValue'),'money'),liberada=!!$('odgReleased')?.checked;
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(data)||valor===null||(liberada&&valor<=0)){alert('Informe uma data e uma meta válida maior que zero para liberar.');return;}
+    if(!window.ONDIS_DAILY_GOALS_SAVE){alert('A conexão com a loja ainda não está pronta.');return;}
+    const btn=$('odgSave');btn.disabled=true;
+    try{
+      await window.ONDIS_DAILY_GOALS_SAVE({data,valor,liberada});
+      dailyGoalsRenderedKey='';
+      if($('odgSaveInfo'))$('odgSaveInfo').textContent=liberada?'Meta diária salva e liberada para a loja.':'Meta diária salva como não liberada.';
+    }catch(err){console.error('Salvar meta diária:',err);alert('Não foi possível salvar a meta. Confira a permissão e as regras do Firestore.');}
+    finally{btn.disabled=false;}
+  }
+  $('odgTabDec')?.addEventListener('click',()=>selectDailyTab('dec'));
+  $('odgTabDay')?.addEventListener('click',()=>selectDailyTab('day'));
+  $('odgDayPick')?.addEventListener('change',()=>{dailyGoalsRenderedKey='';dailyGoalInputDay();});
+  $('odgMonthPick')?.addEventListener('change',dailyGoalMonthChanged);
+  $('odgSave')?.addEventListener('click',saveDailyGoal);
+  if($('odgDayPick'))$('odgDayPick').value=todayKey();
+  if($('odgMonthPick'))$('odgMonthPick').value=monthKey();
+  selectDailyTab('dec');
+
+  // ======================
   // METAS DECENDIAIS — preserva integralmente o esquema semanal antigo
   // ======================
   function getGoalsForMonth(mk){
@@ -3603,7 +3805,7 @@ body{ background-attachment: fixed; }
     $('goalSuperPct').value=decimalBR(g.levels.superPct);
     $('goalDiamondPct').value=decimalBR(g.levels.diamondPct);
     const daily=Math.max(0,Number(g.monthly||0)-getMonthRevenueSold(mk))/remainingDaysInMonthFromToday(mk);
-    $('goalDaily').value=goalMoneyInput(daily);
+    $('goalDaily').value=goalMoneyInput(mk===monthKey()&&dailyGoalRecord(todayKey())?dailyGoalRecord(todayKey()).valor:daily);
     setGoalsEditError();
     paintDecendios(mk,g,d);
     renderGoalsProgress(g,d);
@@ -3683,7 +3885,8 @@ body{ background-attachment: fixed; }
     const dia=Number(today.slice(8,10));
     const periodoFinal=current===1?10:current===2?20:daysInMonth(mk);
     const diasRestantes=Math.max(1,periodoFinal-dia+1);
-    const dailyTarget=Math.max(0,periodTarget-periodRevenue)/diasRestantes;
+    const configuredToday=mk===monthKey()?dailyGoalRecord(today):null;
+    const dailyTarget=configuredToday?Number(configuredToday.valor):Math.max(0,periodTarget-periodRevenue)/diasRestantes;
     const ratio=(n,t)=>t>0?clamp(n/t*100,0,100):0;
     $('goalDailyText').textContent=`${formatMoney(dayRevenue)} / ${formatMoney(dailyTarget)}`;
     $('goalWeeklyText').textContent=`${formatMoney(periodRevenue)} / ${formatMoney(periodTarget)} (D${current})`;
@@ -4932,7 +5135,8 @@ body{ background-attachment: fixed; }
     save(state);
     renderAll();
 
-    if($("viewMetas").style.display !== "none") renderGoals();
+    if($("viewMetas").style.display !== "none") { renderGoals(); if(dailyGoalTab==='day')renderDailyGoals(); }
+    syncDailyGoalVictory();
     if($("viewMetasRank").style.display !== "none") renderMetaRank();
     if($("viewNoConv").style.display !== "none") renderNoConv();
   }
@@ -6397,7 +6601,8 @@ body{ background-attachment: fixed; }
     renderCurrent();
     if($("viewOps").style.display !== "none") renderInteligenciaOps();
     if($("viewDados").style.display !== "none"){renderData();renderInteligenciaDados();}
-    if($("viewMetas").style.display !== "none") renderGoals();
+    if($("viewMetas").style.display !== "none") { renderGoals(); if(dailyGoalTab==='day')renderDailyGoals(); }
+    syncDailyGoalVictory();
     if($("viewMetasRank").style.display !== "none") renderMetaRank();
     if($("viewNoConv").style.display !== "none") renderNoConv();
   }
@@ -6440,9 +6645,9 @@ body{ background-attachment: fixed; }
     };
 
     try{
-      if(tab === "ops"){ show("viewOps","tabOps"); }
+      if(tab === "ops"){ show("viewOps","tabOps"); syncDailyGoalVictory(); }
       else if(tab === "dados"){ show("viewDados","tabDados"); renderData();renderInteligenciaDados(); }
-      else if(tab === "metas"){ show("viewMetas","tabMetas"); renderGoals(); }
+      else if(tab === "metas"){ show("viewMetas","tabMetas"); renderGoals(); if(dailyGoalTab==='day')renderDailyGoals(); syncDailyGoalVictory(); }
       else if(tab === "metasRank"){ show("viewMetasRank","tabMetasRank"); renderMetaRank(); }
       else if(tab === "noConv"){ show("viewNoConv","tabNoConv"); renderNoConv(); }
       else if(tab === "dashboard"){ show("viewDashboard","tabDashboard"); try{ renderDashboard(); }catch(err){ console.error("renderDashboard failed", err); } }
@@ -7178,7 +7383,7 @@ body{ background-attachment: fixed; }
   import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
   import { getAuth, onAuthStateChanged, signOut, sendEmailVerification }
     from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
-  import { getFirestore, doc, getDoc, getDocs, setDoc, onSnapshot, collection, deleteDoc, runTransaction }
+  import { getFirestore, doc, getDoc, getDocs, setDoc, onSnapshot, collection, query, where, serverTimestamp, deleteDoc, runTransaction }
     from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
 
   const firebaseConfig = {
@@ -7364,6 +7569,29 @@ body{ background-attachment: fixed; }
     }
     OMNIA_STORE_ID = storeId;
     window.OMNIA_STORE_ID = storeId;
+
+    // Configuração de metas diárias em coleção independente, por loja.
+    const dailyCollection=collection(db,'stores',storeId,'metasDiarias');
+    let stopDailyMonth=null,dailyListeningMonth='';
+    window.ONDIS_DAILY_GOALS_SET_MONTH=function(mk){
+      if(!/^\d{4}-\d{2}$/.test(mk))return;
+      if(dailyListeningMonth===mk)return;
+      dailyListeningMonth=mk;
+      if(stopDailyMonth){stopDailyMonth();stopDailyMonth=null;}
+      stopDailyMonth=onSnapshot(query(dailyCollection,where('mes','==',mk)),snap=>{
+        const rows=snap.docs.map(d=>d.data());
+        window.ONDIS_DAILY_GOALS_RECEIVE?.(mk,rows);
+      },err=>{console.error('Consultar metas diárias:',err);window.ONDIS_DAILY_GOALS_FAIL?.('Não foi possível carregar as metas diárias. Verifique as regras do Firestore.');});
+    };
+    window.ONDIS_DAILY_GOALS_SAVE=async function({data,valor,liberada}){
+      const u=window.OMNIA_USER;
+      if(!u||!['admin','superadmin'].includes(u.role))throw Error('Apenas gestor');
+      const mk=data.slice(0,7);
+      const payload={storeId,mes:mk,data,valor:Math.round(Number(valor)*100)/100,liberada:liberada===true,alteradoPor:auth.currentUser?.uid||'',alteradoEm:serverTimestamp()};
+      await setDoc(doc(dailyCollection,data),payload);
+    };
+    window.ONDIS_DAILY_GOALS_SET_MONTH?.(monthKey());
+    onSnapshot(doc(dailyCollection,todayKey()),snap=>window.ONDIS_DAILY_GOALS_RECEIVE_TODAY?.(snap.exists()?snap.data():null),err=>console.error('Meta de hoje:',err));
 
     // ===== MÓDULOS LIBERADOS PELO SUPER ADMIN (tempo real) =====
     // stores/{loja}.modules -> esconde do menu o que a loja não contratou.
