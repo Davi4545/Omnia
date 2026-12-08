@@ -1397,9 +1397,9 @@ body{ background-attachment: fixed; }
   <div class="cardBody">
     <div class="odgControls"><div class="field"><label for="odgDayPick">Dia de referência</label><input id="odgDayPick" type="date"/></div><div class="field"><label for="odgMonthPick">Mês para consultar</label><input id="odgMonthPick" type="month"/></div><div class="odgState" id="odgStatus" role="status">Aguardando configuração</div></div>
     <div id="odgVictoryInGoals" class="odgDayBanner" role="status" aria-live="polite"></div>
-    <div class="odgStats"><div class="odgStat"><small>Meta do dia</small><strong id="odgTarget">—</strong></div><div class="odgStat"><small>Realizado em vendas e trocas</small><strong id="odgActual">R$ 0,00</strong></div><div class="odgStat"><small id="odgMissingLabel">Falta para a meta</small><strong id="odgRemaining">—</strong></div></div>
+    <div class="odgStats"><div class="odgStat"><small>Meta do dia</small><strong id="odgTarget">—</strong></div><div class="odgStat"><small>Realizado em vendas e trocas</small><strong id="odgActual">R$ 0,00</strong></div><div class="odgStat"><small id="odgMissingLabel">Falta para a meta</small><strong id="odgRemaining">—</strong></div><div class="odgStat"><small>Vendedores participantes</small><strong id="odgSellerCount">—</strong></div><div class="odgStat"><small>Meta de referência por vendedor</small><strong id="odgPerSeller">—</strong></div></div>
     <div class="odgTrack"><i id="odgProgress"></i></div><p class="odgIntro" id="odgProgressLabel" role="status">Meta ainda não liberada pelo gestor.</p>
-    <div class="odgAdmin" id="odgAdminBox" hidden style="display:none"><div class="goalsSectionHead"><div><h3>Configuração do gestor</h3><p>A meta diária é independente dos valores definidos para as dezenas. Liberar a meta torna o objetivo visível para a equipe.</p></div></div><div class="odgAdminRow"><div class="field"><label for="odgValue">Valor da meta do dia (R$)</label><input id="odgValue" inputmode="decimal" placeholder="Ex: 5000,00"/></div><label class="odgRelease"><input type="checkbox" id="odgReleased"/> Liberar meta para a equipe</label><button id="odgSave" class="btn good" type="button">Salvar meta do dia</button></div><p id="odgSaveInfo" class="odgIntro" role="status">Somente gestores podem configurar e liberar metas.</p></div>
+    <div class="odgAdmin" id="odgAdminBox" hidden style="display:none"><div class="goalsSectionHead"><div><h3>Configuração do gestor</h3><p>A meta diária é independente dos valores definidos para as dezenas. Liberar a meta torna o objetivo visível para a equipe.</p></div></div><div class="odgAdminRow"><div class="field"><label for="odgValue">Valor da meta do dia (R$)</label><input id="odgValue" inputmode="decimal" placeholder="Ex: 5000,00"/></div><div class="field"><label for="odgSellers">Quantidade de vendedores participantes</label><input id="odgSellers" type="number" inputmode="numeric" min="1" max="1000" step="1" placeholder="Ex: 5" aria-describedby="odgSellerHelp"/></div><label class="odgRelease"><input type="checkbox" id="odgReleased"/> Liberar meta para a equipe</label><button id="odgSave" class="btn good" type="button">Salvar meta do dia</button></div><p id="odgSellerHelp" class="odgIntro">A divisão por participantes é uma referência. O atingimento da loja continua calculado sobre todos os registros do dia.</p><p id="odgSaveInfo" class="odgIntro" role="status">Somente gestores podem configurar e liberar metas.</p></div>
     <div class="goalsSectionHead"><div><h3>Calendário de metas do mês</h3><p>Acompanhe os objetivos liberados e selecione um dia para consultar o desempenho.</p></div></div><div id="odgDayGrid" class="odgHistory"></div>
   </div>
 </section>
@@ -3549,14 +3549,18 @@ body{ background-attachment: fixed; }
     if($('odgActual'))$('odgActual').textContent=formatMoney(actual);
     if($('odgMissingLabel'))$('odgMissingLabel').textContent=done?'Acima da meta':'Falta para a meta';
     if($('odgRemaining'))$('odgRemaining').textContent=goal?formatMoney(done?Math.max(0,actual-target):Math.max(0,target-actual)):'—';
+    const participantes=Number(goal?.quantidadeVendedores||0);
+    if($('odgSellerCount'))$('odgSellerCount').textContent=goal?(participantes>0?String(participantes):'Não definido'):'—';
+    if($('odgPerSeller'))$('odgPerSeller').textContent=goal&&participantes>0?formatMoney(target/participantes):'—';
     const pct=goal?Math.max(0,actual/target*100):0;
     if($('odgProgress'))$('odgProgress').style.width=Math.min(100,pct)+'%';
     if($('odgProgressLabel'))$('odgProgressLabel').textContent=goal?(pct.toFixed(1).replace('.',',')+'% atingido. Vendas e diferenças positivas recebidas nas trocas entram no resultado automaticamente.'):'A meta não foi liberada pelo gestor. Os registros do dia continuam sendo contabilizados.';
     if($('odgAdminBox')){$('odgAdminBox').hidden=!admin;$('odgAdminBox').style.display=admin?'block':'none';}
     if(admin){
-      const key=day+'|'+(raw?.valor??'')+'|'+(raw?.liberada??'');
+      const key=day+'|'+(raw?.valor??'')+'|'+(raw?.liberada??'')+'|'+(raw?.quantidadeVendedores??'');
       if(dailyGoalsRenderedKey!==key){
         if($('odgValue'))$('odgValue').value=raw?.valor?goalMoneyInput(raw.valor):'';
+        if($('odgSellers'))$('odgSellers').value=Number.isInteger(raw?.quantidadeVendedores)&&raw.quantidadeVendedores>0?String(raw.quantidadeVendedores):'';
         if($('odgReleased'))$('odgReleased').checked=raw?.liberada===true;
         dailyGoalsRenderedKey=key;
       }
@@ -3600,11 +3604,14 @@ body{ background-attachment: fixed; }
   async function saveDailyGoal(){
     if(!dailyManager()){alert('Somente gestores podem liberar metas diárias.');return;}
     const data=dailyGoalDaySelected(),valor=readGoalNumber($('odgValue'),'money'),liberada=!!$('odgReleased')?.checked;
+    const vendedoresTexto=String($('odgSellers')?.value||'').trim();
+    const quantidadeVendedores=Number(vendedoresTexto);
     if(!/^\d{4}-\d{2}-\d{2}$/.test(data)||valor===null||(liberada&&valor<=0)){alert('Informe uma data e uma meta válida maior que zero para liberar.');return;}
+    if(!vendedoresTexto||!Number.isInteger(quantidadeVendedores)||quantidadeVendedores<1||quantidadeVendedores>1000){alert('Informe quantos vendedores participarão da meta (entre 1 e 1000).');return;}
     if(!window.ONDIS_DAILY_GOALS_SAVE){alert('A conexão com a loja ainda não está pronta.');return;}
     const btn=$('odgSave');btn.disabled=true;
     try{
-      await window.ONDIS_DAILY_GOALS_SAVE({data,valor,liberada});
+      await window.ONDIS_DAILY_GOALS_SAVE({data,valor,liberada,quantidadeVendedores});
       dailyGoalsRenderedKey='';
       if($('odgSaveInfo'))$('odgSaveInfo').textContent=liberada?'Meta diária salva e liberada para a loja.':'Meta diária salva como não liberada.';
     }catch(err){console.error('Salvar meta diária:',err);alert('Não foi possível salvar a meta. Confira a permissão e as regras do Firestore.');}
@@ -7583,11 +7590,11 @@ body{ background-attachment: fixed; }
         window.ONDIS_DAILY_GOALS_RECEIVE?.(mk,rows);
       },err=>{console.error('Consultar metas diárias:',err);window.ONDIS_DAILY_GOALS_FAIL?.('Não foi possível carregar as metas diárias. Verifique as regras do Firestore.');});
     };
-    window.ONDIS_DAILY_GOALS_SAVE=async function({data,valor,liberada}){
+    window.ONDIS_DAILY_GOALS_SAVE=async function({data,valor,liberada,quantidadeVendedores}){
       const u=window.OMNIA_USER;
       if(!u||!['admin','superadmin'].includes(u.role))throw Error('Apenas gestor');
       const mk=data.slice(0,7);
-      const payload={storeId,mes:mk,data,valor:Math.round(Number(valor)*100)/100,liberada:liberada===true,alteradoPor:auth.currentUser?.uid||'',alteradoEm:serverTimestamp()};
+      const payload={storeId,mes:mk,data,valor:Math.round(Number(valor)*100)/100,quantidadeVendedores:Number(quantidadeVendedores),liberada:liberada===true,alteradoPor:auth.currentUser?.uid||'',alteradoEm:serverTimestamp()};
       await setDoc(doc(dailyCollection,data),payload);
     };
     window.ONDIS_DAILY_GOALS_SET_MONTH?.(monthKey());
