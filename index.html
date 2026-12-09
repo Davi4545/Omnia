@@ -3247,15 +3247,18 @@ body{ background-attachment: fixed; }
     // Apenas vendas de fato concluídas: não inclui trocas, garantias ou não-vendas.
     const nowDateKey=todayKey();
     const isSaleSoFar=r=>r && r.dateKey && r.dateKey<=nowDateKey;
-    // O cartão principal acompanha SEMPRE o mês do calendário atual,
-    // independentemente do mês escolhido nos filtros do Banco de Dados.
-    // O histórico de períodos anteriores permanece disponível e intacto.
+    // O cartão principal acompanha o mês selecionado no filtro.
+    // Ao selecionar o mês atual, mostra o acumulado até hoje.
+    // Meses anteriores mostram os valores registrados naquele período.
     const currentMonth=nowDateKey.slice(0,7);
-    const currentMonthRecords=state.records.filter(r=>r && r.monthKey===currentMonth && isSaleSoFar(r));
-    const currentMonthRevenue=totalReceitaMeta(currentMonthRecords);
     const monthRevenue=totalReceitaMeta(recsMonth.filter(isSaleSoFar));
-    $('dadosRevenueAllTime').textContent=formatMoney(currentMonthRevenue);
-    $('dadosRevenueCurrentMonthLabel').textContent='Vendas registradas em '+currentMonth.slice(5,7)+'/'+currentMonth.slice(0,4)+', até hoje';
+    $('dadosRevenueAllTime').textContent=formatMoney(monthRevenue);
+    const isCurrentMonth=chosenMonth===currentMonth;
+    const revenueHeading=document.querySelector('.dadosRevenueEyebrow');
+    const revenueTitle=document.querySelector('.dadosRevenueHero h3');
+    if(revenueHeading) revenueHeading.textContent=isCurrentMonth?'FATURAMENTO DO MÊS ATUAL':'FATURAMENTO DO MÊS SELECIONADO';
+    if(revenueTitle) revenueTitle.textContent=isCurrentMonth?'Vendido neste mês até o momento':'Total vendido no mês selecionado';
+    $('dadosRevenueCurrentMonthLabel').textContent='Vendas registradas em '+chosenMonth.slice(5,7)+'/'+chosenMonth.slice(0,4)+(isCurrentMonth?', até hoje':'');
     $('dadosRevenueMonth').textContent=formatMoney(monthRevenue);
     $('dadosRevenueMonthLabel').textContent='No mês de '+chosenMonth.slice(5,7)+'/'+chosenMonth.slice(0,4);
     const exchangeMonth=exchangeTotals(recsMonth);
