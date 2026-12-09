@@ -1273,7 +1273,7 @@ body{ background-attachment: fixed; }
 <div class="dadosRevenueOverview" role="status" aria-live="polite">
   <div class="dadosRevenueHero">
     <span class="dadosRevenueIcon" aria-hidden="true">R$</span>
-    <div><span class="dadosRevenueEyebrow">FATURAMENTO REGISTRADO</span><h3>Total vendido até o momento</h3><strong id="dadosRevenueAllTime">R$ 0,00</strong><small>Vendas concluídas registradas na loja, até hoje</small></div>
+    <div><span class="dadosRevenueEyebrow">FATURAMENTO DO MÊS ATUAL</span><h3>Vendido neste mês até o momento</h3><strong id="dadosRevenueAllTime">R$ 0,00</strong><small id="dadosRevenueCurrentMonthLabel">Vendas registradas no mês atual, até hoje</small></div>
   </div>
   <div class="dadosRevenuePeriod"><span id="dadosRevenueMonthLabel">No mês selecionado</span><strong id="dadosRevenueMonth">R$ 0,00</strong><small>Somente vendas concluídas</small></div>
 </div>
@@ -3247,9 +3247,15 @@ body{ background-attachment: fixed; }
     // Apenas vendas de fato concluídas: não inclui trocas, garantias ou não-vendas.
     const nowDateKey=todayKey();
     const isSaleSoFar=r=>r && r.dateKey && r.dateKey<=nowDateKey;
-    const allRevenue=totalReceitaMeta(state.records.filter(isSaleSoFar));
+    // O cartão principal acompanha SEMPRE o mês do calendário atual,
+    // independentemente do mês escolhido nos filtros do Banco de Dados.
+    // O histórico de períodos anteriores permanece disponível e intacto.
+    const currentMonth=nowDateKey.slice(0,7);
+    const currentMonthRecords=state.records.filter(r=>r && r.monthKey===currentMonth && isSaleSoFar(r));
+    const currentMonthRevenue=totalReceitaMeta(currentMonthRecords);
     const monthRevenue=totalReceitaMeta(recsMonth.filter(isSaleSoFar));
-    $('dadosRevenueAllTime').textContent=formatMoney(allRevenue);
+    $('dadosRevenueAllTime').textContent=formatMoney(currentMonthRevenue);
+    $('dadosRevenueCurrentMonthLabel').textContent='Vendas registradas em '+currentMonth.slice(5,7)+'/'+currentMonth.slice(0,4)+', até hoje';
     $('dadosRevenueMonth').textContent=formatMoney(monthRevenue);
     $('dadosRevenueMonthLabel').textContent='No mês de '+chosenMonth.slice(5,7)+'/'+chosenMonth.slice(0,4);
     const exchangeMonth=exchangeTotals(recsMonth);
