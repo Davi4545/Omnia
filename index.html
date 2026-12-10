@@ -1380,7 +1380,7 @@ body{ background-attachment: fixed; }
     </div>
     <div class="goalsSectionHead"><div><span class="goalsEyebrow">METAS INDIVIDUAIS</span><h3>Meta do vendedor</h3><p>O gestor define a meta individual; as dezenas seguem a distribuição da loja.</p></div></div>
     <div class="goalsVendorGrid">
-      <div class="field"><label for="goalVendorDivisor">Dividir meta da loja por</label><input id="goalVendorDivisor" inputmode="decimal" placeholder="Ex: 3,5"/></div>
+      <div class="field"><label for="goalVendorDivisor">Dividir meta da loja por (somente vendedores)</label><input id="goalVendorDivisor" inputmode="decimal" placeholder="Ex: 3,5"/></div>
       <div class="field"><label for="goalVendorSelect">Vendedor</label><select id="goalVendorSelect"></select></div>
       <div class="field"><label for="goalVendorMonthlyOverride">Meta do vendedor (R$)</label><input id="goalVendorMonthlyOverride" inputmode="decimal" autocomplete="off" placeholder="Vazio = divisão automática"/></div>
       <div class="field"><label for="goalVendorMonthlyPct">Participação na meta da loja (%)</label><input id="goalVendorMonthlyPct" inputmode="decimal" autocomplete="off" placeholder="Vazio = divisão automática"/></div>
@@ -1399,7 +1399,7 @@ body{ background-attachment: fixed; }
     <div id="odgVictoryInGoals" class="odgDayBanner" role="status" aria-live="polite"></div>
     <div class="odgStats"><div class="odgStat"><small>Meta do dia</small><strong id="odgTarget">—</strong></div><div class="odgStat"><small>Realizado em vendas e trocas</small><strong id="odgActual">R$ 0,00</strong></div><div class="odgStat"><small id="odgMissingLabel">Falta para a meta</small><strong id="odgRemaining">—</strong></div><div class="odgStat"><small>Vendedores participantes</small><strong id="odgSellerCount">—</strong></div><div class="odgStat"><small>Meta de referência por vendedor</small><strong id="odgPerSeller">—</strong></div></div>
     <div class="odgTrack"><i id="odgProgress"></i></div><p class="odgIntro" id="odgProgressLabel" role="status">Meta ainda não liberada pelo gestor.</p>
-    <div class="odgAdmin" id="odgAdminBox" hidden style="display:none"><div class="goalsSectionHead"><div><h3>Configuração do gestor</h3><p>A meta diária é independente dos valores definidos para as dezenas. Liberar a meta torna o objetivo visível para a equipe.</p></div></div><div class="odgAdminRow"><div class="field"><label for="odgValue">Valor da meta do dia (R$)</label><input id="odgValue" inputmode="decimal" placeholder="Ex: 5000,00"/></div><div class="field"><label for="odgSellers">Quantidade de vendedores participantes</label><input id="odgSellers" type="number" inputmode="numeric" min="1" max="1000" step="1" placeholder="Ex: 5" aria-describedby="odgSellerHelp"/></div><label class="odgRelease"><input type="checkbox" id="odgReleased"/> Liberar meta para a equipe</label><button id="odgSave" class="btn good" type="button">Salvar meta do dia</button></div><p id="odgSellerHelp" class="odgIntro">A divisão por participantes é uma referência. O atingimento da loja continua calculado sobre todos os registros do dia.</p><p id="odgSaveInfo" class="odgIntro" role="status">Somente gestores podem configurar e liberar metas.</p></div>
+    <div class="odgAdmin" id="odgAdminBox" hidden style="display:none"><div class="goalsSectionHead"><div><h3>Configuração do gestor</h3><p>A meta diária é independente dos valores definidos para as dezenas. Liberar a meta torna o objetivo visível para a equipe.</p></div></div><div class="odgAdminRow"><div class="field"><label for="odgValue">Valor da meta do dia (R$)</label><input id="odgValue" inputmode="decimal" placeholder="Ex: 5000,00"/></div><div class="field"><label for="odgSellers">Quantidade de vendedores participantes (sem gestores)</label><input id="odgSellers" type="number" inputmode="numeric" min="1" max="1000" step="1" placeholder="Ex: 5" aria-describedby="odgSellerHelp"/></div><label class="odgRelease"><input type="checkbox" id="odgReleased"/> Liberar meta para a equipe</label><button id="odgSave" class="btn good" type="button">Salvar meta do dia</button></div><p id="odgSellerHelp" class="odgIntro">Conte apenas vendedores: ADM e SuperADM não recebem metas. Vendas lançadas pelos gestores continuam no realizado da loja.</p><p id="odgSaveInfo" class="odgIntro" role="status">Somente gestores podem configurar e liberar metas.</p></div>
     <div class="goalsSectionHead"><div><h3>Calendário de metas do mês</h3><p>Acompanhe os objetivos liberados e selecione um dia para consultar o desempenho.</p></div></div><div id="odgDayGrid" class="odgHistory"></div>
   </div>
 </section>
@@ -2134,11 +2134,8 @@ body{ background-attachment: fixed; }
     state.currents.push({ id: uid(), sellerId: state.current.sellerId, startTs: state.current.startTs || nowTs() });
     state.current = null;
   }
-  // divisor de meta por vendedor (0 = auto)
-  if(!Number(state.options.vendorDivisor||0)){
-    const activeCount = (state.sellers||[]).filter(s=>s.active).length || 1;
-    state.options.vendorDivisor = activeCount;
-  }
+  // divisor 0 significa quantidade de vendedores elegíveis, sem gestores.
+  // Divisores definidos manualmente pelo gestor são preservados.
 
   if(state.pool.length === 0 && state.queue.length === 0){
     const actives = state.sellers.filter(s=>s.active).map(s=>s.id);
@@ -2151,6 +2148,30 @@ body{ background-attachment: fixed; }
   // ======================
   const $ = (id) => document.getElementById(id);
   function getSeller(id){ return state.sellers.find(s => s.id === id) || null; }
+  // Gestores continuam disponíveis na Lista da Vez para lançar registros,
+  // mas não recebem metas individuais, posições nos rankings ou selos por meta.
+  // A lista de perfis privilegiados é consultada no Firestore, sem alterar a loja.
+  let privilegedUsers = [];
+  function normSellerName(v){
+    return String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase().replace(/\s+/g,' ');
+  }
+  function sellerIsManager(sellerOrId){
+    const seller=typeof sellerOrId==='object'?sellerOrId:getSeller(sellerOrId);
+    if(!seller)return false;
+    if(['admin','superadmin'].includes(String(seller.role||'').toLowerCase()))return true;
+    const userId=String(seller.userUid||seller.uid||seller.authUid||'');
+    const name=normSellerName(seller.name);
+    return privilegedUsers.some(u=>(userId&&u.uid===userId) ||
+      (name&&normSellerName(u.name)===name));
+  }
+  function goalEligibleSeller(seller){return !!(seller && seller.active!==false && !seller.archived && !sellerIsManager(seller));}
+  function goalEligibleCount(){return (state.sellers||[]).filter(goalEligibleSeller).length;}
+  window.ONDIS_SYNC_PRIVILEGED_USERS=(users)=>{
+    privilegedUsers=(Array.isArray(users)?users:[]).filter(u=>['admin','superadmin'].includes(String(u.role||'').toLowerCase()));
+    try{renderVendorGoals();renderMetaRank();renderDailyGoals();}catch(e){console.warn('Atualizar metas por perfil:',e);}
+    try{if($('viewDados')?.style.display!=='none')renderData();}catch(e){}
+  };
+
   function isActiveSeller(id){
     const s = getSeller(id);
     return !!(s && s.active);
@@ -2975,7 +2996,7 @@ body{ background-attachment: fixed; }
 
     const tk = todayKey();
     const recsToday = state.records.filter(r => r.dateKey === tk);
-    const rows = aggBySeller(recsToday);
+    const rows = aggBySeller(recsToday).filter(r=>!sellerIsManager(r.sellerId));
 
     if(rows.length === 0){
       list.innerHTML = `<div class="rankingEmpty"><div class="rankingEmptyIcon">🏆</div><h4>Sem dados ainda</h4><p>Finalize atendimentos para aparecer no ranking do dia.</p></div>`;
@@ -3990,10 +4011,11 @@ body{ background-attachment: fixed; }
   // ======================
   function getVendorDivisor(){
     let d = Number(state.options.vendorDivisor||0);
-    if(!d || d<=0){
-      d = (state.sellers||[]).filter(s=>s.active).length || 1;
-    }
-    return d;
+    const eligible=goalEligibleCount();
+    const allActive=(state.sellers||[]).filter(s=>s.active!==false && !s.archived).length;
+    // Corrige o divisor antigo que era gravado automaticamente com gestores inclusos.
+    if(!d || d<=0 || (allActive>eligible && d===allActive))d=eligible;
+    return Math.max(1,d);
   }
 
   function getVendorOverride(mk, sid){
@@ -4012,6 +4034,7 @@ body{ background-attachment: fixed; }
 
   function getVendorMonthlyTarget(mk, sid){
     const seller = getSeller(sid);
+    if(sellerIsManager(seller))return 0;
     const historical = seller?.archived && seller?.historicGoalSnapshots?.[mk];
     if(historical && Number.isFinite(Number(historical.monthly))) return Number(historical.monthly);
     const store = getGoalsForMonth(mk);
@@ -4042,7 +4065,7 @@ body{ background-attachment: fixed; }
     const sel = $("goalVendorSelect");
     const previousSid=sel.value;
     sel.innerHTML = "";
-    const act = (state.sellers||[]).filter(s=>s.active);
+    const act = (state.sellers||[]).filter(goalEligibleSeller);
     for(const s of act){
       const opt = document.createElement('option');
       opt.value = s.id;
@@ -4054,7 +4077,7 @@ body{ background-attachment: fixed; }
 
     const mk = $("goalMonth").value || monthKey();
     const sid = sel.value;
-    const ov = getVendorOverride(mk, sid);
+    const ov = sid?getVendorOverride(mk, sid):0;
     const ovInp = $("goalVendorMonthlyOverride");
     if(ovInp && document.activeElement !== ovInp){
       ovInp.value = ov>0 ? goalMoneyInput(ov) : "";
@@ -4098,6 +4121,10 @@ body{ background-attachment: fixed; }
   function renderVendorGoalsKpisOnly(previewG=null,previewD=null){
     const mk=$('goalMonth').value||monthKey(),sid=$('goalVendorSelect')?.value||'',box=$('kpisVendorGoals');
     if(!box)return;
+    if(!sid || sellerIsManager(sid)){
+      box.innerHTML='<div class="hint">Nenhum vendedor elegível selecionado. Gestores podem lançar vendas, mas não participam das metas.</div>';
+      return;
+    }
     const g=previewG||getGoalsForMonth(mk),d=previewD||getDecendios(mk,g),today=todayKey(),period=decendioOfDate(today);
     const sold=state.records.filter(r=>r.monthKey===mk&&r.sellerId===sid);
     const month=totalReceitaMeta(sold);
@@ -4127,7 +4154,7 @@ body{ background-attachment: fixed; }
     if(rawDivisor==='' || d>0)state.options.vendorDivisor=d>0?d:0;
 
     const sid = $("goalVendorSelect").value;
-    if(!sid){alert('Selecione um vendedor antes de salvar a meta.');return;}
+    if(!sid || sellerIsManager(sid)){alert('Selecione um vendedor. Administradores e superadministradores não recebem metas.');return;}
     const valueEl=$('goalVendorMonthlyOverride'),pctEl=$('goalVendorMonthlyPct');
     const rawValue=valueEl.value.trim(),rawPct=pctEl.value.trim();
     const storeMonthly=Number(goalDraftFor(mk)?.g?.monthly??getGoalsForMonth(mk).monthly??0);
@@ -4212,7 +4239,7 @@ body{ background-attachment: fixed; }
     const monthRevenue = totalReceitaMeta(monthRecords);
     const pctStore = monthlyTarget>0 ? clamp((monthRevenue/monthlyTarget)*100,0,999) : 0;
     const lack = Math.max(0,monthlyTarget-monthRevenue);
-    const activeCount = (state.sellers||[]).filter(s=>s.active!==false).length;
+    const activeCount = goalEligibleCount();
     const ticket = aStore.sales>0 ? aStore.salesRevenue/aStore.sales : 0;
     const ex=exchangeTotals(monthRecords);
     const exNote=$('metaRankExchangeNote');
@@ -4242,7 +4269,7 @@ body{ background-attachment: fixed; }
       chart.innerHTML=`<div class="rankChartLegend"><span class="goal">Meta</span><span class="real">Realizado</span></div><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-label="Evolução acumulada"><polyline class="goalLine" points="${goalPts}"/><polyline class="realLine" points="${pts}"/><polygon class="realArea" points="0,96 ${pts} 100,96"/></svg><div class="rankChartAxis"><span>01</span><span>08</span><span>15</span><span>22</span><span>${days}</span></div>`;
     }
 
-    const rows=aggBySeller(monthRecords).map(r=>{ const s=getSeller(r.sellerId); const goal=sellerGoalMonthly(r.sellerId,mk); return {...r,seller:s,goal,pct:goal>0?(r.revenue/goal)*100:0,tm:r.sales>0?r.revenue/r.sales:0}; }).sort((a,b)=>b.pct-a.pct||b.revenue-a.revenue);
+    const rows=aggBySeller(monthRecords).filter(r=>!sellerIsManager(r.sellerId)).map(r=>{ const s=getSeller(r.sellerId); const goal=sellerGoalMonthly(r.sellerId,mk); return {...r,seller:s,goal,pct:goal>0?(r.revenue/goal)*100:0,tm:r.sales>0?r.revenue/r.sales:0}; }).sort((a,b)=>b.pct-a.pct||b.revenue-a.revenue);
     const bestDay = daily.length ? daily.indexOf(Math.max(...daily))+1 : 0;
     const bestDayVal = Math.max(0,...daily);
     const bestSeller=rows[0];
@@ -4266,8 +4293,8 @@ body{ background-attachment: fixed; }
     if(!rows.length){table.innerHTML='<div class="rankEmpty">Sem resultados registrados nesse mês ainda.</div>';} else {
       table.innerHTML=`<div class="rankTable"><div class="rankTr rankTh"><span>Posição</span><span>Vendedor</span><span>Progresso</span><span>Atingido</span><span>Meta</span><span>% Meta</span></div>${rows.map((r,i)=>{const name=r.seller?.name||'Vendedor';const initials=name.split(/\s+/).slice(0,2).map(x=>x[0]).join('');const photo=r.seller?.photo?`<img src="${r.seller.photo}" alt="">`:`<b>${initials}</b>`; return `<div class="rankTr"><span><i class="rankPos p${i+1}">${i+1}</i></span><span class="rankSeller"><span class="rankAvatar">${photo}</span><span><b>${name}</b><small>${r.sales} venda(s) · P.A. ${(r.paPerSale||0).toFixed(2)} · T.M. ${formatMoney(r.tm)}</small></span></span><span><div class="rankRowBar"><i style="width:${clamp(r.pct,0,100)}%"></i></div><small>${r.pct.toFixed(1)}%</small></span><span>${formatMoney(r.revenue)}</span><span>${formatMoney(r.goal)}</span><span><div class="rankPctCircle" style="--pct:${clamp(r.pct,0,100)}"><b>${r.pct.toFixed(1)}%</b></div></span></div>`;}).join('')}<div class="rankTr team"><span><i class="rankPos">•</i></span><span class="rankSeller"><span class="rankAvatar team">♟</span><span><b>Equipe da loja</b><small>Total da equipe</small></span></span><span><div class="rankRowBar"><i style="width:${clamp(pctStore,0,100)}%"></i></div><small>${pctStore.toFixed(1)}%</small></span><span>${formatMoney(monthRevenue)}</span><span>${formatMoney(monthlyTarget)}</span><span><div class="rankPctCircle" style="--pct:${clamp(pctStore,0,100)}"><b>${pctStore.toFixed(1)}%</b></div></span></div></div>`;
     }
-    const toggle=$("rankSpaceToggleBtn"), panel=$("rankSpacePanel"); if(toggle&&panel&&!toggle.dataset.bound){ toggle.dataset.bound='1'; toggle.onclick=()=>{const open=panel.style.display==='none';panel.style.display=open?'block':'none';toggle.textContent=open?'✕ Ocultar progresso':'📊 Ver progresso por etapas'; if(open) renderMoonRace(mk,monthlyTarget,mode,aggBySeller(monthRecords).sort((a,b)=>b.revenue-a.revenue),monthRevenue);}; }
-    if(panel&&panel.style.display!=='none') renderMoonRace(mk,monthlyTarget,mode,aggBySeller(monthRecords).sort((a,b)=>b.revenue-a.revenue),monthRevenue);
+    const toggle=$("rankSpaceToggleBtn"), panel=$("rankSpacePanel"); if(toggle&&panel&&!toggle.dataset.bound){ toggle.dataset.bound='1'; toggle.onclick=()=>{const open=panel.style.display==='none';panel.style.display=open?'block':'none';toggle.textContent=open?'✕ Ocultar progresso':'📊 Ver progresso por etapas'; if(open) renderMoonRace(mk,monthlyTarget,mode,aggBySeller(monthRecords).filter(r=>!sellerIsManager(r.sellerId)).sort((a,b)=>b.revenue-a.revenue),monthRevenue);}; }
+    if(panel&&panel.style.display!=='none') renderMoonRace(mk,monthlyTarget,mode,aggBySeller(monthRecords).filter(r=>!sellerIsManager(r.sellerId)).sort((a,b)=>b.revenue-a.revenue),monthRevenue);
   }
 
   function renderMoonRace(mk, monthlyTarget, mode, rows, storeRevenue){
@@ -5363,13 +5390,13 @@ body{ background-attachment: fixed; }
 
   function sellerGoalMonthly(sid, mk){
     const seller = getSeller(sid);
+    if(sellerIsManager(seller))return 0;
     const historical = seller?.archived && seller?.historicGoalSnapshots?.[mk];
     if(historical && Number.isFinite(Number(historical.monthly))) return Number(historical.monthly);
     const ov = (state.vendorGoalsByMonth?.[mk]||{})[sid];
     if(Number(ov||0) > 0) return Number(ov);
     const g = getGoalsForMonth(mk);
-    const divisor = Number(state.options.vendorDivisor||0) || ((state.sellers||[]).filter(s=>s.active).length || 1);
-    return (Number(g.monthly||0) / Math.max(1, divisor));
+    return (Number(g.monthly||0) / getVendorDivisor());
   }
 
   function sellerGoalWeek(sid, mk, dec){
@@ -5400,6 +5427,7 @@ body{ background-attachment: fixed; }
   }
 
   function evaluateSellerBadgesAfterRecord(rec){
+    if(sellerIsManager(rec?.sellerId))return;
     if(rec.outcome !== 'sold' && adicionalTrocaMeta(rec)<=0) return;
     const sid = rec.sellerId;
     const mk = rec.monthKey;
@@ -7585,6 +7613,21 @@ body{ background-attachment: fixed; }
     }
     OMNIA_STORE_ID = storeId;
     window.OMNIA_STORE_ID = storeId;
+
+    // Consulta somente perfis ADM/SuperADM para excluí-los da distribuição.
+    // O registro operacional do gestor permanece na fila e nos históricos.
+    try{
+      const admins=await getDocs(query(collection(db,'users'),where('role','in',['admin','superadmin'])));
+      const users=admins.docs.map(d=>({uid:d.id,...d.data()})).filter(u=>{
+        return u.storeId===storeId || (Array.isArray(u.storeIds)&&u.storeIds.includes(storeId)) ||
+          (u.uid===auth.currentUser?.uid && u.role==='superadmin');
+      });
+      window.ONDIS_SYNC_PRIVILEGED_USERS?.(users);
+    }catch(err){
+      console.warn('Não foi possível carregar os perfis gestores para as metas:',err);
+      window.ONDIS_SYNC_PRIVILEGED_USERS?.(profile.role==='admin'||profile.role==='superadmin'
+        ?[{uid:auth.currentUser?.uid,name:profile.name,role:profile.role}]:[]);
+    }
 
     // Configuração de metas diárias em coleção independente, por loja.
     const dailyCollection=collection(db,'stores',storeId,'metasDiarias');
