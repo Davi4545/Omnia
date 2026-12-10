@@ -5834,9 +5834,10 @@ body{ background-attachment: fixed; }
       const tmMonth = aMonth.sales>0 ? (aMonth.salesRevenue/aMonth.sales) : 0;
 
       // Sala gamer: ranking da equipe, energia coletiva e missões do mês.
+      // Gestores permanecem aptos a registrar vendas, mas não competem na Liga.
       const leagueSellers = (mk2 !== monthKey())
-        ? any.filter(s=>s.active!==false || (state.records||[]).some(r=>r.sellerId===s.id && r.monthKey===mk2))
-        : active;
+        ? any.filter(s=>!sellerIsManager(s) && (s.active!==false || (state.records||[]).some(r=>r.sellerId===s.id && r.monthKey===mk2)))
+        : active.filter(s=>!sellerIsManager(s));
       const allGameRows = leagueSellers.map(seller=>{
         const sold = sellerSoldInMonth(seller.id, mk2);
         const revenue = totalReceitaMeta(sellerRecsInMonth(seller.id,mk2));
@@ -5863,8 +5864,12 @@ body{ background-attachment: fixed; }
         <div class="gamePlayerPct">${row.pct.toFixed(0)}%</div>
         <div class="meter good"><i style="width:${clamp(row.pct,0,100)}%"></i></div>
       </div>`).join('');
-      const teamRevenue = allGameRows.reduce((total,row)=>total+row.revenue,0);
-      const teamGoal = allGameRows.reduce((total,row)=>total+row.goal,0);
+      // Recompensa COLETIVA: a referência oficial é a meta mensal salva pelo gestor
+      // (soma das 3 dezenas), nunca a soma de metas individuais personalizadas.
+      // O faturamento é o mesmo da tela Metas, incluindo os adicionais positivos de
+      // trocas uma única vez e lançamentos operacionais feitos por administradores.
+      const teamRevenue = getMonthRevenueSold(mk2);
+      const teamGoal = Math.max(0, Number(getGoalsForMonth(mk2).monthly || 0));
       const teamEnergy = teamGoal>0 ? clamp((teamRevenue/teamGoal)*100,0,100) : 0;
       const selectedRow = allGameRows.find(row=>row.seller.id===sid) || allGameRows[0];
       const salesToMission = Math.max(0, 5-Number(selectedRow?.sales||0));
