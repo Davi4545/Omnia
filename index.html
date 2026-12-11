@@ -1251,11 +1251,11 @@ body{ background-attachment: fixed; }
 <div class="cardBody">
 <div class="row">
 <div class="field">
-<label>Data (ranking do dia)</label>
+<label>Dia específico</label>
 <input id="dataDate" type="date"/>
 </div>
 <div class="field">
-<label>Mês (ranking do mês)</label>
+<label>Mês de referência</label>
 <input id="dataMonth" type="month"/>
 </div>
 <div class="field">
@@ -1264,11 +1264,18 @@ body{ background-attachment: fixed; }
 <option value="dayRank">Ranking do dia (data escolhida)</option>
 <option value="daily">Conversão por dia (Loja)</option>
 <option value="sellerDaily">Conversão por dia (Vendedor)</option>
-<option selected="" value="monthRank">Ranking do mês (mês escolhido)</option>
-<option value="raw">Registros (atendimentos do mês escolhido)</option>
+<option selected="" value="monthRank">Ranking de vendedores (período selecionado)</option>
+<option value="raw">Todos os registros (período selecionado)</option>
 </select>
 </div>
 </div>
+<div class="row" style="align-items:flex-end;gap:12px;margin-top:12px;flex-wrap:wrap">
+<div class="field"><label for="dataPeriodMode">Consultar vendas de</label><select id="dataPeriodMode"><option value="month">Mês inteiro</option><option value="day">Um dia</option><option value="range">Intervalo de datas</option></select></div>
+<div class="field" id="dataStartField" style="display:none"><label for="dataStart">Do dia</label><input id="dataStart" type="date"/></div>
+<div class="field" id="dataEndField" style="display:none"><label for="dataEnd">Até o dia</label><input id="dataEnd" type="date"/></div>
+<div class="field" style="min-width:220px;flex:1"><label>Atalhos de período</label><div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="btn" data-period-preset="1">1–10</button><button type="button" class="btn" data-period-preset="2">11–20</button><button type="button" class="btn" data-period-preset="3">21+</button><button type="button" class="btn" data-period-preset="month">Mês todo</button></div></div>
+</div>
+<div class="hint" id="dataPeriodSummary" style="text-align:left;margin-top:9px" aria-live="polite">Exibindo o mês selecionado.</div>
 <div class="divider"></div>
 <div class="dadosRevenueOverview" role="status" aria-live="polite">
   <div class="dadosRevenueHero">
@@ -2393,11 +2400,29 @@ body{ background-attachment: fixed; }
   }
 
   function filterRecordsForDataView(){
-    const dateISO = $("dataDate")?.value;
-    const monthISO = $("dataMonth")?.value;
-    const chosenDate = dateISO ? dateISO : todayKey();
-    const chosenMonth = monthISO ? monthISO : monthKey();
-    return { chosenDate, chosenMonth };
+    const chosenDate = $("dataDate")?.value || todayKey();
+    const chosenMonth = $("dataMonth")?.value || monthKey();
+    const mode = $("dataPeriodMode")?.value || 'month';
+    const lastDay=String(daysInMonth(chosenMonth)).padStart(2,'0');
+    let start=chosenMonth+'-01',end=chosenMonth+'-'+lastDay;
+    if(mode==='day')start=end=chosenDate;
+    if(mode==='range'){
+      start=$("dataStart")?.value||start;
+      end=$("dataEnd")?.value||end;
+    }
+    const valid=/^\d{4}-\d{2}-\d{2}$/.test(start)&&/^\d{4}-\d{2}-\d{2}$/.test(end)&&start<=end;
+    return {chosenDate,chosenMonth,mode,start,end,valid,periodLabel:mode==='month'?('mês '+chosenMonth.slice(5,7)+'/'+chosenMonth.slice(0,4)):(mode==='day'?'dia '+chosenDate.split('-').reverse().join('/'):'período '+start.split('-').reverse().join('/')+' a '+end.split('-').reverse().join('/'))};
+  }
+  function registrosDoPeriodo(periodo){
+    if(!periodo.valid)return [];
+    return (state.records||[]).filter(r=>r&&r.dateKey&&r.dateKey>=periodo.start&&r.dateKey<=periodo.end);
+  }
+  function atualizarControlesPeriodo(){
+    const modo=$("dataPeriodMode")?.value||'month';
+    if($("dataStartField"))$("dataStartField").style.display=modo==='range'?'flex':'none';
+    if($("dataEndField"))$("dataEndField").style.display=modo==='range'?'flex':'none';
+    const p=filterRecordsForDataView();
+    if($("dataPeriodSummary"))$("dataPeriodSummary").textContent=p.valid?'Exibindo '+p.periodLabel+' — totais gerais, vendedores e exportações.':'Período inválido: a data inicial precisa ser anterior ou igual à final.';
   }
 
   // ======================
@@ -3127,12 +3152,12 @@ body{ background-attachment: fixed; }
   }
 
   // Histórico do vendedor: vendas e diferenças recebidas de trocas, por dia.
-  function abrirVendasVendedor(sid, monthKey, filtroDia=''){
+  function abrirVendasVendedor(sid, monthKey, filtroDia='', filtroInicio='', filtroFim=''){
     const vendedor=getSeller(sid);
     const nome=vendedor?.name||'Vendedor';
     const podeEditar=!!(window.OMNIA_USER && ['admin','superadmin'].includes(window.OMNIA_USER.role));
-    VENDAS_CTX={sid,monthKey,nome,filtroDia};
-    const registros=state.records.filter(r=>r.sellerId===sid && r.monthKey===monthKey
+    VENDAS_CTX={sid,monthKey,nome,filtroDia,filtroInicio,filtroFim};
+    const registros=state.records.filter(r=>r.sellerId===sid && (filtroDia ? r.dateKey===filtroDia : filtroInicio&&filtroFim ? (r.dateKey>=filtroInicio&&r.dateKey<=filtroFim) : r.monthKey===monthKey)
       && (r.outcome==='sold'||adicionalTrocaMeta(r)>0)
       && (!filtroDia||r.dateKey===filtroDia))
       .sort((a,b)=>(b.tsEnd||b.tsStart||0)-(a.tsEnd||a.tsStart||0));
@@ -3154,10 +3179,18 @@ body{ background-attachment: fixed; }
     box.querySelector('.vvResumo').textContent=`${vendas.length} venda(s) · ${formatMoney(total)} na meta (${formatMoney(adicional)} em diferenças de trocas) · ${formatNum(pecas)} peça(s)`;
     box.querySelector('.vvBody').innerHTML=linhas;
     const filtro=$('vvDataFiltro');
-    filtro.min=monthKey+'-01';filtro.max=monthKey+'-'+String(daysInMonth(monthKey)).padStart(2,'0');
+    filtro.removeAttribute('min');filtro.removeAttribute('max');
     filtro.value=filtroDia;
-    filtro.onchange=()=>abrirVendasVendedor(sid,monthKey,filtro.value);
-    $('vvTodosDias').onclick=()=>abrirVendasVendedor(sid,monthKey,'');
+    const inicio=$('vvInicioFiltro'),fim=$('vvFimFiltro');
+    if(inicio)inicio.value=filtroInicio||'';
+    if(fim)fim.value=filtroFim||'';
+    filtro.onchange=()=>abrirVendasVendedor(sid,monthKey,filtro.value,'','');
+    const aplicarFaixa=()=>{
+      if(!inicio.value||!fim.value||inicio.value>fim.value){alert('Selecione um intervalo válido.');return;}
+      abrirVendasVendedor(sid,monthKey,'',inicio.value,fim.value);
+    };
+    if($('vvFiltrarPeriodo'))$('vvFiltrarPeriodo').onclick=aplicarFaixa;
+    $('vvTodosDias').onclick=()=>abrirVendasVendedor(sid,monthKey,'','','');
     const add=$('vvAddBtn');if(add)add.style.display=podeEditar?'inline-block':'none';
     const th=$('vvThAcao');if(th)th.style.display=podeEditar?'table-cell':'none';
     openModal(box);
@@ -3252,17 +3285,17 @@ body{ background-attachment: fixed; }
     try{ if(window.OMNIA_DEL_RECORD) window.OMNIA_DEL_RECORD(recId); }catch(e){ console.error(e); }
     save(state);
     closeModal(document.getElementById("editVendaModal"));
-    if(VENDAS_CTX) abrirVendasVendedor(VENDAS_CTX.sid, VENDAS_CTX.monthKey);
+    if(VENDAS_CTX) abrirVendasVendedor(VENDAS_CTX.sid, VENDAS_CTX.monthKey,VENDAS_CTX.filtroDia||'',VENDAS_CTX.filtroInicio||'',VENDAS_CTX.filtroFim||'');
     try{ renderAll(); }catch(e){}
   };
 
   function renderData(){
     const view = $("dataView").value;
-    const { chosenDate, chosenMonth } = filterRecordsForDataView();
-
-    const recsDay = state.records.filter(r => r.dateKey === chosenDate);
-    const recsMonth = state.records.filter(r => r.monthKey === chosenMonth);
-
+    const periodo=filterRecordsForDataView();
+    const { chosenDate, chosenMonth } = periodo;
+    atualizarControlesPeriodo();
+    const recsMonth=registrosDoPeriodo(periodo);
+    const recsDay=periodo.mode==='month'?state.records.filter(r=>r.dateKey===chosenDate):recsMonth;
     const a = agg(recsMonth);
 
     // Apenas vendas de fato concluídas: não inclui trocas, garantias ou não-vendas.
@@ -3274,24 +3307,24 @@ body{ background-attachment: fixed; }
     const currentMonth=nowDateKey.slice(0,7);
     const monthRevenue=totalReceitaMeta(recsMonth.filter(isSaleSoFar));
     $('dadosRevenueAllTime').textContent=formatMoney(monthRevenue);
-    const isCurrentMonth=chosenMonth===currentMonth;
+    const isCurrentMonth=periodo.mode==='month'&&chosenMonth===currentMonth;
     const revenueHeading=document.querySelector('.dadosRevenueEyebrow');
     const revenueTitle=document.querySelector('.dadosRevenueHero h3');
-    if(revenueHeading) revenueHeading.textContent=isCurrentMonth?'FATURAMENTO DO MÊS ATUAL':'FATURAMENTO DO MÊS SELECIONADO';
-    if(revenueTitle) revenueTitle.textContent=isCurrentMonth?'Vendido neste mês até o momento':'Total vendido no mês selecionado';
-    $('dadosRevenueCurrentMonthLabel').textContent='Vendas registradas em '+chosenMonth.slice(5,7)+'/'+chosenMonth.slice(0,4)+(isCurrentMonth?', até hoje':'');
+    if(revenueHeading) revenueHeading.textContent=periodo.mode==='month'?(isCurrentMonth?'FATURAMENTO DO MÊS ATUAL':'FATURAMENTO DO MÊS SELECIONADO'):'FATURAMENTO DO PERÍODO';
+    if(revenueTitle) revenueTitle.textContent=periodo.mode==='month'?(isCurrentMonth?'Vendido neste mês até o momento':'Total vendido no mês selecionado'):'Total vendido nas datas selecionadas';
+    $('dadosRevenueCurrentMonthLabel').textContent='Vendas registradas no '+periodo.periodLabel+(isCurrentMonth?', até hoje':'');
     $('dadosRevenueMonth').textContent=formatMoney(monthRevenue);
-    $('dadosRevenueMonthLabel').textContent='No mês de '+chosenMonth.slice(5,7)+'/'+chosenMonth.slice(0,4);
+    $('dadosRevenueMonthLabel').textContent='No '+periodo.periodLabel;
     const exchangeMonth=exchangeTotals(recsMonth);
-    $('dataExchangePeriod').textContent='Mês '+chosenMonth.slice(5,7)+'/'+chosenMonth.slice(0,4);
+    $('dataExchangePeriod').textContent=periodo.periodLabel;
     renderExchangeSummary('dataExchangeSummary', exchangeMonth, {count:'Trocas registradas', returned:'Valor devolvido', newProducts:'Produtos entregues', received:'Diferenças recebidas', pending:'Diferenças pendentes', credit:'Créditos do cliente'});
 
     const kpis = [
-      { t:"Atendimentos (mês)", v: formatNum(a.atend) },
-      { t:"Vendas (mês)", v: formatNum(a.sales) },
-      { t:"Conversão (mês)", v: a.conv.toFixed(1) + "%", cls:"good" },
+      { t:"Atendimentos (período)", v: formatNum(a.atend) },
+      { t:"Vendas (período)", v: formatNum(a.sales) },
+      { t:"Conversão (período)", v: a.conv.toFixed(1) + "%", cls:"good" },
       { t:"P.A. (por venda)", v: a.paPerSale.toFixed(2) },
-      { t:"Resultado para metas (mês)", v: formatMoney(monthRevenue), cls:"good" },
+      { t:"Resultado para metas (período)", v: formatMoney(monthRevenue), cls:"good" },
     ];
     const el = $("kpisData");
     el.innerHTML = "";
@@ -3308,7 +3341,7 @@ body{ background-attachment: fixed; }
     if(view === "dayRank"){
       const rows = aggBySeller(recsDay);
       if(rows.length === 0){
-        wrap.innerHTML = `<div class="vazioDados">📊 Nenhuma venda registrada em ${chosenDate}.<br><span>Escolha outra data ou registre atendimentos na aba Lista da Vez.</span></div>`;
+        wrap.innerHTML = `<div class="vazioDados">📊 Nenhuma venda registrada no ${periodo.periodLabel}.<br><span>Escolha outra data ou registre atendimentos na aba Lista da Vez.</span></div>`;
         return;
       }
       rows.sort((a,b)=>{
@@ -3331,7 +3364,7 @@ body{ background-attachment: fixed; }
       });
       table.appendChild(tb);
       wrap.appendChild(table);
-      wrap.querySelectorAll(".linkVend").forEach(b=> b.addEventListener("click", ()=> abrirVendasVendedor(b.dataset.sid, chosenMonth, view==='dayRank'?chosenDate:'')));
+      wrap.querySelectorAll(".linkVend").forEach(b=> b.addEventListener("click", ()=> abrirVendasVendedor(b.dataset.sid, chosenMonth, periodo.mode==='day'?chosenDate:(view==='dayRank'&&periodo.mode==='month'?chosenDate:''), periodo.mode==='range'?periodo.start:'', periodo.mode==='range'?periodo.end:'')));
       const dica = document.createElement("div");
       dica.className = "hint"; dica.style.textAlign = "left";
       dica.innerHTML = "💡 Clique no vendedor para selecionar um dia e conferir vendas e diferenças positivas de trocas.";
@@ -3406,7 +3439,7 @@ body{ background-attachment: fixed; }
       });
       table.appendChild(tb);
       wrap.appendChild(table);
-      wrap.querySelectorAll(".linkVend").forEach(b=> b.addEventListener("click", ()=> abrirVendasVendedor(b.dataset.sid, chosenMonth, view==='dayRank'?chosenDate:'')));
+      wrap.querySelectorAll(".linkVend").forEach(b=> b.addEventListener("click", ()=> abrirVendasVendedor(b.dataset.sid, chosenMonth, periodo.mode==='day'?chosenDate:(view==='dayRank'&&periodo.mode==='month'?chosenDate:''), periodo.mode==='range'?periodo.start:'', periodo.mode==='range'?periodo.end:'')));
       const dica = document.createElement("div");
       dica.className = "hint";
       dica.style.textAlign = "left";
@@ -4777,11 +4810,11 @@ body{ background-attachment: fixed; }
   }
 
   function exportJSON(){
-    const { chosenDate, chosenMonth } = filterRecordsForDataView();
+    const periodo=filterRecordsForDataView();
+    const {chosenDate,chosenMonth}=periodo;
     const view = $("dataView").value;
-
-    const recsDay = state.records.filter(r => r.dateKey === chosenDate);
-    const recsMonth = state.records.filter(r => r.monthKey === chosenMonth);
+    const recsMonth=registrosDoPeriodo(periodo);
+    const recsDay=periodo.mode==='month'?state.records.filter(r=>r.dateKey===chosenDate):recsMonth;
 
     const payload = {
       exportedAt: new Date().toISOString(),
@@ -4789,7 +4822,7 @@ body{ background-attachment: fixed; }
       options: state.options,
       ui: state.ui,
       goalsByMonth: state.goalsByMonth,
-      selection: { view, chosenDate, chosenMonth },
+      selection: { view, chosenDate, chosenMonth, start:periodo.start, end:periodo.end, mode:periodo.mode },
       sellers: state.sellers,
       records: (view === "dayRank") ? recsDay : recsMonth
     };
@@ -4808,11 +4841,11 @@ body{ background-attachment: fixed; }
   }
 
   function exportCSV(){
-    const { chosenDate, chosenMonth } = filterRecordsForDataView();
+    const periodo=filterRecordsForDataView();
+    const {chosenDate,chosenMonth}=periodo;
     const view = $("dataView").value;
-
-    const recsDay = state.records.filter(r => r.dateKey === chosenDate);
-    const recsMonth = state.records.filter(r => r.monthKey === chosenMonth);
+    const recsMonth=registrosDoPeriodo(periodo);
+    const recsDay=periodo.mode==='month'?state.records.filter(r=>r.dateKey===chosenDate):recsMonth;
     const recs = (view === "dayRank") ? recsDay : recsMonth;
 
     const header = ["id","date","time","seller","result","value","pieces","reason","gender","itemType","size","soldCategories","obs","tsStart","tsEnd","exchangeOldValue","exchangeNewValue","exchangeDifference","exchangePaid","exchangePending","exchangeCredit"];
@@ -4848,7 +4881,7 @@ body{ background-attachment: fixed; }
       lines.push(row.join(","));
     }
 
-    const suffix = (view === "dayRank") ? chosenDate : chosenMonth;
+    const suffix=periodo.mode==='range'?(periodo.start+'_a_'+periodo.end):(periodo.mode==='day'||view==='dayRank'?chosenDate:chosenMonth);
     downloadBlob(
       lines.join("\n"),
       `nexxt_${(state.store.name||"loja").replaceAll(" ","_")}_registros_${suffix}.csv`,
@@ -6757,8 +6790,30 @@ body{ background-attachment: fixed; }
 
   // Data inputs
   $("dataView").addEventListener("change", renderData);
-  $("dataDate").addEventListener("change", renderData);
-  $("dataMonth").addEventListener("change", renderData);
+  $("dataPeriodMode").addEventListener("change",()=>{
+    if($("dataPeriodMode").value==='range'){
+      const mk=$("dataMonth").value||monthKey();
+      if(!$("dataStart").value)$("dataStart").value=mk+'-01';
+      if(!$("dataEnd").value)$("dataEnd").value=mk+'-'+String(daysInMonth(mk)).padStart(2,'0');
+    }
+    renderData();
+  });
+  $("dataDate").addEventListener("change",()=>{$("dataPeriodMode").value='day';renderData();});
+  $("dataMonth").addEventListener("change",()=>{$("dataPeriodMode").value='month';renderData();});
+  $("dataStart").addEventListener("change",()=>{$("dataPeriodMode").value='range';renderData();});
+  $("dataEnd").addEventListener("change",()=>{$("dataPeriodMode").value='range';renderData();});
+  document.querySelectorAll('[data-period-preset]').forEach(btn=>btn.addEventListener('click',()=>{
+    const preset=btn.dataset.periodPreset;
+    $("dataPeriodMode").value=preset==='month'?'month':'range';
+    if(preset!=='month'){
+      const mk=$("dataMonth").value||monthKey();
+      const first=preset==='1'?'01':preset==='2'?'11':'21';
+      const last=preset==='1'?'10':preset==='2'?'20':String(daysInMonth(mk)).padStart(2,'0');
+      $("dataStart").value=mk+'-'+first;
+      $("dataEnd").value=mk+'-'+last;
+    }
+    renderData();
+  }));
   $("btnExportCSV").addEventListener("click", exportCSV);
   $("btnExportJSON").addEventListener("click", exportJSON);
 
@@ -8069,7 +8124,12 @@ body{ background-attachment: fixed; }
 <div class="hint vvResumo" style="text-align:left;padding:0"></div>
 <button class="btn good" id="vvAddBtn" style="display:none" onclick="abrirAdicionarVenda()">+ Adicionar venda</button>
 </div>
-<div class="field" style="margin:10px 0;max-width:260px"><label for="vvDataFiltro">Filtrar por dia</label><div style="display:flex;gap:8px;align-items:center"><input type="date" id="vvDataFiltro" style="min-width:0;max-width:200px;width:100%"><button type="button" class="btn" id="vvTodosDias" title="Ver todo o mês">Todos</button></div></div>
+<div style="display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap;margin:10px 0">
+<div class="field" style="max-width:200px"><label for="vvDataFiltro">Dia específico</label><input type="date" id="vvDataFiltro" style="width:100%"></div>
+<div class="field" style="max-width:200px"><label for="vvInicioFiltro">De</label><input type="date" id="vvInicioFiltro" style="width:100%"></div>
+<div class="field" style="max-width:200px"><label for="vvFimFiltro">Até</label><input type="date" id="vvFimFiltro" style="width:100%"></div>
+<button type="button" class="btn good" id="vvFiltrarPeriodo">Filtrar intervalo</button>
+<button type="button" class="btn" id="vvTodosDias" title="Ver todo o mês">Mês todo</button></div>
 <div class="divider"></div>
 <div style="max-height:50vh;overflow:auto">
 <table style="width:100%">
