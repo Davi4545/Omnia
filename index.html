@@ -1238,6 +1238,23 @@ body{ background-attachment: fixed; }
 <div class="odgDayBanner" id="odgVictoryInOps" role="status" aria-live="polite"></div>
 <section class="card ondisIntelOpsCard" id="ondisIntelOps" aria-label="Radar e metas da Lista da Vez"></section>
 </div>
+<style>
+/* ONDIS · Filtro de período da aba Dados — escopo isolado */
+#viewDados .ondis-data-date-filter{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:18px 20px;margin-bottom:18px}
+#viewDados .ondis-data-date-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+#viewDados .ondis-data-date-kicker{display:block;font-size:10px;letter-spacing:1.3px;font-weight:800;color:var(--muted);margin-bottom:5px}
+#viewDados .ondis-data-date-header h3{font-size:17px;line-height:1.3;font-weight:750;letter-spacing:-.3px;color:var(--text);margin:0 0 4px}
+#viewDados .ondis-data-date-header p{font-size:12px;color:var(--muted);margin:0}
+#viewDados .ondis-data-date-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(250px,1.35fr);gap:12px;align-items:end}
+#viewDados .ondis-data-date-grid .field{display:flex;flex-direction:column;min-width:0;gap:7px}
+#viewDados .ondis-data-date-grid .field label{font-size:12px;font-weight:700;color:var(--text)}
+#viewDados .ondis-data-date-grid input,#viewDados .ondis-data-date-grid select{width:100%;min-width:0;min-height:43px;box-sizing:border-box;border:1px solid var(--line);border-radius:9px;background:var(--panel2);color:var(--text);padding:0 12px;font-size:13px}
+#viewDados .ondis-data-date-grid input:focus-visible,#viewDados .ondis-data-date-grid select:focus-visible{outline:2px solid var(--brand);outline-offset:1px}
+#viewDados .ondis-data-date-summary{display:flex;align-items:center;gap:8px;margin-top:15px;padding-top:12px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
+#viewDados .ondis-data-date-indicator{width:7px;height:7px;border-radius:50%;background:var(--brand);flex:none}
+@media(max-width:850px){#viewDados .ondis-data-date-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#viewDados .ondis-data-date-view{grid-column:1/-1}}
+@media(max-width:500px){#viewDados .ondis-data-date-filter{padding:15px}#viewDados .ondis-data-date-grid{grid-template-columns:1fr}#viewDados .ondis-data-date-view{grid-column:auto}}
+</style>
 <!-- DADOS -->
 <div id="viewDados" style="display:none">
 <section class="card">
@@ -1249,33 +1266,24 @@ body{ background-attachment: fixed; }
 </div>
 </div>
 <div class="cardBody">
-<div class="row">
-<div class="field">
-<label>Dia específico</label>
-<input id="dataDate" type="date"/>
+<div class="ondis-data-date-filter">
+  <div class="ondis-data-date-header">
+    <div><span class="ondis-data-date-kicker">CONSULTA DE VENDAS</span><h3>Selecione o período</h3><p>Consulte um único dia ou defina as datas inicial e final.</p></div>
+  </div>
+  <div class="ondis-data-date-grid">
+    <div class="field" id="dataStartField"><label for="dataStart">Data inicial</label><input id="dataStart" type="date"/></div>
+    <div class="field" id="dataEndField"><label for="dataEnd">Data final</label><input id="dataEnd" type="date"/></div>
+    <div class="field ondis-data-date-view"><label for="dataView">Visualização</label><select id="dataView">
+      <option value="dayRank">Ranking do dia inicial</option>
+      <option value="daily">Conversão por dia (Loja)</option>
+      <option value="sellerDaily">Conversão por dia (Vendedor)</option>
+      <option selected="" value="monthRank">Ranking de vendedores (período selecionado)</option>
+      <option value="raw">Todos os registros (período selecionado)</option>
+    </select></div>
+  </div>
+  <div class="ondis-data-date-summary"><span class="ondis-data-date-indicator" aria-hidden="true"></span><span id="dataPeriodSummary" aria-live="polite">Exibindo as vendas de hoje.</span></div>
+  <div hidden aria-hidden="true"><input id="dataDate" type="date"/><input id="dataMonth" type="month"/><select id="dataPeriodMode"><option selected="" value="range">Intervalo de datas</option></select></div>
 </div>
-<div class="field">
-<label>Mês de referência</label>
-<input id="dataMonth" type="month"/>
-</div>
-<div class="field">
-<label>Visão</label>
-<select id="dataView">
-<option value="dayRank">Ranking do dia (data escolhida)</option>
-<option value="daily">Conversão por dia (Loja)</option>
-<option value="sellerDaily">Conversão por dia (Vendedor)</option>
-<option selected="" value="monthRank">Ranking de vendedores (período selecionado)</option>
-<option value="raw">Todos os registros (período selecionado)</option>
-</select>
-</div>
-</div>
-<div class="row" style="align-items:flex-end;gap:12px;margin-top:12px;flex-wrap:wrap">
-<div class="field"><label for="dataPeriodMode">Consultar vendas de</label><select id="dataPeriodMode"><option value="month">Mês inteiro</option><option value="day">Um dia</option><option value="range">Intervalo de datas</option></select></div>
-<div class="field" id="dataStartField" style="display:none"><label for="dataStart">Do dia</label><input id="dataStart" type="date"/></div>
-<div class="field" id="dataEndField" style="display:none"><label for="dataEnd">Até o dia</label><input id="dataEnd" type="date"/></div>
-<div class="field" style="min-width:220px;flex:1"><label>Atalhos de período</label><div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="btn" data-period-preset="1">1–10</button><button type="button" class="btn" data-period-preset="2">11–20</button><button type="button" class="btn" data-period-preset="3">21+</button><button type="button" class="btn" data-period-preset="month">Mês todo</button></div></div>
-</div>
-<div class="hint" id="dataPeriodSummary" style="text-align:left;margin-top:9px" aria-live="polite">Exibindo o mês selecionado.</div>
 <div class="divider"></div>
 <div class="dadosRevenueOverview" role="status" aria-live="polite">
   <div class="dadosRevenueHero">
@@ -2400,29 +2408,21 @@ body{ background-attachment: fixed; }
   }
 
   function filterRecordsForDataView(){
-    const chosenDate = $("dataDate")?.value || todayKey();
-    const chosenMonth = $("dataMonth")?.value || monthKey();
-    const mode = $("dataPeriodMode")?.value || 'month';
-    const lastDay=String(daysInMonth(chosenMonth)).padStart(2,'0');
-    let start=chosenMonth+'-01',end=chosenMonth+'-'+lastDay;
-    if(mode==='day')start=end=chosenDate;
-    if(mode==='range'){
-      start=$("dataStart")?.value||start;
-      end=$("dataEnd")?.value||end;
-    }
+    const start=$("dataStart")?.value||todayKey();
+    const end=$("dataEnd")?.value||start;
+    const chosenDate=start,chosenMonth=start.slice(0,7),mode=start===end?'day':'range';
     const valid=/^\d{4}-\d{2}-\d{2}$/.test(start)&&/^\d{4}-\d{2}-\d{2}$/.test(end)&&start<=end;
-    return {chosenDate,chosenMonth,mode,start,end,valid,periodLabel:mode==='month'?('mês '+chosenMonth.slice(5,7)+'/'+chosenMonth.slice(0,4)):(mode==='day'?'dia '+chosenDate.split('-').reverse().join('/'):'período '+start.split('-').reverse().join('/')+' a '+end.split('-').reverse().join('/'))};
+    const formatDate=d=>d.split('-').reverse().join('/');
+    const periodLabel=start===end?'dia '+formatDate(start):'período '+formatDate(start)+' até '+formatDate(end);
+    return {chosenDate,chosenMonth,mode,start,end,valid,periodLabel};
   }
   function registrosDoPeriodo(periodo){
     if(!periodo.valid)return [];
     return (state.records||[]).filter(r=>r&&r.dateKey&&r.dateKey>=periodo.start&&r.dateKey<=periodo.end);
   }
   function atualizarControlesPeriodo(){
-    const modo=$("dataPeriodMode")?.value||'month';
-    if($("dataStartField"))$("dataStartField").style.display=modo==='range'?'flex':'none';
-    if($("dataEndField"))$("dataEndField").style.display=modo==='range'?'flex':'none';
     const p=filterRecordsForDataView();
-    if($("dataPeriodSummary"))$("dataPeriodSummary").textContent=p.valid?'Exibindo '+p.periodLabel+' — totais gerais, vendedores e exportações.':'Período inválido: a data inicial precisa ser anterior ou igual à final.';
+    if($("dataPeriodSummary"))$("dataPeriodSummary").textContent=p.valid?'Exibindo '+p.periodLabel+' — totais, vendedores e exportações.':'Selecione um período válido.';
   }
 
   // ======================
@@ -3295,7 +3295,7 @@ body{ background-attachment: fixed; }
     const { chosenDate, chosenMonth } = periodo;
     atualizarControlesPeriodo();
     const recsMonth=registrosDoPeriodo(periodo);
-    const recsDay=periodo.mode==='month'?state.records.filter(r=>r.dateKey===chosenDate):recsMonth;
+    const recsDay=recsMonth.filter(r=>r.dateKey===chosenDate);
     const a = agg(recsMonth);
 
     // Apenas vendas de fato concluídas: não inclui trocas, garantias ou não-vendas.
@@ -4814,7 +4814,7 @@ body{ background-attachment: fixed; }
     const {chosenDate,chosenMonth}=periodo;
     const view = $("dataView").value;
     const recsMonth=registrosDoPeriodo(periodo);
-    const recsDay=periodo.mode==='month'?state.records.filter(r=>r.dateKey===chosenDate):recsMonth;
+    const recsDay=recsMonth.filter(r=>r.dateKey===chosenDate);
 
     const payload = {
       exportedAt: new Date().toISOString(),
@@ -4845,7 +4845,7 @@ body{ background-attachment: fixed; }
     const {chosenDate,chosenMonth}=periodo;
     const view = $("dataView").value;
     const recsMonth=registrosDoPeriodo(periodo);
-    const recsDay=periodo.mode==='month'?state.records.filter(r=>r.dateKey===chosenDate):recsMonth;
+    const recsDay=recsMonth.filter(r=>r.dateKey===chosenDate);
     const recs = (view === "dayRank") ? recsDay : recsMonth;
 
     const header = ["id","date","time","seller","result","value","pieces","reason","gender","itemType","size","soldCategories","obs","tsStart","tsEnd","exchangeOldValue","exchangeNewValue","exchangeDifference","exchangePaid","exchangePending","exchangeCredit"];
@@ -6790,30 +6790,27 @@ body{ background-attachment: fixed; }
 
   // Data inputs
   $("dataView").addEventListener("change", renderData);
-  $("dataPeriodMode").addEventListener("change",()=>{
-    if($("dataPeriodMode").value==='range'){
-      const mk=$("dataMonth").value||monthKey();
-      if(!$("dataStart").value)$("dataStart").value=mk+'-01';
-      if(!$("dataEnd").value)$("dataEnd").value=mk+'-'+String(daysInMonth(mk)).padStart(2,'0');
-    }
+  $("dataStart").addEventListener("change",()=>{
+    const start=$("dataStart").value;
+    if(!start)return;
+    $("dataEnd").value=start;
+    $("dataEnd").min=start;
+    $("dataDate").value=start;
+    $("dataMonth").value=start.slice(0,7);
     renderData();
   });
-  $("dataDate").addEventListener("change",()=>{$("dataPeriodMode").value='day';renderData();});
-  $("dataMonth").addEventListener("change",()=>{$("dataPeriodMode").value='month';renderData();});
-  $("dataStart").addEventListener("change",()=>{$("dataPeriodMode").value='range';renderData();});
-  $("dataEnd").addEventListener("change",()=>{$("dataPeriodMode").value='range';renderData();});
-  document.querySelectorAll('[data-period-preset]').forEach(btn=>btn.addEventListener('click',()=>{
-    const preset=btn.dataset.periodPreset;
-    $("dataPeriodMode").value=preset==='month'?'month':'range';
-    if(preset!=='month'){
-      const mk=$("dataMonth").value||monthKey();
-      const first=preset==='1'?'01':preset==='2'?'11':'21';
-      const last=preset==='1'?'10':preset==='2'?'20':String(daysInMonth(mk)).padStart(2,'0');
-      $("dataStart").value=mk+'-'+first;
-      $("dataEnd").value=mk+'-'+last;
-    }
+  $("dataEnd").addEventListener("change",()=>{
+    const end=$("dataEnd").value;
+    if(!end)return;
+    const start=$("dataStart").value;
+    if(!start || end<start){
+      $("dataStart").value=end;
+      $("dataDate").value=end;
+      $("dataMonth").value=end.slice(0,7);
+      }
+    $("dataEnd").min=$("dataStart").value;
     renderData();
-  }));
+  });
   $("btnExportCSV").addEventListener("click", exportCSV);
   $("btnExportJSON").addEventListener("click", exportJSON);
 
@@ -7396,6 +7393,10 @@ body{ background-attachment: fixed; }
   try{
     $("dataDate").value = todayKey();
     $("dataMonth").value = monthKey();
+    $("dataStart").value = todayKey();
+    $("dataEnd").value = todayKey();
+    $("dataEnd").min = todayKey();
+    $("dataPeriodMode").value = "range";
     $("goalMonth").value = monthKey();
     $("metaRankMonth").value = monthKey();
     $("ncDate").value = todayKey();
