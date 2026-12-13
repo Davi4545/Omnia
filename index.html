@@ -1310,32 +1310,71 @@ body{ background-attachment: fixed; }
 <section class="card ondisIntelDataCard" id="ondisIntelDados" aria-label="Inteligência comercial na aba Dados"></section>
 </div>
 <style id="ondisProjectionStyles">
-#viewMetas .ondisProjection{overflow:hidden}
-#viewMetas .ondisProjectionHeading{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}
-#viewMetas .ondisProjectionMonth{min-width:190px;display:flex;flex-direction:column;gap:7px}
-#viewMetas .ondisProjectionMonth label{font-size:12px;color:var(--muted);font-weight:700}
-#viewMetas .ondisProjectionMonth input{font:inherit;min-height:42px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--text);padding:8px 12px}
-#viewMetas .ondisProjectionOverview{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:3px 0 25px}
-#viewMetas .ondisProjectionKpi{background:var(--panel2,var(--panel));border:1px solid var(--line);border-radius:13px;padding:17px;min-width:0;display:flex;flex-direction:column;gap:9px}
-#viewMetas .ondisProjectionKpi span{font-size:12px;color:var(--muted);font-weight:700}
-#viewMetas .ondisProjectionKpi strong{font-size:clamp(17px,1.7vw,25px);font-weight:800;letter-spacing:-.5px;color:var(--text);overflow-wrap:anywhere}
-#viewMetas .ondisProjectionKpi small{font-size:11px;line-height:1.4;color:var(--muted)}
-#viewMetas .ondisProjectionFeatured{border-color:rgba(190,24,62,.35);background:linear-gradient(125deg,rgba(190,24,62,.08),var(--panel2,var(--panel)))}
-#viewMetas .ondisProjectionFeatured strong{color:var(--brand,#ca163a)}
-#viewMetas .ondisProjectionSectionHead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:15px;flex-wrap:wrap}
+/* ONDIS Projeção — design isolado, preserva outras telas e temas */
+#viewMetas .ondisProjection{overflow:hidden;background:var(--panel,#fff);border:1px solid var(--line,#e5e7eb);border-radius:18px}
+#viewMetas .ondisProjectionHeading{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;padding:24px 26px!important;border-bottom:1px solid var(--line,#e5e7eb)}
+#viewMetas .ondisProjectionHeading h2{font-size:clamp(20px,2vw,27px);letter-spacing:-.65px;margin:4px 0}
+#viewMetas .ondisProjectionHeading p{font-size:13px;line-height:1.55;color:var(--muted,#6b7280)}
+#viewMetas .ondisProjectionMonth{min-width:205px;display:flex;flex-direction:column;gap:7px}
+#viewMetas .ondisProjectionMonth label{font-size:11px;letter-spacing:.3px;color:var(--muted);font-weight:800}
+#viewMetas .ondisProjectionMonth input{font:inherit;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel2,var(--panel));color:var(--text);padding:8px 12px;width:100%;box-sizing:border-box}
+#viewMetas .ondisProjection>.cardBody{padding:22px 26px 24px!important}
+#viewMetas .ondisProjectionOverview{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:0 0 20px}
+#viewMetas .ondisProjectionKpi{position:relative;overflow:hidden;background:var(--panel2,var(--panel));border:1px solid var(--line);border-radius:14px;padding:18px 19px 17px;min-width:0;display:flex;flex-direction:column;gap:10px;box-shadow:0 4px 18px rgba(17,24,39,.025)}
+#viewMetas .ondisProjectionKpi:before{position:absolute;content:"";inset:0 auto 0 0;width:3px;background:var(--line)}
+#viewMetas .ondisProjectionKpi span{font-size:11px;color:var(--muted);font-weight:800;letter-spacing:.45px;text-transform:uppercase}
+#viewMetas .ondisProjectionKpi strong{font-size:clamp(20px,1.95vw,29px);line-height:1.15;font-weight:850;letter-spacing:-1px;color:var(--text);overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+#viewMetas .ondisProjectionKpi small{font-size:11px;line-height:1.5;color:var(--muted)}
+#viewMetas .ondisProjectionFeatured{background:linear-gradient(115deg,rgba(192,18,57,.095),var(--panel2,var(--panel)));border-color:rgba(193,35,72,.25)}
+#viewMetas .ondisProjectionFeatured:before{background:#cf1741}
+#viewMetas .ondisProjectionFeatured strong{color:var(--brand,#c41842)}
+#viewMetas .ondisProjectionKpi:nth-child(1):before{background:#2563eb}
+#viewMetas .ondisProjectionKpi:nth-child(3):before{background:#64748b}
+#viewMetas .ondisProjectionKpi:nth-child(4):before{background:#d59d32}
+#viewMetas .ondisProjectionCharts{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(270px,1fr);gap:16px;margin-bottom:25px}
+#viewMetas .ondisProjectionChartCard{min-width:0;border:1px solid var(--line);background:var(--panel2,var(--panel));border-radius:15px;padding:19px 20px;overflow:hidden}
+#viewMetas .ondisProjectionChartHead{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+#viewMetas .ondisProjectionChartHead h3{color:var(--text);margin:0 0 5px;font-size:15px;font-weight:800}
+#viewMetas .ondisProjectionChartHead p{margin:0;font-size:11px;line-height:1.5;color:var(--muted)}
+#viewMetas .ondisProjectionLegend{display:flex;flex-wrap:wrap;gap:12px;margin-top:7px;font-size:10px;color:var(--muted)}
+#viewMetas .ondisProjectionLegend span{display:flex;align-items:center;gap:5px}
+#viewMetas .ondisProjectionLegend i{display:inline-block;width:13px;height:3px;border-radius:3px;background:#b61c42}
+#viewMetas .ondisProjectionLegend .actual i{background:#2563eb}
+#viewMetas .ondisProjectionLegend .target i{background:#8a94a5}
+#viewMetas .ondisProjectionLegend .estimate i{background:#bc1e47}
+#viewMetas .ondisProjectionChartSvg{width:100%;height:auto;min-height:210px;display:block;overflow:visible}
+#viewMetas .ondisProjectionChartEmpty{color:var(--muted);font-size:12px;margin:20px 0;text-align:center}
+#viewMetas .ondisProjectionProgressMain{margin-top:18px}
+#viewMetas .ondisProjectionProgressMeta{display:flex;align-items:end;justify-content:space-between;gap:10px;margin-bottom:10px;color:var(--muted);font-size:12px}
+#viewMetas .ondisProjectionProgressMeta strong{font-size:21px;color:var(--text);letter-spacing:-.5px;font-variant-numeric:tabular-nums}
+#viewMetas .ondisProjectionProgressTrack{height:12px;background:rgba(127,137,152,.2);border-radius:999px;overflow:hidden}
+#viewMetas .ondisProjectionProgressTrack i{display:block;width:0;height:100%;border-radius:inherit;background:linear-gradient(90deg,#a30c34,#e12c50);transition:width .25s ease}
+#viewMetas .ondisProjectionProgressFoot{display:flex;justify-content:space-between;gap:10px;margin-top:10px;font-size:11px;color:var(--muted)}
+#viewMetas .ondisProjectionProgressFoot b{color:var(--text);font-weight:750}
+#viewMetas .ondisProjectionSectionHead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 15px;flex-wrap:wrap}
 #viewMetas .ondisProjectionSectionHead h3{margin:0 0 5px;font-size:17px;color:var(--text)}
-#viewMetas .ondisProjectionSectionHead p{margin:0;color:var(--muted);font-size:12px}
-#viewMetas .ondisProjectionPeriod{background:var(--panel2,var(--panel));border:1px solid var(--line);border-radius:25px;padding:7px 12px;font-size:11px;color:var(--muted)}
-#viewMetas .ondisProjectionTableWrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+#viewMetas .ondisProjectionSectionHead p{margin:0;color:var(--muted);font-size:12px;line-height:1.55}
+#viewMetas .ondisProjectionPeriod{background:var(--panel2,var(--panel));border:1px solid var(--line);border-radius:25px;padding:8px 13px;font-size:11px;color:var(--muted);white-space:nowrap}
+#viewMetas .ondisProjectionSellers{border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:14px;background:var(--panel2,var(--panel))}
+#viewMetas .ondisProjectionSellers h4{font-size:13px;font-weight:800;margin:0 0 5px;color:var(--text)}
+#viewMetas .ondisProjectionSellers>p{margin:0 0 15px;color:var(--muted);font-size:11px}
+#viewMetas .ondisProjectionBars{display:flex;flex-direction:column;gap:13px}
+#viewMetas .ondisProjectionSellerBar{display:grid;grid-template-columns:minmax(100px,1.2fr) minmax(0,3.2fr) minmax(96px,1fr);gap:12px;align-items:center}
+#viewMetas .ondisProjectionSellerName{font-size:11px;font-weight:750;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#viewMetas .ondisProjectionSellerTrack{height:11px;border-radius:999px;background:rgba(127,137,152,.17);overflow:hidden}
+#viewMetas .ondisProjectionSellerFill{height:100%;border-radius:inherit;background:linear-gradient(90deg,#982043,#e5365a);min-width:0}
+#viewMetas .ondisProjectionSellerAmount{text-align:right;font-size:11px;font-weight:800;color:var(--text);white-space:nowrap;font-variant-numeric:tabular-nums}
+#viewMetas .ondisProjectionTableWrap{overflow-x:auto;border:1px solid var(--line);border-radius:13px}
 #viewMetas .ondisProjectionTable{border-collapse:collapse;width:100%;min-width:850px}
-#viewMetas .ondisProjectionTable th{background:var(--panel2,var(--panel));color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.4px;font-weight:800;text-align:left;padding:13px 12px;white-space:nowrap}
-#viewMetas .ondisProjectionTable td{border-top:1px solid var(--line);padding:14px 12px;font-size:12px;color:var(--text);white-space:nowrap}
-#viewMetas .ondisProjectionTable td:nth-child(2){font-weight:750}
-#viewMetas .ondisProjectionTable td:nth-child(5){font-weight:800;color:var(--brand,#ca163a)}
-#viewMetas .ondisProjectionTable tr:hover td{background:rgba(149,149,149,.04)}
-#viewMetas .ondisProjectionNote{margin:14px 0 0;color:var(--muted);font-size:12px;line-height:1.6}
-@media(max-width:1050px){#viewMetas .ondisProjectionOverview{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:560px){#viewMetas .ondisProjectionOverview{grid-template-columns:1fr}#viewMetas .ondisProjectionMonth{width:100%}}
+#viewMetas .ondisProjectionTable th{background:var(--panel2,var(--panel));color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.45px;font-weight:800;text-align:left;padding:15px 13px;white-space:nowrap}
+#viewMetas .ondisProjectionTable td{border-top:1px solid var(--line);padding:15px 13px;font-size:12px;color:var(--text);white-space:nowrap;font-variant-numeric:tabular-nums}
+#viewMetas .ondisProjectionTable td:nth-child(2){font-weight:800}
+#viewMetas .ondisProjectionTable td:nth-child(5){font-weight:850;color:var(--brand,#c41842)}
+#viewMetas .ondisProjectionTable tbody tr:hover{background:rgba(180,40,65,.04)}
+#viewMetas .ondisProjectionNote{margin:15px 0 0;color:var(--muted);font-size:11px;line-height:1.7;padding:13px 16px;border:1px solid var(--line);background:var(--panel2,var(--panel));border-radius:10px}
+@media(max-width:1180px){#viewMetas .ondisProjectionOverview{grid-template-columns:repeat(2,minmax(0,1fr))}#viewMetas .ondisProjectionCharts{grid-template-columns:1fr}}
+@media(max-width:650px){#viewMetas .ondisProjectionHeading{padding:18px!important}#viewMetas .ondisProjection>.cardBody{padding:16px!important}#viewMetas .ondisProjectionMonth{width:100%}#viewMetas .ondisProjectionCharts{gap:12px}#viewMetas .ondisProjectionChartCard{padding:14px}#viewMetas .ondisProjectionSellerBar{grid-template-columns:minmax(75px,1fr) minmax(0,2fr);gap:8px}#viewMetas .ondisProjectionSellerAmount{grid-column:2;text-align:left;margin-top:-6px}#viewMetas .ondisProjectionOverview{gap:8px}#viewMetas .ondisProjectionKpi{padding:13px}#viewMetas .ondisProjectionKpi strong{font-size:19px}}
+@media(max-width:390px){#viewMetas .ondisProjectionOverview{grid-template-columns:1fr}}
 </style>
 <!-- METAS -->
 <div id="viewMetas" style="display:none">
@@ -1460,7 +1499,19 @@ body{ background-attachment: fixed; }
       <div class="ondisProjectionKpi"><span>Meta mensal</span><strong id="odgProjectionTarget">R$ 0,00</strong><small id="odgProjectionProgress">Meta da loja</small></div>
       <div class="ondisProjectionKpi"><span>Diferença prevista para a meta</span><strong id="odgProjectionGap">—</strong><small id="odgProjectionStatus">Comparativo no fechamento</small></div>
     </div>
+    <div class="ondisProjectionCharts">
+      <div class="ondisProjectionChartCard">
+        <div class="ondisProjectionChartHead"><div><h3>Ritmo de vendas do mês</h3><p>Realizado acumulado, previsão e trajetória da meta.</p></div><div class="ondisProjectionLegend"><span class="actual"><i></i>Realizado</span><span class="estimate"><i></i>Projeção</span><span class="target"><i></i>Meta</span></div></div>
+        <svg id="odgProjectionTrend" class="ondisProjectionChartSvg" viewBox="0 0 760 245" role="img" aria-label="Gráfico de evolução e projeção das vendas do mês"></svg>
+      </div>
+      <div class="ondisProjectionChartCard">
+        <div class="ondisProjectionChartHead"><div><h3>Alcance da meta</h3><p>Comparativo de realizado, previsão e objetivo mensal.</p></div></div>
+        <div class="ondisProjectionProgressMain"><div class="ondisProjectionProgressMeta"><span>Realizado no mês</span><strong id="odgProjectionActualPct">0%</strong></div><div class="ondisProjectionProgressTrack"><i id="odgProjectionActualBar"></i></div><div class="ondisProjectionProgressFoot"><span>Realizado</span><b id="odgProjectionActualSmall">R$ 0,00</b></div></div>
+        <div class="ondisProjectionProgressMain"><div class="ondisProjectionProgressMeta"><span>Projeção no fechamento</span><strong id="odgProjectionForecastPct">0%</strong></div><div class="ondisProjectionProgressTrack"><i id="odgProjectionForecastBar"></i></div><div class="ondisProjectionProgressFoot"><span>Estimativa</span><b id="odgProjectionForecastSmall">R$ 0,00</b></div></div>
+      </div>
+    </div>
     <div class="ondisProjectionSectionHead"><div><h3>Projeção por vendedor</h3><p>Ordenada do maior valor projetado para o menor. Administradores não participam das metas individuais.</p></div><span class="ondisProjectionPeriod" id="odgProjectionPeriod">—</span></div>
+    <div class="ondisProjectionSellers"><h4>Comparativo de fechamento da equipe</h4><p>Projeção individual de faturamento para o final do mês.</p><div id="odgProjectionSellerBars" class="ondisProjectionBars"></div></div>
     <div class="ondisProjectionTableWrap"><table class="ondisProjectionTable"><thead><tr><th>#</th><th>Vendedor</th><th>Realizado</th><th>Média diária</th><th>Projeção do mês</th><th>Meta individual</th><th>Projeção / meta</th></tr></thead><tbody id="odgProjectionRows"><tr><td colspan="7">Carregando projeções...</td></tr></tbody></table></div>
     <p class="ondisProjectionNote" id="odgProjectionNote">Projeção linear: realizado até hoje ÷ dias transcorridos × dias do mês. São considerados os valores de vendas e as diferenças de trocas efetivamente recebidas.</p>
   </div>
@@ -3664,6 +3715,61 @@ body{ background-attachment: fixed; }
         values.forEach(value=>{const td=document.createElement('td');td.textContent=String(value);tr.appendChild(td);});
         tbody.appendChild(tr);
       });
+    }
+    // Visualizações da projeção: a mesma receita e os mesmos critérios do resumo.
+    const pct=value=>target>0?Math.max(0,value/target*100):0;
+    put('odgProjectionActualPct',target>0?pct(actual).toFixed(1).replace('.',',')+'%':'Sem meta');
+    put('odgProjectionForecastPct',target>0&&!future?pct(projected).toFixed(1).replace('.',',')+'%':'—');
+    put('odgProjectionActualSmall',formatMoney(actual));
+    put('odgProjectionForecastSmall',future?'—':formatMoney(projected));
+    const aBar=$('odgProjectionActualBar'),fBar=$('odgProjectionForecastBar');
+    if(aBar)aBar.style.width=(target>0?Math.min(100,pct(actual)):0)+'%';
+    if(fBar)fBar.style.width=(target>0&&!future?Math.min(100,pct(projected)):0)+'%';
+    const bars=$('odgProjectionSellerBars');
+    if(bars){
+      bars.replaceChildren();
+      if(!rows.length){const info=document.createElement('p');info.textContent='Nenhum vendedor para exibir.';bars.appendChild(info);}
+      const max=Math.max(1,...rows.map(r=>r.forecast));
+      rows.forEach(r=>{
+        const row=document.createElement('div');row.className='ondisProjectionSellerBar';
+        const name=document.createElement('span');name.className='ondisProjectionSellerName';name.textContent=r.name;name.title=r.name;
+        const track=document.createElement('div');track.className='ondisProjectionSellerTrack';
+        const fill=document.createElement('div');fill.className='ondisProjectionSellerFill';fill.style.width=(future?0:Math.max(0,r.forecast/max*100))+'%';track.appendChild(fill);
+        const amount=document.createElement('span');amount.className='ondisProjectionSellerAmount';amount.textContent=future?'—':formatMoney(r.forecast);
+        row.append(name,track,amount);bars.appendChild(row);
+      });
+    }
+    const svg=$('odgProjectionTrend');
+    if(svg){
+      while(svg.firstChild)svg.removeChild(svg.firstChild);
+      const ns='http://www.w3.org/2000/svg';
+      const make=(tag,attrs,text)=>{const node=document.createElementNS(ns,tag);Object.entries(attrs||{}).forEach(([k,v])=>node.setAttribute(k,String(v)));if(text!==undefined)node.textContent=text;svg.appendChild(node);return node;};
+      const totals=Array(lastDay).fill(0);
+      records.forEach(r=>{const d=Number((r.dateKey||'').slice(8,10));if(d>=1&&d<=lastDay)totals[d-1]+=totalReceitaMeta([r]);});
+      const cum=[];let tally=0;totals.forEach(v=>{tally+=v;cum.push(tally);});
+      const maxY=Math.max(1,target,actual,projected)*1.13;
+      const L=65,R=735,T=15,B=206;
+      const X=d=>L+(d-1)/Math.max(1,lastDay-1)*(R-L);
+      const Y=v=>B-Math.max(0,v)/maxY*(B-T);
+      const shortMoney=v=>v>=1000000?(v/1000000).toFixed(1).replace('.',',')+' mi':v>=1000?Math.round(v/1000)+' mil':Math.round(v).toString();
+      for(let g=0;g<=4;g++){
+        const value=maxY*g/4,y=Y(value);
+        make('line',{x1:L,y1:y,x2:R,y2:y,stroke:'currentColor','stroke-opacity':.12,'stroke-width':1});
+        make('text',{x:L-11,y:y+4,'text-anchor':'end',fill:'currentColor','fill-opacity':.65,'font-size':12},shortMoney(value));
+      }
+      [1,Math.ceil(lastDay/4),Math.ceil(lastDay/2),Math.ceil(lastDay*3/4),lastDay].filter((d,i,a)=>a.indexOf(d)===i).forEach(d=>make('text',{x:X(d),y:229,'text-anchor':'middle',fill:'currentColor','fill-opacity':.7,'font-size':12},String(d).padStart(2,'0')));
+      const mkPath=points=>points.map(([x,y],i)=>(i?'L':'M')+x.toFixed(1)+' '+y.toFixed(1)).join(' ');
+      if(target>0)make('path',{d:mkPath([[X(1),Y(target/lastDay)],[X(lastDay),Y(target)]]),stroke:'#8893a5','stroke-width':2,'stroke-dasharray':'6 6',fill:'none'});
+      const shown=Math.min(lastDay,Math.max(0,elapsed));
+      if(shown>0){
+        const p=[[X(1),Y(0)],...cum.slice(0,shown).map((v,i)=>[X(i+1),Y(v)])];
+        make('path',{d:mkPath(p),stroke:'#2563eb','stroke-width':3.5,'stroke-linejoin':'round','stroke-linecap':'round',fill:'none'});
+        if(!past){
+          make('path',{d:mkPath([[X(shown),Y(actual)],[X(lastDay),Y(projected)]]),stroke:'#bc1e47','stroke-width':3,'stroke-dasharray':'7 5','stroke-linecap':'round',fill:'none'});
+        }
+        make('circle',{cx:X(shown),cy:Y(actual),r:5,fill:'#2563eb',stroke:'var(--panel,#fff)','stroke-width':2});
+      }
+      if(!shown)make('text',{x:400,y:110,'text-anchor':'middle',fill:'currentColor','fill-opacity':.65,'font-size':15},'Sem vendas registradas neste período');
     }
     put('odgProjectionNote',future?'Este mês ainda não começou. A projeção será exibida quando houver dias transcorridos.':past?'Mês encerrado: valores realizados, sem extrapolação. Trocas recebidas são consideradas nas metas.':'Projeção linear até '+today.split('-').reverse().join('/')+': resultado registrado ÷ '+elapsed+' dias transcorridos × '+lastDay+' dias do mês. Inclui diferenças positivas de trocas efetivamente recebidas. Os valores são estimativas, não garantias. A loja inclui vendas lançadas por gestores, mesmo sem meta individual.');
   }
