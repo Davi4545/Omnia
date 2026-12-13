@@ -3344,10 +3344,12 @@ body{ background-attachment: fixed; }
         wrap.innerHTML = `<div class="vazioDados">📊 Nenhuma venda registrada no ${periodo.periodLabel}.<br><span>Escolha outra data ou registre atendimentos na aba Lista da Vez.</span></div>`;
         return;
       }
+      // Ranking por faturamento no período selecionado: maior valor vendido primeiro.
       rows.sort((a,b)=>{
-        if(b.conv !== a.conv) return b.conv - a.conv;
+        if(b.revenue !== a.revenue) return b.revenue - a.revenue;
         if(b.sales !== a.sales) return b.sales - a.sales;
-        return b.revenue - a.revenue;
+        if(b.conv !== a.conv) return b.conv - a.conv;
+        return String(getSeller(a.sellerId)?.name||'').localeCompare(String(getSeller(b.sellerId)?.name||''), 'pt-BR');
       });
       const table = document.createElement("table");
       table.innerHTML = `<thead><tr><th>#</th><th>Vendedor</th><th>Atend.</th><th>Vendas</th><th>Trocas</th><th>Conv.</th><th>P.A.(venda)</th><th>Fat.</th></tr></thead>`;
@@ -3419,10 +3421,12 @@ body{ background-attachment: fixed; }
         wrap.innerHTML = `<div class="vazioDados">📊 Nenhuma venda neste mês.<br><span>Os dados aparecem aqui conforme a equipe registra os atendimentos.</span></div>`;
         return;
       }
+      // Ranking por faturamento no período selecionado: maior valor vendido primeiro.
       rows.sort((a,b)=>{
-        if(b.conv !== a.conv) return b.conv - a.conv;
+        if(b.revenue !== a.revenue) return b.revenue - a.revenue;
         if(b.sales !== a.sales) return b.sales - a.sales;
-        return b.revenue - a.revenue;
+        if(b.conv !== a.conv) return b.conv - a.conv;
+        return String(getSeller(a.sellerId)?.name||'').localeCompare(String(getSeller(b.sellerId)?.name||''), 'pt-BR');
       });
       const table = document.createElement("table");
       table.innerHTML = `<thead><tr><th>#</th><th>Vendedor</th><th>Atend.</th><th>Vendas</th><th>Trocas</th><th>Conv.</th><th>P.A.(venda)</th><th>Fat.</th></tr></thead>`;
