@@ -1309,18 +1309,47 @@ body{ background-attachment: fixed; }
 </section>
 <section class="card ondisIntelDataCard" id="ondisIntelDados" aria-label="Inteligência comercial na aba Dados"></section>
 </div>
+<style id="ondisProjectionStyles">
+#viewMetas .ondisProjection{overflow:hidden}
+#viewMetas .ondisProjectionHeading{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}
+#viewMetas .ondisProjectionMonth{min-width:190px;display:flex;flex-direction:column;gap:7px}
+#viewMetas .ondisProjectionMonth label{font-size:12px;color:var(--muted);font-weight:700}
+#viewMetas .ondisProjectionMonth input{font:inherit;min-height:42px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--text);padding:8px 12px}
+#viewMetas .ondisProjectionOverview{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:3px 0 25px}
+#viewMetas .ondisProjectionKpi{background:var(--panel2,var(--panel));border:1px solid var(--line);border-radius:13px;padding:17px;min-width:0;display:flex;flex-direction:column;gap:9px}
+#viewMetas .ondisProjectionKpi span{font-size:12px;color:var(--muted);font-weight:700}
+#viewMetas .ondisProjectionKpi strong{font-size:clamp(17px,1.7vw,25px);font-weight:800;letter-spacing:-.5px;color:var(--text);overflow-wrap:anywhere}
+#viewMetas .ondisProjectionKpi small{font-size:11px;line-height:1.4;color:var(--muted)}
+#viewMetas .ondisProjectionFeatured{border-color:rgba(190,24,62,.35);background:linear-gradient(125deg,rgba(190,24,62,.08),var(--panel2,var(--panel)))}
+#viewMetas .ondisProjectionFeatured strong{color:var(--brand,#ca163a)}
+#viewMetas .ondisProjectionSectionHead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:15px;flex-wrap:wrap}
+#viewMetas .ondisProjectionSectionHead h3{margin:0 0 5px;font-size:17px;color:var(--text)}
+#viewMetas .ondisProjectionSectionHead p{margin:0;color:var(--muted);font-size:12px}
+#viewMetas .ondisProjectionPeriod{background:var(--panel2,var(--panel));border:1px solid var(--line);border-radius:25px;padding:7px 12px;font-size:11px;color:var(--muted)}
+#viewMetas .ondisProjectionTableWrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+#viewMetas .ondisProjectionTable{border-collapse:collapse;width:100%;min-width:850px}
+#viewMetas .ondisProjectionTable th{background:var(--panel2,var(--panel));color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.4px;font-weight:800;text-align:left;padding:13px 12px;white-space:nowrap}
+#viewMetas .ondisProjectionTable td{border-top:1px solid var(--line);padding:14px 12px;font-size:12px;color:var(--text);white-space:nowrap}
+#viewMetas .ondisProjectionTable td:nth-child(2){font-weight:750}
+#viewMetas .ondisProjectionTable td:nth-child(5){font-weight:800;color:var(--brand,#ca163a)}
+#viewMetas .ondisProjectionTable tr:hover td{background:rgba(149,149,149,.04)}
+#viewMetas .ondisProjectionNote{margin:14px 0 0;color:var(--muted);font-size:12px;line-height:1.6}
+@media(max-width:1050px){#viewMetas .ondisProjectionOverview{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){#viewMetas .ondisProjectionOverview{grid-template-columns:1fr}#viewMetas .ondisProjectionMonth{width:100%}}
+</style>
 <!-- METAS -->
 <div id="viewMetas" style="display:none">
 <div class="ondisDailyTabs" role="tablist" aria-label="Tipos de metas">
   <button type="button" id="odgTabDec" role="tab" aria-selected="true" aria-controls="odgDecPanel">Metas por dezenas</button>
   <button type="button" id="odgTabDay" role="tab" aria-selected="false" aria-controls="odgDailyPanel">Metas diárias</button>
+  <button type="button" id="odgTabProjection" role="tab" aria-selected="false" aria-controls="odgProjectionPanel">Projeção</button>
 </div>
 <div id="odgDecPanel" role="tabpanel">
 <section class="card ondisGoalsCard">
   <div class="cardHeader">
     <div class="goalsHeading">
       <span class="goalsEyebrow">PLANEJAMENTO COMERCIAL</span>
-      <h2>Metas por dezenas</h2>
+      <h2>Metas por decêndio</h2>
       <p>Cada período tem uma meta própria. Ajustes em uma dezena não alteram as demais.</p>
     </div>
     <div class="rowRight goalsActions">
@@ -1351,9 +1380,9 @@ body{ background-attachment: fixed; }
       <div class="goalsCurrent"><span>Período de referência</span><input disabled id="goalCurrentWeek" aria-label="Decêndio atual"/></div>
     </div>
     <div class="decendioCards" id="decendioCards">
-      <article class="decendioCard" data-dec="1"><div class="decCardTop"><span>01</span><div><h4>1º Dezena</h4><small>Dias 1 a 10</small></div></div><div class="field"><label for="pW1">% da meta mensal</label><input id="pW1" inputmode="decimal" placeholder="33,3"/></div><div class="decCardTotal"><label for="goalW1">Meta do período (R$)</label><input id="goalW1" inputmode="decimal" autocomplete="off" aria-label="Meta em reais do 1º decêndio"/></div><div class="decCardFoot"><span>Situação</span><input disabled id="rpW1"/></div><button type="button" class="btn good decendioSaveButton" id="btnSaveDecendio1" data-dec-save="1">Salvar 1º decêndio</button></article>
-      <article class="decendioCard" data-dec="2"><div class="decCardTop"><span>02</span><div><h4>2º Dezena</h4><small>Dias 11 a 20</small></div></div><div class="field"><label for="pW2">% da meta mensal</label><input id="pW2" inputmode="decimal" placeholder="33,3"/></div><div class="decCardTotal"><label for="goalW2">Meta do período (R$)</label><input id="goalW2" inputmode="decimal" autocomplete="off" aria-label="Meta em reais do 2º decêndio"/></div><div class="decCardFoot"><span>Situação</span><input disabled id="rpW2"/></div><button type="button" class="btn good decendioSaveButton" id="btnSaveDecendio2" data-dec-save="2">Salvar 2º decêndio</button></article>
-      <article class="decendioCard" data-dec="3"><div class="decCardTop"><span>03</span><div><h4>3º Dezena</h4><small>Dias 21 ao último dia</small></div></div><div class="field"><label for="pW3">% da meta mensal</label><input id="pW3" inputmode="decimal" placeholder="33,4"/></div><div class="decCardTotal"><label for="goalW3">Meta do período (R$)</label><input id="goalW3" inputmode="decimal" autocomplete="off" aria-label="Meta em reais do 3º decêndio"/></div><div class="decCardFoot"><span>Situação</span><input disabled id="rpW3"/></div><button type="button" class="btn good decendioSaveButton" id="btnSaveDecendio3" data-dec-save="3">Salvar 3º decêndio</button></article>
+      <article class="decendioCard" data-dec="1"><div class="decCardTop"><span>01</span><div><h4>1ª Dezena</h4><small>Dias 1 a 10</small></div></div><div class="field"><label for="pW1">% da meta mensal</label><input id="pW1" inputmode="decimal" placeholder="33,3"/></div><div class="decCardTotal"><label for="goalW1">Meta do período (R$)</label><input id="goalW1" inputmode="decimal" autocomplete="off" aria-label="Meta em reais do 1ª Dezena"/></div><div class="decCardFoot"><span>Situação</span><input disabled id="rpW1"/></div><button type="button" class="btn good decendioSaveButton" id="btnSaveDecendio1" data-dec-save="1">Salvar 1ª Dezena</button></article>
+      <article class="decendioCard" data-dec="2"><div class="decCardTop"><span>02</span><div><h4>2ª Dezena</h4><small>Dias 11 a 20</small></div></div><div class="field"><label for="pW2">% da meta mensal</label><input id="pW2" inputmode="decimal" placeholder="33,3"/></div><div class="decCardTotal"><label for="goalW2">Meta do período (R$)</label><input id="goalW2" inputmode="decimal" autocomplete="off" aria-label="Meta em reais do 2ª Dezena"/></div><div class="decCardFoot"><span>Situação</span><input disabled id="rpW2"/></div><button type="button" class="btn good decendioSaveButton" id="btnSaveDecendio2" data-dec-save="2">Salvar 2ª Dezena</button></article>
+      <article class="decendioCard" data-dec="3"><div class="decCardTop"><span>03</span><div><h4>3ª Dezena</h4><small>Dias 21 ao último dia</small></div></div><div class="field"><label for="pW3">% da meta mensal</label><input id="pW3" inputmode="decimal" placeholder="33,4"/></div><div class="decCardTotal"><label for="goalW3">Meta do período (R$)</label><input id="goalW3" inputmode="decimal" autocomplete="off" aria-label="Meta em reais do 3ª Dezena"/></div><div class="decCardFoot"><span>Situação</span><input disabled id="rpW3"/></div><button type="button" class="btn good decendioSaveButton" id="btnSaveDecendio3" data-dec-save="3">Salvar 3ª Dezena</button></article>
     </div>
     <section class="goalsInsightsV82" aria-labelledby="goalsInsightsTitle">
       <header class="goalsInsightsHeader">
@@ -1419,6 +1448,23 @@ body{ background-attachment: fixed; }
   </div>
 </section>
 </div>
+<section class="card ondisProjection" id="odgProjectionPanel" role="tabpanel" aria-labelledby="odgTabProjection" hidden style="display:none">
+  <div class="cardHeader ondisProjectionHeading">
+    <div class="goalsHeading"><span class="goalsEyebrow">INTELIGÊNCIA COMERCIAL</span><h2>Projeção de vendas</h2><p>Estimativa de fechamento com base no ritmo das vendas realizadas no mês.</p></div>
+    <div class="field ondisProjectionMonth"><label for="odgProjectionMonth">Mês de referência</label><input id="odgProjectionMonth" type="month"/></div>
+  </div>
+  <div class="cardBody">
+    <div class="ondisProjectionOverview">
+      <div class="ondisProjectionKpi"><span>Realizado da loja</span><strong id="odgProjectionActual">R$ 0,00</strong><small id="odgProjectionReference">Acumulado até hoje</small></div>
+      <div class="ondisProjectionKpi ondisProjectionFeatured"><span>Projeção de fechamento</span><strong id="odgProjectionForecast">R$ 0,00</strong><small id="odgProjectionPace">Com base no ritmo diário</small></div>
+      <div class="ondisProjectionKpi"><span>Meta mensal</span><strong id="odgProjectionTarget">R$ 0,00</strong><small id="odgProjectionProgress">Meta da loja</small></div>
+      <div class="ondisProjectionKpi"><span>Diferença prevista para a meta</span><strong id="odgProjectionGap">—</strong><small id="odgProjectionStatus">Comparativo no fechamento</small></div>
+    </div>
+    <div class="ondisProjectionSectionHead"><div><h3>Projeção por vendedor</h3><p>Ordenada do maior valor projetado para o menor. Administradores não participam das metas individuais.</p></div><span class="ondisProjectionPeriod" id="odgProjectionPeriod">—</span></div>
+    <div class="ondisProjectionTableWrap"><table class="ondisProjectionTable"><thead><tr><th>#</th><th>Vendedor</th><th>Realizado</th><th>Média diária</th><th>Projeção do mês</th><th>Meta individual</th><th>Projeção / meta</th></tr></thead><tbody id="odgProjectionRows"><tr><td colspan="7">Carregando projeções...</td></tr></tbody></table></div>
+    <p class="ondisProjectionNote" id="odgProjectionNote">Projeção linear: realizado até hoje ÷ dias transcorridos × dias do mês. São considerados os valores de vendas e as diferenças de trocas efetivamente recebidas.</p>
+  </div>
+</section>
 <!-- RANKING METAS -->
 <div id="viewMetasRank" style="display:none">
 <section class="rankGoalPage">
@@ -3564,13 +3610,62 @@ body{ background-attachment: fixed; }
   }
   function dailyGoalDaySelected(){return $('odgDayPick')?.value||todayKey();}
   function selectDailyTab(tab){
-    dailyGoalTab=tab==='day'?'day':'dec';
-    const day=dailyGoalTab==='day';
+    dailyGoalTab=tab==='day'?'day':tab==='projection'?'projection':'dec';
+    const day=dailyGoalTab==='day',projection=dailyGoalTab==='projection',dec=dailyGoalTab==='dec';
     $('odgTabDay')?.setAttribute('aria-selected',String(day));
-    $('odgTabDec')?.setAttribute('aria-selected',String(!day));
+    $('odgTabDec')?.setAttribute('aria-selected',String(dec));
+    $('odgTabProjection')?.setAttribute('aria-selected',String(projection));
     if($('odgDailyPanel')){$('odgDailyPanel').hidden=!day;$('odgDailyPanel').style.display=day?'block':'none';}
-    if($('odgDecPanel')){$('odgDecPanel').hidden=day;$('odgDecPanel').style.display=day?'none':'block';}
+    if($('odgDecPanel')){$('odgDecPanel').hidden=!dec;$('odgDecPanel').style.display=dec?'block':'none';}
+    if($('odgProjectionPanel')){$('odgProjectionPanel').hidden=!projection;$('odgProjectionPanel').style.display=projection?'block':'none';}
     if(day)renderDailyGoals();
+    if(projection)renderProjection();
+  }
+  function renderProjection(){
+    const el=$('odgProjectionMonth');
+    if(!el)return;
+    const mk=el.value||monthKey();
+    if(!/^\d{4}-\d{2}$/.test(mk))return;
+    if(!el.value)el.value=mk;
+    const current=monthKey(),today=todayKey();
+    const lastDay=daysInMonth(mk);
+    const past=mk<current,future=mk>current;
+    const elapsed=past?lastDay:future?0:Math.min(lastDay,Number(today.slice(8,10)));
+    const until=future?'':past?mk+'-'+String(lastDay).padStart(2,'0'):today;
+    const records=(state.records||[]).filter(r=>r&&r.dateKey&&r.dateKey.slice(0,7)===mk&&r.dateKey<=until);
+    const actual=totalReceitaMeta(records);
+    const rate=elapsed>0?actual/elapsed:0;
+    const projected=past?actual:elapsed>0?rate*lastDay:0;
+    const target=Number(getGoalsForMonth(mk).monthly||0);
+    const put=(id,value)=>{const node=$(id);if(node)node.textContent=value;};
+    put('odgProjectionActual',formatMoney(actual));
+    put('odgProjectionForecast',future?'—':formatMoney(projected));
+    put('odgProjectionTarget',target>0?formatMoney(target):'Não definida');
+    put('odgProjectionReference',future?'Mês ainda não iniciado':past?'Resultado de mês encerrado':'Acumulado até '+today.split('-').reverse().join('/'));
+    put('odgProjectionPace',future?'Sem dias transcorridos':past?'Realizado final do mês':'Média de '+formatMoney(rate)+' / dia');
+    put('odgProjectionProgress',target>0?((actual/target)*100).toFixed(1).replace('.',',')+'% realizado':'Configure a meta mensal');
+    put('odgProjectionGap',!target||future?'—':formatMoney(Math.abs(projected-target)));
+    put('odgProjectionStatus',!target?'Meta não configurada':future?'Sem projeção disponível':projected>=target?'Acima da meta prevista':'Abaixo da meta prevista');
+    put('odgProjectionPeriod',mk.slice(5,7)+'/'+mk.slice(0,4)+' · '+(future?'Aguardando mês':past?'Fechado':elapsed+' de '+lastDay+' dias'));
+    const eligible=(state.sellers||[]).filter(s=>!sellerIsManager(s) && (s.active!==false&&!s.archived || records.some(r=>r.sellerId===s.id)));
+    const rows=eligible.map(s=>{
+      const realized=totalReceitaMeta(records.filter(r=>r.sellerId===s.id));
+      const forecast=past?realized:elapsed>0?realized/elapsed*lastDay:0;
+      const goal=Number(getVendorMonthlyTarget(mk,s.id)||0);
+      return {name:s.name||'Vendedor',realized,forecast,goal};
+    }).sort((a,b)=>b.forecast-a.forecast||b.realized-a.realized||a.name.localeCompare(b.name,'pt-BR'));
+    const tbody=$('odgProjectionRows');
+    if(tbody){
+      tbody.replaceChildren();
+      if(!rows.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=7;td.textContent='Nenhum vendedor disponível para este mês.';tr.appendChild(td);tbody.appendChild(tr);}
+      rows.forEach((r,i)=>{
+        const tr=document.createElement('tr');
+        const values=[i+1,r.name,formatMoney(r.realized),elapsed>0?formatMoney(r.realized/elapsed):'—',future?'—':formatMoney(r.forecast),r.goal>0?formatMoney(r.goal):'Não definida',r.goal>0&&!future?(r.forecast/r.goal*100).toFixed(1).replace('.',',')+'%':'—'];
+        values.forEach(value=>{const td=document.createElement('td');td.textContent=String(value);tr.appendChild(td);});
+        tbody.appendChild(tr);
+      });
+    }
+    put('odgProjectionNote',future?'Este mês ainda não começou. A projeção será exibida quando houver dias transcorridos.':past?'Mês encerrado: valores realizados, sem extrapolação. Trocas recebidas são consideradas nas metas.':'Projeção linear até '+today.split('-').reverse().join('/')+': resultado registrado ÷ '+elapsed+' dias transcorridos × '+lastDay+' dias do mês. Inclui diferenças positivas de trocas efetivamente recebidas. Os valores são estimativas, não garantias. A loja inclui vendas lançadas por gestores, mesmo sem meta individual.');
   }
   function dailyGoalBanner(el,day,record,achieved){
     if(!el)return;
@@ -3686,6 +3781,8 @@ body{ background-attachment: fixed; }
   }
   $('odgTabDec')?.addEventListener('click',()=>selectDailyTab('dec'));
   $('odgTabDay')?.addEventListener('click',()=>selectDailyTab('day'));
+  $('odgTabProjection')?.addEventListener('click',()=>selectDailyTab('projection'));
+  $('odgProjectionMonth')?.addEventListener('change',renderProjection);
   $('odgDayPick')?.addEventListener('change',()=>{dailyGoalsRenderedKey='';dailyGoalInputDay();});
   $('odgMonthPick')?.addEventListener('change',dailyGoalMonthChanged);
   $('odgSave')?.addEventListener('click',saveDailyGoal);
@@ -5215,7 +5312,7 @@ body{ background-attachment: fixed; }
     save(state);
     renderAll();
 
-    if($("viewMetas").style.display !== "none") { renderGoals(); if(dailyGoalTab==='day')renderDailyGoals(); }
+    if($("viewMetas").style.display !== "none") { renderGoals(); if(dailyGoalTab==='day')renderDailyGoals(); if(dailyGoalTab==='projection')renderProjection(); }
     syncDailyGoalVictory();
     if($("viewMetasRank").style.display !== "none") renderMetaRank();
     if($("viewNoConv").style.display !== "none") renderNoConv();
@@ -6687,7 +6784,7 @@ body{ background-attachment: fixed; }
     renderCurrent();
     if($("viewOps").style.display !== "none") renderInteligenciaOps();
     if($("viewDados").style.display !== "none"){renderData();renderInteligenciaDados();}
-    if($("viewMetas").style.display !== "none") { renderGoals(); if(dailyGoalTab==='day')renderDailyGoals(); }
+    if($("viewMetas").style.display !== "none") { renderGoals(); if(dailyGoalTab==='day')renderDailyGoals(); if(dailyGoalTab==='projection')renderProjection(); }
     syncDailyGoalVictory();
     if($("viewMetasRank").style.display !== "none") renderMetaRank();
     if($("viewNoConv").style.display !== "none") renderNoConv();
@@ -6733,7 +6830,7 @@ body{ background-attachment: fixed; }
     try{
       if(tab === "ops"){ show("viewOps","tabOps"); syncDailyGoalVictory(); }
       else if(tab === "dados"){ show("viewDados","tabDados"); renderData();renderInteligenciaDados(); }
-      else if(tab === "metas"){ show("viewMetas","tabMetas"); renderGoals(); if(dailyGoalTab==='day')renderDailyGoals(); syncDailyGoalVictory(); }
+      else if(tab === "metas"){ show("viewMetas","tabMetas"); renderGoals(); if(dailyGoalTab==='day')renderDailyGoals(); if(dailyGoalTab==='projection')renderProjection(); syncDailyGoalVictory(); }
       else if(tab === "metasRank"){ show("viewMetasRank","tabMetasRank"); renderMetaRank(); }
       else if(tab === "noConv"){ show("viewNoConv","tabNoConv"); renderNoConv(); }
       else if(tab === "dashboard"){ show("viewDashboard","tabDashboard"); try{ renderDashboard(); }catch(err){ console.error("renderDashboard failed", err); } }
