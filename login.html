@@ -180,7 +180,9 @@
   const auth = getAuth(app);
   const db   = getFirestore(app);
 
+  let cadastroEmAndamento = false;
   onAuthStateChanged(auth, async (user)=>{
+    if(cadastroEmAndamento) return;
     if(!user) return;
     const continueLogin=async()=>{ showLoading("Verificando acesso..."); await redirectByUser(user); };
     if(window.ONDIS_INTRO_DONE) await continueLogin();
@@ -195,8 +197,19 @@
   async function redirectByUser(user){
     if((user.email||"").toLowerCase() === SUPER_ADMIN_EMAIL){ window.location.href="./superadmin.html"; return; }
     const p = await getProfile(user.uid);
-    const role = p?.role || "seller";
-    if(role === "superadmin"){ window.location.href="./superadmin.html"; return; }
+    if(!p){
+      await signOut(auth);
+      hideLoading();
+      showMsg("loginMsg","A conta existe, mas o cadastro do usuário não foi encontrado no banco de dados. Solicite ao administrador a regularização do seu perfil.","error");
+      return;
+    }
+    if(p.active === false){
+      await signOut(auth);
+      hideLoading();
+      showMsg("loginMsg","Sua conta está desativada. Procure o administrador.","error");
+      return;
+    }
+    if(p.role === "superadmin"){ window.location.href="./superadmin.html"; return; }
     window.location.href = "./index.html";
   }
 
@@ -245,18 +258,31 @@
     if(!store){ hideLoading(); btn.disabled=false; showMsg("cadMsg","Código de loja inválido. Confira com seu gestor.","error"); return; }
 
     showLoading("Criando conta...");
+    cadastroEmAndamento = true;
+    let contaAuthCriada = false;
     try{
       const cred = await createUserWithEmailAndPassword(auth, email, senha);
+      contaAuthCriada = true;
       await setDoc(doc(db,"users",cred.user.uid), {
         uid:cred.user.uid, name:nome, email:email, role:"seller",
         storeId:store.id, storeIds:[store.id], active:true, createdAt:new Date().toISOString()
       });
-      showMsg("cadMsg","Conta criada na loja \""+(store.name||codigo)+"\"! Entrando...","success");
-      setTimeout(()=> window.location.href="./index.html", 1000);
+      // Só libera a entrada depois que o documento do usuário foi salvo.
+      showMsg("cadMsg",`Conta criada na loja "${store.name||codigo}"! Entrando...`,"success");
+      window.location.href="./index.html";
     }catch(e){
+      console.error("Erro ao finalizar cadastro de usuário:", e);
+      if(contaAuthCriada){
+        try{ await signOut(auth); }catch(err){ console.error("Erro ao encerrar cadastro incompleto:",err); }
+      }
       hideLoading(); btn.disabled=false;
       const msgs={"auth/email-already-in-use":"Este e-mail já está cadastrado.","auth/invalid-email":"E-mail inválido.","auth/weak-password":"Senha muito fraca."};
-      showMsg("cadMsg", msgs[e.code]||"Erro ao cadastrar. Tente novamente.","error");
+      const message = contaAuthCriada
+        ? "A conta de acesso foi criada, mas o perfil não foi salvo no banco de dados. Não é possível entrar até que o administrador regularize o cadastro."
+        : (msgs[e.code]||"Erro ao cadastrar. Tente novamente.");
+      showMsg("cadMsg",message,"error");
+    }finally{
+      cadastroEmAndamento = false;
     }
   };
 

@@ -7758,15 +7758,26 @@ body{ background-attachment: fixed; }
       return;
     }
 
-    // Busca o perfil no Firestore
-    let profile = { role:"seller", name:user.email, email:user.email };
+    // Busca o perfil no Firestore. Uma conta no Authentication sem documento
+    // em users/{uid} não pode entrar como vendedor padrão.
+    let profile = null;
+    let profileError = null;
     try{
       const snap = await getDoc(doc(db,"users",user.uid));
-      if(snap.exists()) profile = { ...profile, ...snap.data() };
-    }catch(e){ console.error("Erro ao buscar perfil:", e); }
+      if(snap.exists()) profile = snap.data();
+    }catch(e){ profileError = e; console.error("Erro ao buscar perfil:", e); }
 
-    // Super admin fixo por e-mail (sempre tem o maior nível, independe do Firestore)
-    if((user.email||"").toLowerCase() === SUPER_ADMIN_EMAIL) profile.role = "superadmin";
+    // Mantém a exceção existente para o Super Admin principal.
+    if((user.email||"").toLowerCase() === SUPER_ADMIN_EMAIL){
+      profile = { role:"superadmin", name:user.email, email:user.email, ...profile, role:"superadmin" };
+    }else if(!profile){
+      alert(profileError
+        ? "Não foi possível verificar seu cadastro no banco de dados. Tente novamente ou procure o administrador."
+        : "Sua conta de acesso existe, mas seu perfil não está cadastrado no banco de dados. Procure o administrador.");
+      await signOut(auth);
+      window.location.href = "./login.html";
+      return;
+    }
 
     // Bloqueia se estiver inativo
     if(profile.active === false){
