@@ -163,7 +163,7 @@
       <!-- USERS -->
       <section class="sa-panel" data-sa-panel="users" id="saUsers" aria-label="Usuários e permissões">
         <div class="sa-section-title"><div><span class="sa-label-overline">PESSOAS E PERMISSÕES</span><h2>Usuários e acessos</h2><p>Administre perfis, vincule unidades e auxilie no acesso das equipes.</p></div><span class="sa-section-chip">Permissões por usuário</span></div>
-        <div class="sa-surface sa-table-card"><div class="sa-surface-heading sa-table-toolbar"><div><span class="sa-label-overline">CONTAS CADASTRADAS</span><h3>Equipe da rede <span class="sa-number-chip" id="saUsersCount">—</span></h3></div><div class="sa-table-filters"><label class="sa-search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m16 16 5 5"/></svg><input id="saUserSearch" type="search" placeholder="Buscar nome ou e-mail" aria-label="Buscar usuário"/></label><select id="saUserRole" aria-label="Filtrar perfil"><option value="">Todos os perfis</option><option value="superadmin">Super Admin</option><option value="admin">Administrador</option><option value="seller">Vendedor</option></select><select id="saUserStatus" aria-label="Filtrar situação"><option value="">Todos os status</option><option value="ativo">Ativos</option><option value="inativo">Inativos</option></select></div></div><div class="sa-table-scroll" id="tabelaUsuarios"><div class="hint">Carregando usuários...</div></div><div class="sa-table-footer" id="saUsersFooter">—</div></div>
+        <div class="sa-surface sa-table-card"><div class="sa-surface-heading sa-table-toolbar"><div><span class="sa-label-overline">CONTAS CADASTRADAS</span><h3>Equipe da rede <span class="sa-number-chip" id="saUsersCount">—</span></h3></div><div class="sa-table-filters"><label class="sa-search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m16 16 5 5"/></svg><input id="saUserSearch" type="search" placeholder="Buscar nome ou e-mail" aria-label="Buscar usuário"/></label><select id="saUserRole" aria-label="Filtrar perfil"><option value="">Todos os perfis</option><option value="superadmin">Super Admin</option><option value="admin">Administrador</option><option value="seller">Vendedor</option></select><select id="saUserStatus" aria-label="Filtrar situação"><option value="">Todos os status</option><option value="ativo">Ativos</option><option value="inativo">Inativos</option><option value="pendente">Pendentes</option></select></div></div><div id="saAuthStatus" class="sa-note" role="status" aria-live="polite" style="display:none"></div><div class="sa-table-scroll" id="tabelaUsuarios"><div class="hint">Carregando usuários...</div></div><div class="sa-table-footer" id="saUsersFooter">—</div></div>
         <div class="sa-note"><span aria-hidden="true">i</span><p>Alterações de perfil, loja e exclusão afetam as permissões de acesso. Confira o usuário selecionado antes de confirmar cada ação.</p></div>
       </section>
 
@@ -184,6 +184,7 @@
   import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
   import { getAuth, onAuthStateChanged, signOut, sendPasswordResetEmail }
     from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
+  import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-functions.js";
   import { getFirestore, collection, getDocs, doc, getDoc, setDoc, updateDoc, deleteDoc, deleteField, query, where, addDoc }
     from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
 
@@ -201,9 +202,13 @@
   const app  = initializeApp(firebaseConfig);
   const auth = getAuth(app);
   const db   = getFirestore(app);
+  const functions = getFunctions(app,'southamerica-east1');
+  const listarContas = httpsCallable(functions,'ondisListarContasAuth');
+  const vincularConta = httpsCallable(functions,'ondisVincularContaPendente');
 
   let LOJAS = [];
   let USERS = [];
+  let CONTAS_PENDENTES = [];
 
   function showLoading(m){ document.getElementById("loadingScreen").classList.add("show"); document.getElementById("loadingMsg").textContent=m||"Carregando..."; }
   function hideLoading(){ document.getElementById("loadingScreen").classList.remove("show"); }
@@ -241,6 +246,22 @@
       LOJAS = []; ls.forEach(d=> LOJAS.push({ id:d.id, ...d.data() }));
       const us = await getDocs(collection(db,"users"));
       USERS = []; us.forEach(d=> USERS.push({ uid:d.id, ...d.data() }));
+      CONTAS_PENDENTES = [];
+      const authStatus=document.getElementById('saAuthStatus');
+      try{
+        const response=await listarContas({});
+        const raw=Array.isArray(response.data?.accounts)?response.data.accounts:[];
+        const saved=new Set(USERS.map(u=>u.uid));
+        CONTAS_PENDENTES=raw.filter(u=>u.uid&&!saved.has(u.uid));
+        authStatus.style.display=CONTAS_PENDENTES.length?'block':'none';
+        authStatus.textContent=CONTAS_PENDENTES.length
+          ? `${CONTAS_PENDENTES.length} conta(s) do Firebase Authentication sem perfil no ONDIS. Vincule cada uma à loja correta para liberar o acesso.`:'';
+        if(response.data?.partial){authStatus.style.display='block';authStatus.textContent+=' A consulta foi limitada; atualize a listagem para verificar outras contas.';}
+      }catch(authError){
+        console.warn('Sincronização de contas Authentication indisponível:',authError);
+        authStatus.style.display='block';
+        authStatus.textContent='A listagem do Authentication não está disponível. Publique as funções administrativas do ONDIS para visualizar e regularizar contas sem perfil. Os usuários do Firestore continuam sendo exibidos.';
+      }
       renderKpis(); renderLojas(); renderUsuarios();
     }catch(e){ console.error(e); alert(msgErro(e,"carregar os dados")); }
     hideLoading();
@@ -254,7 +275,7 @@
       <div class="kpi"><div class="t">Lojas</div><div class="v">${nLojas}</div></div>
       <div class="kpi"><div class="t">Administradores</div><div class="v">${nAdmins}</div></div>
       <div class="kpi"><div class="t">Vendedores</div><div class="v">${nSellers}</div></div>
-      <div class="kpi"><div class="t">Usuários totais</div><div class="v">${USERS.length}</div></div>`;
+      <div class="kpi"><div class="t">Usuários totais</div><div class="v">${USERS.length + CONTAS_PENDENTES.length}</div></div>`;
   }
 
   function nomeLoja(id){ const l=LOJAS.find(x=>x.id===id); return l?(l.name||l.code):"—"; }
@@ -303,9 +324,37 @@
     wrap.innerHTML = `<table><thead><tr><th>Loja</th><th>Código</th><th>Usuários</th><th>Segmento</th><th>Módulos</th><th>Ações</th></tr></thead><tbody>${rows}</tbody></table>`;
   }
 
+  function escapeHtml(input){
+    return String(input??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  }
+
+  window.vincularContaPendente=async function(uid){
+    const user=CONTAS_PENDENTES.find(u=>u.uid===uid);
+    const select=document.getElementById('saPendingStore_'+uid);
+    const storeId=select?.value;
+    if(!user||!storeId){alert('Escolha a loja antes de vincular o usuário.');return;}
+    const store=LOJAS.find(l=>l.id===storeId);
+    if(!confirm(`Vincular a conta ${user.email||uid} como vendedor da loja ${store?.name||storeId}?`))return;
+    showLoading('Regularizando usuário...');
+    try{
+      await vincularConta({uid,storeId});
+      await carregarTudo();
+    }catch(err){console.error(err);alert('Não foi possível vincular a conta: '+(err.message||'erro no servidor'));hideLoading();}
+  };
+
   function renderUsuarios(){
     const wrap = document.getElementById("tabelaUsuarios");
-    if(USERS.length===0){ wrap.innerHTML='<div class="hint">Nenhum usuário ainda.</div>'; return; }
+    if(USERS.length===0 && CONTAS_PENDENTES.length===0){ wrap.innerHTML='<div class="hint">Nenhum usuário ainda.</div>'; return; }
+    const pendingRows=CONTAS_PENDENTES.map(u=>{
+      const choices=LOJAS.map(l=>`<option value="${escapeHtml(l.id)}">${escapeHtml(l.name||l.code||l.id)}</option>`).join('');
+      return `<tr>
+        <td><b>${escapeHtml(u.displayName||'Cadastro pendente')}</b><br><span style="font-size:11px;color:#9db0d0">${escapeHtml(u.email||'E-mail não informado')}</span></td>
+        <td><span class="tag seller">Vendedor (pendente)</span></td>
+        <td><span class="tag inactive">Pendente</span></td>
+        <td>${LOJAS.length?`<select id="saPendingStore_${u.uid}" aria-label="Loja para ${escapeHtml(u.email||u.uid)}"><option value="">Selecione a loja</option>${choices}</select>`:'Nenhuma loja cadastrada'}</td>
+        <td>${LOJAS.length?`<button class="btn" onclick="vincularContaPendente('${u.uid}')">Vincular e ativar</button>`:'—'}</td>
+      </tr>`;
+    }).join('');
     const rows = USERS.map(u=>{
       const roleTag = u.role==="superadmin" ? '<span class="tag super">Super Admin</span>'
                     : u.role==="admin" ? '<span class="tag admin">Administrador</span>'
@@ -336,7 +385,7 @@
         <td>${acoes}</td>
       </tr>`;
     }).join("");
-    wrap.innerHTML = `<table><thead><tr><th>Usuário</th><th>Perfil</th><th>Status</th><th>Loja(s)</th><th>Ações</th></tr></thead><tbody>${rows}</tbody></table>`;
+    wrap.innerHTML = `<table><thead><tr><th>Usuário</th><th>Perfil</th><th>Status</th><th>Loja(s)</th><th>Ações</th></tr></thead><tbody>${pendingRows}${rows}</tbody></table>`;
   }
 
   window.criarLoja = async function(){

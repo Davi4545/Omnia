@@ -155,3 +155,55 @@ exports.cancelarNFCe = onCall({ secrets: [FOCUS_NFE_TOKENS], region: 'southameri
   });
   return { ok: result.ok, cancelada, ...body };
 });
+
+
+// Listagem administrativa de contas criadas no Firebase Authentication.
+// Somente um superadministrador com perfil existente no Firestore pode executar.
+async function exigirSuperAdminONDIS(request){
+  if(!request.auth?.uid) throw new HttpsError('unauthenticated','Faça login para consultar usuários.');
+  const profile=await db.doc(`users/${request.auth.uid}`).get();
+  if(!profile.exists || profile.data()?.role!=='superadmin' || profile.data()?.active===false){
+    throw new HttpsError('permission-denied','Acesso exclusivo do Super Admin.');
+  }
+}
+
+exports.ondisListarContasAuth=onCall({region:'southamerica-east1'},async(request)=>{
+  await exigirSuperAdminONDIS(request);
+  const accounts=[];
+  let token;
+  let partial=false;
+  for(let page=0;page<20;page++){
+    const result=await admin.auth().listUsers(1000,token);
+    for(const u of result.users){
+      accounts.push({uid:u.uid,email:u.email||'',displayName:u.displayName||'',disabled:!!u.disabled});
+    }
+    if(!result.pageToken){token=null;break;}
+    token=result.pageToken;
+    if(page===19) partial=true;
+  }
+  return {accounts,partial};
+});
+
+// Não inventa loja nem permissões: a vinculação é explícita no painel do Super Admin.
+exports.ondisVincularContaPendente=onCall({region:'southamerica-east1'},async(request)=>{
+  await exigirSuperAdminONDIS(request);
+  const {uid,storeId}=request.data||{};
+  if(typeof uid!=='string'||!uid||uid.length>128 || typeof storeId!=='string'||!storeId||storeId.length>256){
+    throw new HttpsError('invalid-argument','Identificação de usuário ou loja inválida.');
+  }
+  const authUser=await admin.auth().getUser(uid).catch(err=>{
+    if(err.code==='auth/user-not-found')throw new HttpsError('not-found','Conta não encontrada no Authentication.');
+    throw err;
+  });
+  if(authUser.disabled)throw new HttpsError('failed-precondition','Essa conta está desativada no Authentication.');
+  const store=await db.doc(`stores/${storeId}`).get();
+  if(!store.exists)throw new HttpsError('not-found','Loja não encontrada.');
+  const profileRef=db.doc(`users/${uid}`);
+  try{
+    await profileRef.create({uid,name:authUser.displayName||authUser.email?.split('@')[0]||'Vendedor',email:authUser.email||'',role:'seller',storeId,storeIds:[storeId],active:true,createdAt:new Date().toISOString()});
+  }catch(err){
+    if(err.code===6||err.code==='already-exists')throw new HttpsError('already-exists','Usuário já tem um perfil. Atualize a lista.');
+    throw err;
+  }
+  return {ok:true,uid};
+});
