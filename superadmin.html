@@ -184,7 +184,6 @@
   import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
   import { getAuth, onAuthStateChanged, signOut, sendPasswordResetEmail }
     from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
-  import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-functions.js";
   import { getFirestore, collection, getDocs, doc, getDoc, setDoc, updateDoc, deleteDoc, deleteField, query, where, addDoc }
     from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
 
@@ -202,9 +201,6 @@
   const app  = initializeApp(firebaseConfig);
   const auth = getAuth(app);
   const db   = getFirestore(app);
-  const functions = getFunctions(app,'southamerica-east1');
-  const listarContas = httpsCallable(functions,'ondisListarContasAuth');
-  const vincularConta = httpsCallable(functions,'ondisVincularContaPendente');
 
   let LOJAS = [];
   let USERS = [];
@@ -246,21 +242,13 @@
       LOJAS = []; ls.forEach(d=> LOJAS.push({ id:d.id, ...d.data() }));
       const us = await getDocs(collection(db,"users"));
       USERS = []; us.forEach(d=> USERS.push({ uid:d.id, ...d.data() }));
-      CONTAS_PENDENTES = [];
+      // A listagem consulta o Firestore, sem depender de Cloud Functions ausentes.
+      // Contas antigas só no Authentication solicitam cadastro pela tela de login.
+      CONTAS_PENDENTES=[];
       const authStatus=document.getElementById('saAuthStatus');
-      try{
-        const response=await listarContas({});
-        const raw=Array.isArray(response.data?.accounts)?response.data.accounts:[];
-        const saved=new Set(USERS.map(u=>u.uid));
-        CONTAS_PENDENTES=raw.filter(u=>u.uid&&!saved.has(u.uid));
-        authStatus.style.display=CONTAS_PENDENTES.length?'block':'none';
-        authStatus.textContent=CONTAS_PENDENTES.length
-          ? `${CONTAS_PENDENTES.length} conta(s) do Firebase Authentication sem perfil no ONDIS. Vincule cada uma à loja correta para liberar o acesso.`:'';
-        if(response.data?.partial){authStatus.style.display='block';authStatus.textContent+=' A consulta foi limitada; atualize a listagem para verificar outras contas.';}
-      }catch(authError){
-        console.warn('Sincronização de contas Authentication indisponível:',authError);
+      if(authStatus){
         authStatus.style.display='block';
-        authStatus.textContent='A listagem do Authentication não está disponível. Publique as funções administrativas do ONDIS para visualizar e regularizar contas sem perfil. Os usuários do Firestore continuam sendo exibidos.';
+        authStatus.textContent='Contas antigas que existem apenas no Authentication devem entrar com e-mail e senha e usar “Concluir cadastro” para solicitar aprovação. Depois aparecem aqui como Pendentes.';
       }
       renderKpis(); renderLojas(); renderUsuarios();
     }catch(e){ console.error(e); alert(msgErro(e,"carregar os dados")); }
@@ -328,20 +316,6 @@
     return String(input??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
   }
 
-  window.vincularContaPendente=async function(uid){
-    const user=CONTAS_PENDENTES.find(u=>u.uid===uid);
-    const select=document.getElementById('saPendingStore_'+uid);
-    const storeId=select?.value;
-    if(!user||!storeId){alert('Escolha a loja antes de vincular o usuário.');return;}
-    const store=LOJAS.find(l=>l.id===storeId);
-    if(!confirm(`Vincular a conta ${user.email||uid} como vendedor da loja ${store?.name||storeId}?`))return;
-    showLoading('Regularizando usuário...');
-    try{
-      await vincularConta({uid,storeId});
-      await carregarTudo();
-    }catch(err){console.error(err);alert('Não foi possível vincular a conta: '+(err.message||'erro no servidor'));hideLoading();}
-  };
-
   function renderUsuarios(){
     const wrap = document.getElementById("tabelaUsuarios");
     if(USERS.length===0 && CONTAS_PENDENTES.length===0){ wrap.innerHTML='<div class="hint">Nenhum usuário ainda.</div>'; return; }
@@ -356,6 +330,7 @@
       </tr>`;
     }).join('');
     const rows = USERS.map(u=>{
+      const isPending = u.pendingApproval === true;
       const roleTag = u.role==="superadmin" ? '<span class="tag super">Super Admin</span>'
                     : u.role==="admin" ? '<span class="tag admin">Administrador</span>'
                     : '<span class="tag seller">Vendedor</span>';
@@ -366,8 +341,10 @@
       }).join("");
 
       let acoes = "";
-      if(u.role!=="superadmin"){
-        acoes = u.role==="admin"
+      if(isPending && u.role === "seller"){
+        acoes += `<button class="btn good" onclick="aprovarCadastro('${u.uid}')">Aprovar cadastro</button> `;
+      }else if(u.role!=="superadmin"){
+        acoes += u.role==="admin"
           ? `<button class="btn" onclick="setRole('${u.uid}','seller')">Tornar vendedor</button>`
           : `<button class="btn warn" onclick="setRole('${u.uid}','admin')">Tornar ADM</button>`;
         acoes += ` <button class="btn bad" onclick="excluirUser('${u.uid}','${(u.name||"").replace(/'/g,"")}')">Excluir</button>`;
@@ -380,13 +357,27 @@
       return `<tr>
         <td><b>${u.name||"—"}</b><br><span style="font-size:11px;color:#9db0d0">${u.email||""}</span></td>
         <td>${roleTag}</td>
-        <td><span class="tag ${u.active===false?'inactive':'active'}">${u.active===false?'Inativo':'Ativo'}</span></td>
+        <td><span class="tag ${isPending?'inactive':(u.active===false?'inactive':'active')}">${isPending?'Pendente':(u.active===false?'Inativo':'Ativo')}</span></td>
         <td>${ u.role==="admin" ? `<div class="storesChk">${lojasChk}</div>` : (u.role==="seller" ? selectLojaVendedor(u) : "—") }</td>
         <td>${acoes}</td>
       </tr>`;
     }).join("");
     wrap.innerHTML = `<table><thead><tr><th>Usuário</th><th>Perfil</th><th>Status</th><th>Loja(s)</th><th>Ações</th></tr></thead><tbody>${pendingRows}${rows}</tbody></table>`;
   }
+
+  window.aprovarCadastro = async function(uid){
+    const u=USERS.find(x=>x.uid===uid);
+    if(!u||u.role!=='seller'||u.pendingApproval!==true)return;
+    if(!u.storeId || !LOJAS.some(l=>l.id===u.storeId)){
+      alert('O usuário precisa estar vinculado a uma loja válida antes da aprovação.');return;
+    }
+    if(!confirm(`Aprovar o cadastro de ${u.name||u.email||uid} na loja ${nomeLoja(u.storeId)}?`))return;
+    showLoading('Aprovando cadastro...');
+    try{
+      await updateDoc(doc(db,'users',uid),{active:true,pendingApproval:false});
+      await carregarTudo();
+    }catch(e){console.error(e);hideLoading();alert(msgErro(e,'aprovar o cadastro'));}
+  };
 
   window.criarLoja = async function(){
     const nome = document.getElementById("novaLojaNome").value.trim();

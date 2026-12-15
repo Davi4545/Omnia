@@ -46,6 +46,14 @@
 <link rel="stylesheet" href="./ondis-visual-v4.css?v=4.0.0"/>
 
 <link rel="stylesheet" href="./ondis-contraste-global-v6.css?v=6.0.0">
+<style>
+/* ONDIS: recuperação segura de conta Authentication sem perfil Firestore. */
+#recuperarPerfil[hidden]{display:none!important}
+.ondisRecoveryPanel{margin-top:16px;padding:17px;border:1px solid rgba(210,42,73,.35);border-radius:13px;background:rgba(173,24,54,.09)}
+.ondisRecoveryPanel h3{font-size:15px;font-weight:800;margin:0 0 6px;color:#f4f6fb}
+.ondisRecoveryPanel p{font-size:12px;line-height:1.55;color:#b8c5d7;margin:0 0 14px}
+.ondisRecoveryPanel .btn:not(.good){background:transparent}
+</style>
 </head>
 <body class="loginPage introPlaying">
 
@@ -145,6 +153,15 @@
       <a href="#" onclick="esqueciSenha();return false;" style="color:#9db0d0;font-size:13px;text-decoration:none;border-bottom:1px solid rgba(157,176,208,.3);">Esqueci minha senha</a>
     </div>
     <div class="msg" id="loginMsg"></div>
+    <section id="recuperarPerfil" class="ondisRecoveryPanel" hidden aria-label="Regularizar cadastro existente">
+      <h3>Concluir cadastro da conta</h3>
+      <p>Seu e-mail e senha estão corretos, mas falta vincular seu cadastro a uma loja. Informe os dados abaixo para solicitar aprovação ao gestor.</p>
+      <div class="field"><label for="recCodigoLoja">Código da loja</label><input id="recCodigoLoja" autocomplete="off" placeholder="Código fornecido pelo gestor" style="text-transform:uppercase"/></div>
+      <div class="field"><label for="recNomeCompleto">Nome completo</label><input id="recNomeCompleto" autocomplete="name" placeholder="Seu nome completo"/></div>
+      <button type="button" class="btn good" id="btnRecuperarPerfil" onclick="solicitarRegularizacao()">Solicitar aprovação</button>
+      <button type="button" class="btn" onclick="cancelarRegularizacao()">Sair desta conta</button>
+      <div class="msg" id="recuperacaoMsg" aria-live="polite"></div>
+    </section>
   </div>
 
   <div id="formCadastro" style="display:none">
@@ -198,9 +215,17 @@
     if((user.email||"").toLowerCase() === SUPER_ADMIN_EMAIL){ window.location.href="./superadmin.html"; return; }
     const p = await getProfile(user.uid);
     if(!p){
+      hideLoading();
+      document.getElementById("recuperarPerfil").hidden=false;
+      document.getElementById("recNomeCompleto").value=user.displayName||"";
+      showMsg("loginMsg","Conta identificada no Authentication, mas sem perfil no ONDIS. Informe sua loja abaixo para solicitar aprovação.","error");
+      return;
+    }
+    document.getElementById("recuperarPerfil").hidden=true;
+    if(p.pendingApproval === true){
       await signOut(auth);
       hideLoading();
-      showMsg("loginMsg","A conta existe, mas o cadastro do usuário não foi encontrado no banco de dados. Solicite ao administrador a regularização do seu perfil.","error");
+      showMsg("loginMsg","Seu cadastro está aguardando aprovação do administrador da loja.","error");
       return;
     }
     if(p.active === false){
@@ -265,11 +290,12 @@
       contaAuthCriada = true;
       await setDoc(doc(db,"users",cred.user.uid), {
         uid:cred.user.uid, name:nome, email:email, role:"seller",
-        storeId:store.id, storeIds:[store.id], active:true, createdAt:new Date().toISOString()
+        storeId:store.id, storeIds:[store.id], active:false, pendingApproval:true, createdAt:new Date().toISOString()
       });
       // Só libera a entrada depois que o documento do usuário foi salvo.
-      showMsg("cadMsg",`Conta criada na loja "${store.name||codigo}"! Entrando...`,"success");
-      window.location.href="./index.html";
+      showMsg("cadMsg",`Cadastro enviado para a loja "${store.name||codigo}". Aguarde a aprovação do administrador.`,"success");
+      await signOut(auth);
+      hideLoading(); btn.disabled=false;
     }catch(e){
       console.error("Erro ao finalizar cadastro de usuário:", e);
       if(contaAuthCriada){
@@ -283,6 +309,48 @@
       showMsg("cadMsg",message,"error");
     }finally{
       cadastroEmAndamento = false;
+    }
+  };
+
+  // Recuperação de conta antiga somente pelo próprio titular autenticado.
+  // A regra Firestore vigente cria exclusivamente perfil seller inativo e pendente.
+  window.solicitarRegularizacao = async function(){
+    const user=auth.currentUser;
+    if(!user){showMsg("loginMsg","Sua sessão expirou. Entre novamente.","error");return;}
+    const code=document.getElementById("recCodigoLoja").value.trim().toUpperCase();
+    const name=document.getElementById("recNomeCompleto").value.trim();
+    const button=document.getElementById("btnRecuperarPerfil");
+    if(!code || !name){showMsg("recuperacaoMsg","Informe o código da loja e seu nome completo.","error");return;}
+    button.disabled=true;
+    showLoading("Solicitando aprovação...");
+    try{
+      const store=await findStoreByCode(code);
+      if(!store)throw new Error("Código de loja inválido.");
+      const existing=await getDoc(doc(db,"users",user.uid));
+      if(existing.exists()){
+        showMsg("recuperacaoMsg","Este usuário já possui perfil. Entre novamente ou solicite a aprovação ao gestor.","error");
+        return;
+      }
+      await setDoc(doc(db,"users",user.uid),{
+        uid:user.uid,name,email:user.email,role:"seller",
+        storeId:store.id,storeIds:[store.id],active:false,pendingApproval:true,
+        createdAt:new Date().toISOString()
+      });
+      await signOut(auth);
+      document.getElementById("recuperarPerfil").hidden=true;
+      showMsg("loginMsg","Cadastro vinculado à loja. Agora você aparece como Pendente na Equipe da rede. Aguarde aprovação do gestor para entrar.","success");
+    }catch(e){
+      console.error("Erro ao regularizar perfil:",e);
+      const msg=e?.code==="permission-denied"||e?.code==="firestore/permission-denied"
+        ? "O Firestore negou o cadastro. Confira se as regras atuais foram publicadas e se a loja existe."
+        : (e?.message==="Código de loja inválido."?e.message:"Não foi possível concluir a solicitação. Tente novamente.");
+      showMsg("recuperacaoMsg",msg,"error");
+    }finally{hideLoading();button.disabled=false;}
+  };
+  window.cancelarRegularizacao=async function(){
+    try{await signOut(auth);}finally{
+      document.getElementById("recuperarPerfil").hidden=true;
+      showMsg("loginMsg","Você saiu desta conta.","success");
     }
   };
 
