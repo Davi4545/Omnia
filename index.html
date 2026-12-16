@@ -1257,9 +1257,9 @@ body{ background-attachment: fixed; }
 </style>
 <!-- DADOS -->
 <div id="viewDados" style="display:none">
-<section class="card">
+<section class="card ondisDataExecutive">
 <div class="cardHeader">
-<h2>Banco de Dados</h2>
+<div class="ondisDataPageHeading"><span class="ondisDataOverline">ONDIS / INTELIGÊNCIA COMERCIAL</span><h2>Dados e Relatórios</h2><p>Desempenho, conversão e resultados da loja em um só lugar.</p></div>
 <div class="rowRight">
 <button class="btn" id="btnExportCSV">Exportar CSV</button>
 <button class="btn" id="btnExportJSON">Exportar JSON</button>
@@ -1296,9 +1296,16 @@ body{ background-attachment: fixed; }
   <div class="exchangeReportHead"><div><span class="exchangeOverline">ACOMPANHAMENTO DE TROCAS</span><h3>Trocas e diferenças de valores</h3><p>As diferenças positivas efetivamente recebidas entram nas metas do vendedor, sem virar outra venda.</p></div><span class="exchangeReportPill" id="dataExchangePeriod">Mês selecionado</span></div>
   <div class="exchangeReportGrid" id="dataExchangeSummary"></div>
 </section>
+<div class="ondisDataSectionTitle"><div><span class="ondisDataOverline">RESULTADOS DO PERÍODO</span><h3>Indicadores comerciais</h3></div></div>
 <div class="kpis" id="kpisData"></div>
-<div class="divider"></div>
-<div id="dataTableWrap"></div>
+<section class="ondisDataTrend" aria-labelledby="ondisDataTrendTitle">
+  <div class="ondisDataSectionTitle"><div><span class="ondisDataOverline">EVOLUÇÃO</span><h3 id="ondisDataTrendTitle">Faturamento por dia</h3><p>Até sete últimos dias com registros no período selecionado.</p></div></div>
+  <div id="ondisDataTrendChart" class="ondisDataTrendChart" role="img" aria-label="Evolução do faturamento diário no período"></div>
+</section>
+<section class="ondisDataRecords" aria-labelledby="ondisDataRecordsTitle">
+  <div class="ondisDataSectionTitle"><div><span class="ondisDataOverline">DETALHAMENTO</span><h3 id="ondisDataRecordsTitle">Ranking de vendedores</h3><p id="ondisDataRecordsSubtitle">Resultados do período selecionado.</p></div></div>
+  <div id="dataTableWrap" class="ondisDataTableScroll" role="region" aria-label="Resultados detalhados" tabindex="0"></div>
+</section>
 <div class="divider"></div>
 <div class="hint">
           • <b>Conversão comercial</b> = vendas ÷ (vendas + não vendas); trocas não compõem a taxa.<br/>
@@ -3468,6 +3475,35 @@ body{ background-attachment: fixed; }
       el.appendChild(div);
     }
 
+    // Dados Executivo: apresentação do histórico diário, sem alterar os indicadores ou registros.
+    const titleMap={dayRank:'Ranking do dia',monthRank:'Ranking de vendedores',daily:'Conversão por dia — loja',sellerDaily:'Conversão diária por vendedor',raw:'Todos os registros'};
+    const recordsTitle=$('ondisDataRecordsTitle');
+    if(recordsTitle)recordsTitle.textContent=titleMap[view]||'Resultados detalhados';
+    const recordsSubtitle=$('ondisDataRecordsSubtitle');
+    if(recordsSubtitle)recordsSubtitle.textContent=periodo.periodLabel;
+    const trendContainer=$('ondisDataTrendChart');
+    if(trendContainer){
+      trendContainer.replaceChildren();
+      const dailyRows=groupByDate(recsMonth).slice().sort((x,y)=>String(x.dateKey).localeCompare(String(y.dateKey))).slice(-7);
+      const dailyMax=Math.max(0,...dailyRows.map(r=>Number(r.revenue)||0));
+      if(!dailyRows.length){
+        const empty=document.createElement('p');empty.className='ondisDataTrendEmpty';empty.textContent='Ainda não há vendas registradas neste período.';
+        trendContainer.appendChild(empty);
+      }else{
+        for(const r of dailyRows){
+          const row=document.createElement('div');row.className='ondisDataTrendRow';
+          const dateLabel=document.createElement('span');dateLabel.className='ondisDataTrendDate';
+          const dayParts=String(r.dateKey).split('-');dateLabel.textContent=dayParts.length===3?dayParts[2]+'/'+dayParts[1]:String(r.dateKey);
+          const track=document.createElement('div');track.className='ondisDataTrendTrack';
+          const bar=document.createElement('div');bar.className='ondisDataTrendBar';
+          const value=Math.max(0,Number(r.revenue)||0);
+          bar.style.width=(dailyMax>0?Math.max(value>0?1.5:0,value/dailyMax*100):0)+'%';
+          track.appendChild(bar);
+          const amount=document.createElement('strong');amount.className='ondisDataTrendValue';amount.textContent=formatMoney(value);
+          row.append(dateLabel,track,amount);trendContainer.appendChild(row);
+        }
+      }
+    }
     const wrap = $("dataTableWrap");
     wrap.innerHTML = "";
 
