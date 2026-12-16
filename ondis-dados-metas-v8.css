@@ -208,40 +208,23 @@
 #viewDados #ondisIntelDados .ondisIntelGrid{margin-top:20px}
 @media(max-width:780px){#viewDados .ondisDadosInteligenciaIntro{padding:20px 18px;align-items:flex-start}#viewDados .ondisDadosInteligenciaActions{width:100%;justify-content:flex-start}#viewDados .ondisDadosBackBtn{width:100%}#viewDados #ondisIntelDados{padding:20px 16px!important}}
 
-/* Corrige vazamento do tema ONDIS: regra global `header` aplicava
-   a imagem da barra superior ao cabecalho interno de Intelligence. */
-:root[data-theme="ondis"] #viewDados header.ondisDadosInteligenciaIntro,
-#viewDados header.ondisDadosInteligenciaIntro {
-  position:relative;
-  top:auto;
-  z-index:auto;
-  background:linear-gradient(110deg,#fff 0%,#fff7f9 58%,#fafbfe 100%) !important;
-  color:#182437 !important;
-  border:1px solid #e6d8de !important;
-  box-shadow:0 14px 32px rgba(20,29,46,.06) !important;
-  backdrop-filter:none !important;
-}
-#viewDados header.ondisDadosInteligenciaIntro .ondisDadosInteligenciaCopy h2 {
-  color:#182437 !important;
-  -webkit-text-fill-color:#182437 !important;
+/* Intelligence: somente contraste tipografico no cabecalho escuro ORIGINAL do tema ONDIS.
+   Preserva integralmente o fundo de cubos definido em ondis-premium.css. */
+:root[data-theme="ondis"] #viewDados header.ondisDadosInteligenciaIntro .ondisDadosInteligenciaCopy h2 {
+  color:#ffffff !important;
+  -webkit-text-fill-color:#ffffff !important;
   opacity:1 !important;
-  text-shadow:none !important;
+  text-shadow:0 1px 3px rgba(0,0,0,.35) !important;
 }
-#viewDados header.ondisDadosInteligenciaIntro .ondisDadosInteligenciaCopy p {
-  color:#58687e !important;
-  -webkit-text-fill-color:#58687e !important;
+:root[data-theme="ondis"] #viewDados header.ondisDadosInteligenciaIntro .ondisDadosInteligenciaCopy p {
+  color:#e2e5ed !important;
+  -webkit-text-fill-color:#e2e5ed !important;
   opacity:1 !important;
-  text-shadow:none !important;
+  text-shadow:0 1px 2px rgba(0,0,0,.24) !important;
 }
-#viewDados header.ondisDadosInteligenciaIntro .ondisDadosInteligenciaCopy .ondisDataOverline,
-#viewDados header.ondisDadosInteligenciaIntro .ondisDadosInteligenciaBadge {
-  color:#971f39 !important;
-  -webkit-text-fill-color:#971f39 !important;
+:root[data-theme="ondis"] #viewDados header.ondisDadosInteligenciaIntro .ondisDadosInteligenciaCopy .ondisDataOverline,
+:root[data-theme="ondis"] #viewDados header.ondisDadosInteligenciaIntro .ondisDadosInteligenciaBadge {
+  color:#ff7189 !important;
+  -webkit-text-fill-color:#ff7189 !important;
   opacity:1 !important;
-}
-#viewDados header.ondisDadosInteligenciaIntro .ondisDadosBackBtn {
-  color:#971f39 !important;
-  -webkit-text-fill-color:#971f39 !important;
-  background:#fff !important;
-  border-color:#e4cdd5 !important;
 }
