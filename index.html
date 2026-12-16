@@ -3083,7 +3083,7 @@ body{ background-attachment: fixed; }
       const cancelPayload = {cid,reason,by:window.OMNIA_USER?.uid || '',at:Date.now()};
       if(window.ONDIS_QUEUE_MUTATE){
         try { await window.ONDIS_QUEUE_MUTATE('cancel',cancelPayload); }
-        catch(err){ alert('Não foi possível cancelar o atendimento. Verifique a conexão e tente novamente.'); console.error(err); }
+        catch(err){ alert(err?.message || 'Não foi possível cancelar o atendimento.'); console.error(err); }
         return;
       }
       // Sem loja sincronizada, permite uso do estado atual apenas em ambiente local.
@@ -8170,9 +8170,24 @@ body{ background-attachment: fixed; }
 
     const ref = doc(db, "stores", storeId, "app", "state");
 
-    // 1. Carrega o state existente da loja (se houver) ANTES de tudo
+    // 1. Uma unica assinatura para o estado: o primeiro snapshot carrega o estado,
+    // os seguintes sincronizam alteracoes de outros dispositivos. Sem getDoc duplicado.
+    let processarEstadoRemoto = null;
+    let ultimoSnapshotPendente = null;
+    let pararEstado = null;
+    let primeiroEstadoResolvido = false;
+    const primeiroEstado = new Promise((resolve, reject)=>{
+      pararEstado = onSnapshot(ref, (snap)=>{
+        if(!primeiroEstadoResolvido){ primeiroEstadoResolvido = true; resolve(snap); return; }
+        if(processarEstadoRemoto) processarEstadoRemoto(snap);
+        else ultimoSnapshotPendente = snap;
+      }, err=>{
+        if(!primeiroEstadoResolvido){ primeiroEstadoResolvido = true; reject(err); }
+        else console.error('Sincronização em tempo real da loja:',err);
+      });
+    });
     try{
-      const snap = await getDoc(ref);
+      const snap = await primeiroEstado;
       if(snap.exists() && snap.data().json){
         const remote = JSON.parse(snap.data().json);
         // records virão da coleção separada — preserva o que já tem
@@ -8215,6 +8230,8 @@ body{ background-attachment: fixed; }
     // sistema recompacta sozinho, (3) qualquer falha de gravação aparece num aviso na tela.
     const LIMITE_ESTADO = 900000;
     let compactando = false, avisoEm = 0;
+    // Cache SOMENTE em memoria da aba: elimina gravacoes identicas; nada em localStorage/IndexedDB.
+    let ultimoEstadoSolicitado = null;
     function avisarSalvar(msg){
       const agora = Date.now();
       if(agora - avisoEm < 15000) return;
@@ -8259,6 +8276,7 @@ body{ background-attachment: fixed; }
         const clone = Object.assign({}, s);
         delete clone.records;
         const json = JSON.stringify(clone);
+        if(json === ultimoEstadoSolicitado) return; // nao gera nova gravacao nem novo evento aos listeners
         if(bytesDe(json) > LIMITE_ESTADO){
           if(!compactando){
             compactando = true;
@@ -8270,7 +8288,9 @@ body{ background-attachment: fixed; }
           }
           return;
         }
+        ultimoEstadoSolicitado = json;
         setDoc(ref, { json, updatedAt: Date.now() }).catch((err)=>{
+          if(ultimoEstadoSolicitado === json) ultimoEstadoSolicitado = null; // permite tentar novamente
           console.error("Erro ao salvar o estado:", err);
           avisarSalvar("⚠️ Não foi possível salvar na nuvem (" + (err && err.code ? err.code : "erro") + "). A última alteração pode não ser mantida — verifique a conexão e tente de novo.");
         });
@@ -8279,9 +8299,13 @@ body{ background-attachment: fixed; }
 
     // Transações de fila: duas sessões não podem chamar o mesmo vendedor ao mesmo tempo.
     // Mantém os demais campos do estado intocados e não escreve registros de venda.
+    let filaMutacaoPendente = false;
     window.ONDIS_QUEUE_MUTATE = async function(kind, payload={}){
       if(!auth.currentUser) throw Error('É necessário estar conectado.');
+      if(filaMutacaoPendente) throw Error('Uma alteração na fila já está em andamento. Aguarde a conclusão.');
+      filaMutacaoPendente = true;
       let modified=null;
+      try {
       await runTransaction(db, async transaction=>{
         const snapshot=await transaction.get(ref);
         if(!snapshot.exists() || !snapshot.data().json)throw Error('Estado da loja não encontrado.');
@@ -8347,7 +8371,7 @@ body{ background-attachment: fixed; }
         if(new TextEncoder().encode(json).length>900000)throw Error('Limite de dados da loja atingido.');
         transaction.update(ref,{json,updatedAt:Date.now()});
         modified=current;
-      });
+      }, {maxAttempts:3});
       if(modified){
         const local=window.OMNIA_GET_STATE?.()||{};
         modified.records=local.records||[];
@@ -8355,10 +8379,26 @@ body{ background-attachment: fixed; }
         try{window.OMNIA_SET_STATE?.(modified);if(kind!=='finish')window.OMNIA_RENDER?.();}
         finally{aplicandoRemoto=false;}
       }
+      } catch(err) {
+        // Nunca inventar um atendimento local quando a nuvem recusou a gravação:
+        // poderia duplicar a vez entre celulares/computadores diferentes.
+        const code=String(err?.code||'').toLowerCase();
+        const message=String(err?.message||'');
+        if(code.includes('resource-exhausted') || /quota exceeded|quota limit exceeded|resource exhausted/i.test(message)) {
+          const display='O Firebase ultrapassou a cota de operações. A fila NÃO foi alterada. Confira Firebase Console > Firestore Database > Uso. Se a cota diária acabou, é necessário aguardar a renovação ou ampliar o plano; trocar a aparência do ONDIS não libera a cota.';
+          console.error('ONDIS: cota Firestore excedida ao modificar fila', {kind,code},err);
+          throw new Error(display);
+        }
+        if(code.includes('permission-denied')) throw new Error('O Firebase bloqueou a atualização da fila pelas regras de acesso. Confira as permissões da loja.');
+        if(code.includes('unavailable')) throw new Error('Firebase indisponível ou conexão instável. A fila não foi alterada; tente novamente.');
+        throw err;
+      } finally {
+        filaMutacaoPendente = false;
+      }
     };
 
     // 3. Tempo real: ouve mudancas do state (fila, metas, config) de outros PCs
-    onSnapshot(ref, (snap)=>{
+    processarEstadoRemoto = (snap)=>{
       if(!snap.exists()) return;
       // Eco da nossa própria gravação ainda pendente: o estado local já está atualizado.
       // Reaplicá-lo podia reverter mudanças feitas logo em seguida.
@@ -8367,6 +8407,7 @@ body{ background-attachment: fixed; }
       if(!data.json) return;
       try{
         const remote = JSON.parse(data.json);
+        ultimoEstadoSolicitado = data.json; // estado confirmado pelo servidor; save() igual nao deve regravar
         // preserva os records atuais (vêm da outra coleção)
         const atualState = window.OMNIA_GET_STATE ? window.OMNIA_GET_STATE() : {};
         remote.records = atualState.records || [];
@@ -8378,7 +8419,11 @@ body{ background-attachment: fixed; }
         try{ if(window.OMNIA_RENDER) window.OMNIA_RENDER(); }catch(e){}
         aplicandoRemoto = false;
       }catch(e){ console.error("Erro ao aplicar update remoto:", e); }
-    });
+    };
+    if(ultimoSnapshotPendente){
+      processarEstadoRemoto(ultimoSnapshotPendente);
+      ultimoSnapshotPendente = null;
+    }
 
     // ===== REGISTROS SEPARADOS (vendas) =====
     const recordsRef = collection(db, "stores", storeId, "records");
