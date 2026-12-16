@@ -1289,7 +1289,7 @@ body{ background-attachment: fixed; }
       <option value="raw">Todos os registros (período selecionado)</option>
     </select></div>
   </div>
-  <div class="ondis-data-date-summary"><span class="ondis-data-date-indicator" aria-hidden="true"></span><span id="dataPeriodSummary" aria-live="polite">Exibindo as vendas de hoje.</span></div>
+  <div class="ondis-data-date-summary"><span class="ondis-data-date-indicator" aria-hidden="true"></span><span id="dataPeriodSummary" aria-live="polite">Exibindo o mês atual completo.</span></div>
   <div hidden aria-hidden="true"><input id="dataDate" type="date"/><input id="dataMonth" type="month"/><select id="dataPeriodMode"><option selected="" value="range">Intervalo de datas</option></select></div>
 </div>
 <div class="divider"></div>
@@ -2563,12 +2563,17 @@ body{ background-attachment: fixed; }
   }
 
   function filterRecordsForDataView(){
-    const start=$("dataStart")?.value||todayKey();
-    const end=$("dataEnd")?.value||start;
-    const chosenDate=start,chosenMonth=start.slice(0,7),mode=start===end?'day':'range';
+    const mesAtual=monthKey();
+    const primeiroDia=mesAtual+'-01';
+    const ultimoDia=mesAtual+'-'+String(daysInMonth(mesAtual)).padStart(2,'0');
+    const start=$("dataStart")?.value||primeiroDia;
+    const end=$("dataEnd")?.value||ultimoDia;
+    const chosenDate=start,chosenMonth=start.slice(0,7);
+    const mesCompleto=start.slice(0,7)===end.slice(0,7)&&start.endsWith('-01')&&end===start.slice(0,7)+'-'+String(daysInMonth(start.slice(0,7))).padStart(2,'0');
+    const mode=mesCompleto?'month':start===end?'day':'range';
     const valid=/^\d{4}-\d{2}-\d{2}$/.test(start)&&/^\d{4}-\d{2}-\d{2}$/.test(end)&&start<=end;
     const formatDate=d=>d.split('-').reverse().join('/');
-    const periodLabel=start===end?'dia '+formatDate(start):'período '+formatDate(start)+' até '+formatDate(end);
+    const periodLabel=mode==='month'?'mês '+new Date(Number(chosenMonth.slice(0,4)),Number(chosenMonth.slice(5,7))-1,1).toLocaleDateString('pt-BR',{month:'long',year:'numeric'}):mode==='day'?'dia '+formatDate(start):'período '+formatDate(start)+' até '+formatDate(end);
     return {chosenDate,chosenMonth,mode,start,end,valid,periodLabel};
   }
   function registrosDoPeriodo(periodo){
@@ -7707,9 +7712,10 @@ body{ background-attachment: fixed; }
   try{
     $("dataDate").value = todayKey();
     $("dataMonth").value = monthKey();
-    $("dataStart").value = todayKey();
-    $("dataEnd").value = todayKey();
-    $("dataEnd").min = todayKey();
+    // Dados abre com o mês completo; somente a escolha explícita de datas restringe o período.
+    $("dataStart").value = monthKey() + '-01';
+    $("dataEnd").value = monthKey() + '-' + String(daysInMonth(monthKey())).padStart(2,'0');
+    $("dataEnd").min = $("dataStart").value;
     $("dataPeriodMode").value = "range";
     $("goalMonth").value = monthKey();
     $("metaRankMonth").value = monthKey();
