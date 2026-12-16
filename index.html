@@ -1240,7 +1240,7 @@ body{ background-attachment: fixed; }
 <!-- OPERACAO -->
 <div id="viewOps">
 <div class="opsPageTitle"><div><span class="opsKicker">CENTRAL DE ATENDIMENTO · ONDIS</span><h1>Lista da Vez em tempo real</h1><p>Organize a vez de cada vendedor e acompanhe cada atendimento.</p></div><span class="opsLiveBadge"><i></i> Painel ativo</span></div>
-<div class="grid">
+<div class="grid opsLayoutExecutive">
 <section class="card opsQueueCard">
 <div class="cardHeader">
 <div class="opsHeaderCopy"><span class="opsHeaderLabel">GESTÃO DA FILA</span><h2>Fila de atendimento</h2><p class="opsSubtitle">Atendimento só finaliza após registrar o resultado.</p></div>
@@ -1251,7 +1251,7 @@ body{ background-attachment: fixed; }
 </div>
 </div>
 <div class="cardBody">
-<div class="hint opsIntro">Regra ONDIS: atendimento só termina quando você <b>finalizar</b> (vendeu / não vendeu / troca). Isso garante conversão real.</div>
+<div class="hint opsIntro">A fila segue a ordem de atendimento. Vendedores diferentes podem atender ao mesmo tempo; o resultado de cada atendimento é registrado individualmente.</div>
 <div class="divider"></div>
 <div class="kpis" id="kpis"></div>
 <div class="divider"></div>
@@ -1267,13 +1267,79 @@ body{ background-attachment: fixed; }
 <section class="card opsAttendCard">
 <div class="cardHeader">
 <div class="opsHeaderCopy"><span class="opsHeaderLabel">ATENDIMENTO ATIVO</span><h2>Em atendimento</h2></div>
-<div class="rowRight"><span class="tag" id="attendTag">Nenhum</span></div>
+<div class="rowRight opsAttHeadActions"><span class="tag" id="attendTag">Nenhum</span><button class="btn opsNewAttendance" type="button" id="opsNewAttendance">+ Novo atendimento</button></div>
 </div>
 <div class="cardBody" id="attendPanel">
 <div class="hint">Chame o próximo para iniciar um atendimento.</div>
 </div>
 </section>
 </div>
+
+<style id="ondis-ops-executive-20261216">
+/* ONDIS | Lista da Vez: aperfeiçoamento exclusivamente visual da Operação. */
+#viewOps{--ops-surface:#fff;--ops-ink:#19202d;--ops-muted:#647084;--ops-border:#e5e8ee;--ops-red:#cb123a}
+#viewOps .opsPageTitle{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 0 20px;padding:2px 2px 0}
+#viewOps .opsPageTitle h1{font-size:clamp(26px,2.55vw,35px);letter-spacing:-.043em;line-height:1.15;color:var(--ops-ink)!important;font-weight:900}
+#viewOps .opsPageTitle p{font-size:13px;color:var(--ops-muted)!important;margin-top:7px}
+#viewOps .opsLayoutExecutive{display:grid!important;grid-template-columns:minmax(0,1.6fr) minmax(325px,1fr)!important;align-items:start;gap:18px!important}
+#viewOps .opsLayoutExecutive>.card{min-width:0;border:1px solid var(--ops-border);border-radius:19px!important;overflow:hidden;box-shadow:0 12px 35px rgba(18,25,40,.055)!important;background:var(--ops-surface)!important}
+#viewOps .opsQueueCard>.cardHeader{border-radius:0!important;min-height:114px;align-items:center;gap:15px;padding:23px 23px!important}
+#viewOps .opsQueueCard>.cardHeader .opsHeaderCopy h2,#viewOps .opsAttendCard>.cardHeader .opsHeaderCopy h2{font-size:clamp(18px,1.6vw,22px);font-weight:900;letter-spacing:-.025em;color:#fff!important}
+#viewOps .opsQueueCard>.cardHeader .opsHeaderCopy p{font-size:12px;color:#f4dfe6!important}
+#viewOps .opsQueueCard>.cardHeader .rowRight{gap:8px;align-items:center}
+#viewOps .opsQueueCard>.cardHeader .rowRight>.btn{border-radius:11px;min-height:43px;padding:10px 13px;font-size:12px;font-weight:850;white-space:nowrap}
+#viewOps .opsQueueCard>.cardHeader #btnCallNext{color:#9e1235!important;background:#fff!important;border-color:#fff!important;box-shadow:0 5px 15px rgba(0,0,0,.08)}
+#viewOps .opsQueueCard>.cardBody{padding:20px 19px 22px!important;background:#fff!important;color:var(--ops-ink)!important}
+#viewOps .opsIntro{padding:12px 14px;border:1px solid #e6eaf0;background:#f7f9fc;color:var(--ops-muted)!important;border-radius:11px;font-size:12px;line-height:1.55}
+#viewOps #kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important;margin:13px 0 22px!important}
+#viewOps #kpis .kpi{min-width:0;display:flex;align-items:center;gap:12px;border:1px solid #e3e8ef!important;background:#fff!important;border-radius:15px!important;padding:17px 16px!important;min-height:100px;box-shadow:0 5px 15px rgba(15,23,42,.03)!important;color:var(--ops-ink)!important}
+#viewOps #kpis .kpi:last-child:nth-child(odd){grid-column:1/-1}
+#viewOps #kpis .kpiIco{flex:0 0 43px;width:43px;height:43px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#ac1b42!important;background:#fff0f4!important;font-size:18px;box-shadow:none!important}
+#viewOps #kpis .kpi .t{font-size:10px!important;letter-spacing:.06em;color:#657186!important;font-weight:850!important;text-transform:uppercase}
+#viewOps #kpis .kpi .v{color:#151b26!important;font-size:clamp(20px,1.9vw,28px)!important;font-weight:900!important;letter-spacing:-.03em;line-height:1.2}
+#viewOps #kpis .kpiTrend{font-size:10px;color:#778296!important;font-weight:600}
+#viewOps #queueList,#viewOps #poolList{display:flex;flex-direction:column;gap:9px}
+#viewOps #queueList>.item,#viewOps #poolList>.item{background:#fff!important;border:1px solid #e4e8ef!important;border-radius:13px!important;padding:12px 14px!important;box-shadow:0 3px 13px rgba(15,23,42,.035)!important;color:#182231!important}
+#viewOps #queueList>.item:first-child{border-color:rgba(200,24,61,.46)!important;background:linear-gradient(100deg,#fff2f5,#fff)!important}
+#viewOps #queueList .name,#viewOps #poolList .name{color:#17202e!important;font-size:14px!important;font-weight:850!important}
+#viewOps #queueList .nameBlock,#viewOps #poolList .nameBlock{min-width:0}
+#viewOps #queueList .queueStatus{color:#6c7687!important}
+#viewOps .poolHeaderRow{background:#f6f8fb;border:1px solid #e7ebf0;padding:12px 14px;border-radius:11px;margin:16px 0 12px}
+#viewOps .poolHeaderRow .tiny{color:#424b5b!important;font-size:11px;font-weight:750}
+#viewOps .opsQueueEmptyIcon{width:58px;height:58px;border-radius:18px;display:grid;place-items:center;background:#fff0f4;color:#c21843;border:1px solid #f4d6df}
+#viewOps .opsAttendCard>.cardHeader{background:#10151e!important;border:0!important;border-radius:0!important;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:22px 20px!important}
+#viewOps .opsAttendCard>.cardHeader .opsHeaderLabel{color:#d6e0ef!important}
+#viewOps .opsAttHeadActions{display:flex;flex-wrap:wrap;gap:9px;align-items:center}
+#viewOps .opsAttHeadActions .tag{border-radius:999px;border-color:#385849;color:#91e3b9;background:#13261e;font-weight:800}
+#viewOps .opsNewAttendance{background:#fff!important;border:1px solid #fff!important;color:#b51941!important;border-radius:10px!important;min-height:39px;font-size:12px;font-weight:850}
+#viewOps #attendPanel{padding:18px 16px 20px!important;background:#fff!important;color:#19202d!important;min-width:0}
+#viewOps #attendPanel>.hint{border:1px dashed #dce2eb;border-radius:13px;padding:28px 16px;text-align:center;color:#677386!important;background:#f9fafc!important}
+#viewOps #attendPanel .attCard{border:1px solid #e2e7ef!important;border-left:3px solid #c51c44!important;background:#fff!important;border-radius:15px!important;padding:17px!important;box-shadow:0 5px 18px rgba(15,23,42,.04)!important;margin-bottom:14px;overflow:hidden}
+#viewOps #attendPanel .attHero{display:flex;gap:12px;align-items:center;min-width:0}
+#viewOps #attendPanel .attHero .name{font-size:18px!important;color:#152033!important;font-weight:900!important}
+#viewOps #attendPanel .attLive{font-size:12px;color:#17865a!important;margin-top:4px}
+#viewOps #attendPanel .attStatsGrid{gap:8px}
+#viewOps #attendPanel .attStat{min-width:0;background:#f6f8fb!important;border:1px solid #e8edf3!important;border-radius:10px!important;padding:10px!important}
+#viewOps #attendPanel .attStat b{color:#192334!important}
+#viewOps #attendPanel .attStat small{color:#687688!important}
+#viewOps #attendPanel .attInfoBox{background:#f7f9fb!important;border:1px solid #e8edf3!important;color:#526073!important;border-radius:11px!important}
+#viewOps #attendPanel .ondisSimultaneousActions{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:9px;margin:13px 0 10px}
+#viewOps #attendPanel .ondisSimultaneousActions span{font-size:11px;font-weight:800;color:#677386!important}
+#viewOps #attendPanel .ondisSimultaneousBtn{font-size:12px;border:1px solid #e4d2da!important;color:#a7183c!important;background:#fff8fa!important;border-radius:9px!important;padding:8px 10px}
+#viewOps #attendPanel .cancelAttendSmall{display:inline-flex!important;align-items:center;justify-content:center;margin:4px 0 12px;min-height:35px;padding:7px 12px!important;border:1px solid #f2bfc9!important;border-radius:9px;background:#fff!important;color:#bf2143!important;font-size:12px;font-weight:850;cursor:pointer}
+#viewOps #attendPanel .attDecision{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important}
+#viewOps #attendPanel .attDecision .btn{min-width:0;min-height:43px;border-radius:10px!important;padding:9px 7px!important;font-size:11px!important;font-weight:850!important;white-space:normal!important}
+#viewOps #attendPanel .attDecision .btn.good{background:#008846!important;color:white!important;border-color:#008846!important}
+#viewOps #attendPanel .attDecision .btn.bad{background:#cc1136!important;color:white!important;border-color:#cc1136!important}
+#viewOps #attendPanel .attDecision .btn.warn{background:#e7a500!important;color:#211800!important;border-color:#e7a500!important}
+#viewOps #attendPanel #finalizeForm_0,#viewOps #attendPanel [id^="finalizeForm_"]{border-top:1px solid #ecedf1;padding-top:13px}
+#viewOps #attendPanel :is(input,select,textarea){color:#1c2430!important;background:#fff!important;border-color:#d8e0e9!important}
+#viewOps #attendPanel .attRecent{border-radius:13px;background:#f9fafc;border:1px solid #e8edf3;padding:12px}
+@media(max-width:1250px){#viewOps .opsLayoutExecutive{grid-template-columns:minmax(0,1fr) minmax(290px,.9fr)!important}#viewOps .opsQueueCard>.cardHeader .rowRight{width:100%}}
+@media(max-width:1040px){#viewOps .opsLayoutExecutive{grid-template-columns:minmax(0,1fr)!important}}
+@media(max-width:640px){#viewOps .opsPageTitle{flex-wrap:wrap}#viewOps .opsQueueCard>.cardHeader{padding:17px!important}#viewOps .opsQueueCard>.cardBody{padding:14px!important}#viewOps #kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}#viewOps #kpis .kpi{padding:12px!important;min-height:96px}#viewOps #kpis .kpiIco{width:34px;height:34px;flex-basis:34px}#viewOps #kpis .kpi .v{font-size:20px!important}#viewOps #kpis .kpi:last-child:nth-child(odd){grid-column:1/-1}#viewOps #attendPanel .attDecision{grid-template-columns:1fr!important}#viewOps #attendPanel .attCard{padding:12px!important}}
+@media(max-width:390px){#viewOps #kpis{grid-template-columns:1fr!important}}
+</style>
 <div class="odgDayBanner" id="odgVictoryInOps" role="status" aria-live="polite"></div>
 <!-- Radar da Lista da Vez retirado somente da interface; lógica e dados preservados. -->
 </div>
@@ -2728,20 +2794,23 @@ body{ background-attachment: fixed; }
     const durations = recsToday.filter(r=>r.tsStart&&r.tsEnd).map(r=>Math.max(0,(r.tsEnd-r.tsStart)/1000));
     const avgSec = durations.length ? durations.reduce((x,y)=>x+y,0)/durations.length : 0;
     const fmtDur = (sec)=>{sec=Math.round(sec||0);const m=Math.floor(sec/60),ss=sec%60;return m?`${m}m ${String(ss).padStart(2,'0')}s`:`${ss}s`;};
-    const spark=(cls)=>`<svg class="miniSpark" viewBox="0 0 48 30" aria-hidden="true"><path d="M2 24 L8 22 L13 18 L18 20 L24 12 L30 15 L36 7 L41 10 L46 3"/></svg>`;
+    const kpiIcon = (name)=>{
+      const paths = {people:'<circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M17 6a3 3 0 0 1 0 6M18 15a5 5 0 0 1 3 5"/>',sale:'<rect x="4" y="8" width="16" height="13" rx="2"/><path d="M8 9V6a4 4 0 0 1 8 0v3"/>',target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',money:'<circle cx="12" cy="12" r="9"/><path d="M15 8h-4a2 2 0 0 0 0 4h2a2 2 0 0 1 0 4H9M12 6v12"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/>'};
+      return '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(paths[name]||paths.people)+'</svg>';
+    };
     const kpis = [
-      { t:"Atendimentos hoje", v: formatNum(a.atend), ico:"👥", cor:"blue", trend:"↑ ritmo do dia" },
-      { t:"Vendas", v: formatNum(a.sales), ico:"▣", cor:"violet", trend:"↑ desempenho" },
-      { t:"Conversão", v: a.conv.toFixed(1) + "%", ico:"🎯", cor:"pink", trend:"↑ eficiência" },
-      { t:"Faturamento", v: formatMoney(a.revenue), ico:"$", cor:"green", trend:"↑ resultado" },
-      { t:"Tempo médio", v: fmtDur(avgSec), ico:"◷", cor:"cyan", trend: avgSec?"tempo por atendimento":"aguardando dados" },
+      { t:"Atendimentos hoje", v: formatNum(a.atend), ico:"people", cor:"blue", trend:"Registros concluídos" },
+      { t:"Vendas", v: formatNum(a.sales), ico:"sale", cor:"violet", trend:"Vendas registradas" },
+      { t:"Conversão", v: a.conv.toFixed(1) + "%", ico:"target", cor:"pink", trend:"Vendas / atendimentos" },
+      { t:"Faturamento", v: formatMoney(a.revenue), ico:"money", cor:"green", trend:"Vendas concluídas" },
+      { t:"Tempo médio", v: fmtDur(avgSec), ico:"clock", cor:"cyan", trend: avgSec?"Duração média registrada":"Aguardando dados" },
     ];
     const el = $("kpis");
     el.innerHTML = "";
     for(const k of kpis){
       const div = document.createElement("div");
       div.className = "kpi kpi-"+(k.cor||"blue");
-      div.innerHTML = `<span class="kpiIco">${k.ico||""}</span><div><span class="t">${k.t}</span><div class="v">${k.v}</div><div class="kpiTrend">${k.trend}</div></div>${spark(k.cor)}`;
+      div.innerHTML = `<span class="kpiIco">${kpiIcon(k.ico)}</span><div><span class="t">${k.t}</span><div class="v">${k.v}</div><div class="kpiTrend">${k.trend}</div></div>`;
       el.appendChild(div);
     }
     const exToday=exchangeTotals(recsToday);
@@ -2759,7 +2828,7 @@ body{ background-attachment: fixed; }
     if(state.queue.length === 0){
       const empty = document.createElement("div");
       empty.style.cssText = "display:flex;flex-direction:column;align-items:center;gap:8px;padding:36px 20px;text-align:center;";
-      empty.innerHTML = '<div style="font-size:42px;opacity:.85">🎯</div>'
+      empty.innerHTML = '<div class="opsQueueEmptyIcon" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg></div>'
         + '<div style="font-size:16px;font-weight:800">Fila vazia</div>'
         + '<div style="font-size:13px;color:var(--muted);max-width:320px;line-height:1.5">Adicione os vendedores no botão “+ Vendedor” (no rodapé) para começar a organizar os atendimentos do dia.</div>';
       q.appendChild(empty);
@@ -2912,8 +2981,8 @@ body{ background-attachment: fixed; }
           <div class="attStat"><small>PA (venda)</small><b>${st.paPerSale.toFixed(2)}</b></div>
         </div>
         <div class="attInfoBox"><b>▱ Informações da venda</b>Atendimento em andamento. Registre o resultado para alimentar conversão, ranking, CRM e Lista da Vez.</div>
-        <div class="ondisSimultaneousActions"><span>${c.simultaneous ? "Atendimento simultâneo" : "Atendimento principal"}</span><button class="btn ondisSimultaneousBtn" type="button" data-act="simultaneous" data-cid="${cid}">+ Atender outro cliente</button></div>
-        <button class="cancelAttendSmall" data-act="cancelAttend" data-cid="${cid}">↩ Cancelar atendimento</button>
+        <div class="ondisSimultaneousActions"><span>${c.simultaneous ? "Atendimento simultâneo" : "Atendimento principal"}</span><button class="btn ondisSimultaneousBtn" type="button" data-act="simultaneous" data-cid="${cid}">+ Outro cliente com este vendedor</button></div>
+        <button class="cancelAttendSmall" type="button" data-act="cancelAttend" data-cid="${cid}">Cancelar atendimento</button>
         <div class="attDecision">
           <button class="btn good" data-act="sold" data-cid="${cid}">✓ VENDEU</button>
           <button class="btn bad" data-act="nosold" data-cid="${cid}">✕ NÃO VENDEU</button>
@@ -3002,31 +3071,29 @@ body{ background-attachment: fixed; }
       });
     });
 
-    function cancelAttendance(cid){
+    async function cancelAttendance(cid){
       const c = getCurrentById(cid);
       if(!c) return;
-      const s = getSeller(c.sellerId);
-      if(!s || !s.active){
-        // apenas remove do atendimento
-        state.currents = (state.currents||[]).filter(x=>x && x.id!==cid);
-        save(state);
-        renderAll();
+      const seller = getSeller(c.sellerId);
+      if(!confirm(`Cancelar o atendimento de "${seller?.name || 'vendedor'}"? O cancelamento não contará como venda ou não venda.`)) return;
+      const rawReason = prompt('Motivo do cancelamento (obrigatório):', 'Cliente desistiu antes de iniciar');
+      if(rawReason === null) return;
+      const reason = rawReason.trim().slice(0,250);
+      if(!reason){ alert('Informe o motivo do cancelamento.'); return; }
+      const cancelPayload = {cid,reason,by:window.OMNIA_USER?.uid || '',at:Date.now()};
+      if(window.ONDIS_QUEUE_MUTATE){
+        try { await window.ONDIS_QUEUE_MUTATE('cancel',cancelPayload); }
+        catch(err){ alert('Não foi possível cancelar o atendimento. Verifique a conexão e tente novamente.'); console.error(err); }
         return;
       }
-
-      if(!confirm(`Cancelar o atendimento de "${s.name}" e voltar ele para a vez?`)) return;
-
-      // remove do atendimento
-      state.currents = (state.currents||[]).filter(x=>x && x.id!==cid);
-
-      // Só devolve o vendedor à fila quando o último cliente simultâneo sair.
-      if(!isSellerInAttendance(s.id)){
-        state.pool = (state.pool||[]).filter(x=>x!==s.id);
-        if(!state.queue.includes(s.id)) state.queue.push(s.id);
+      // Sem loja sincronizada, permite uso do estado atual apenas em ambiente local.
+      state.currents=(state.currents||[]).filter(x=>x && x.id!==cid);
+      if(seller?.active && !isSellerInAttendance(seller.id)){
+        state.pool=(state.pool||[]).filter(x=>x!==seller.id);
+        if(!state.queue.includes(seller.id)) state.queue.push(seller.id);
       }
-
-      save(state);
-      renderAll();
+      state.cancellations=[...(state.cancellations||[]),{id:cid,sellerId:c.sellerId,reason,at:cancelPayload.at,by:cancelPayload.by}].slice(-200);
+      save(state);renderAll();
     }
 
     function showFinalize(cid, outcome){
@@ -5374,57 +5441,42 @@ body{ background-attachment: fixed; }
     renderAll();
   }
 
-  function addSimultaneousAttendance(cid){
-    const base=getCurrentById(cid); if(!base)return;
+  async function addSimultaneousAttendance(cid){
+    if(window.ONDIS_QUEUE_MUTATE){
+      try { await window.ONDIS_QUEUE_MUTATE('simultaneous',{cid}); }
+      catch(err){ console.error(err);alert(err?.message || 'Não foi possível abrir outro atendimento.'); }
+      return;
+    }
+    const base=getCurrentById(cid);if(!base)return;
     const vendedor=getSeller(base.sellerId);
-    if(!vendedor || !vendedor.active || vendedor.paused){alert('Vendedor indisponível para novo atendimento.');return;}
-    const ativos=(state.currents||[]).filter(c=>c && c.sellerId===base.sellerId);
-    if(ativos.length>=6){alert('Limite de 6 clientes simultâneos por vendedor para evitar lançamentos acidentais.');return;}
+    if(!vendedor || !vendedor.active || vendedor.paused){alert('Vendedor indisponível.');return;}
+    const ativos=(state.currents||[]).filter(c=>c&&c.sellerId===base.sellerId);
+    if(ativos.length>=6){alert('Limite de 6 atendimentos simultâneos por vendedor.');return;}
     const novoId=uid();
     state.currents.push({id:novoId,sellerId:base.sellerId,startTs:nowTs(),
       attendanceGroupId:base.attendanceGroupId||base.id,simultaneous:true});
-    // Não remove da lista nem conta uma nova vez do vendedor.
     save(state);renderAll();
   }
 
-  function callNext(){
-    // permite múltiplos atendimentos em paralelo
-
-    // pular inativos/pausados
-    while(state.queue.length > 0){
-      const sid = state.queue[0];
-      const s = getSeller(sid);
-
-      if(!s || !s.active){
-        state.queue.shift();
-        continue;
-      }
-
-      if(s.paused){
-        state.queue.shift();
-        if(!state.pool.includes(sid)) state.pool.push(sid);
-        continue;
-      }
-
-      if(isSellerInAttendance(sid)){
-        // já está em atendimento; remove da fila para não duplicar
-        state.queue.shift();
-        continue;
-      }
-
-      const novoId=uid();
-      state.currents.push({ id: novoId, sellerId: sid, startTs: nowTs(), attendanceGroupId:novoId, simultaneous:false });
-      state.current = null;
-      state.queue.shift();
-      save(state);
-      renderAll();
+  async function callNext(){
+    if(window.ONDIS_QUEUE_MUTATE){
+      try { await window.ONDIS_QUEUE_MUTATE('next',{}); }
+      catch(err){ console.error(err);alert(err?.message || 'Não foi possível chamar o próximo vendedor.'); }
       return;
     }
-
-    alert("Fila vazia. Adicione vendedores no rodapé.");
+    while(state.queue.length > 0){
+      const sid=state.queue[0],seller=getSeller(sid);
+      state.queue.shift();
+      if(!seller || !seller.active)continue;
+      if(seller.paused){if(!state.pool.includes(sid))state.pool.push(sid);continue;}
+      if(isSellerInAttendance(sid))continue;
+      const newId=uid();state.currents.push({id:newId,sellerId:sid,startTs:nowTs(),attendanceGroupId:newId,simultaneous:false});
+      state.current=null;save(state);renderAll();return;
+    }
+    alert('Fila vazia. Adicione vendedores para começar.');
   }
 
-  function finalizeCurrent(cid){
+  async function finalizeCurrent(cid){
     const c = getCurrentById(cid);
     if(!c){ return; }
 
@@ -5513,15 +5565,23 @@ body{ background-attachment: fixed; }
       obs,
       ...clientRef
     };
+    // Finaliza a sessão no estado compartilhado antes de publicar o registro.
+    // Isso impede que dois computadores finalizem a mesma sessão simultaneamente.
+    const crmSnapshot={ nome:($('cliNome_'+cid)?.value||'').trim(), telefone:($('cliTel_'+cid)?.value||'').trim(),
+      nascimento:($('cliNasc_'+cid)?.value||'').trim() };
+    if(window.ONDIS_QUEUE_MUTATE){
+      try { await window.ONDIS_QUEUE_MUTATE('finish',{cid}); }
+      catch(err){console.error('Finalização concorrente:',err);alert(err?.message||'Não foi possível finalizar. Verifique a conexão.');return;}
+    }
     state.records.push(newRec);
     // Grava a venda como registro SEPARADO no Firebase (robusto, sem conflito)
     try{ if(window.OMNIA_ADD_RECORD) window.OMNIA_ADD_RECORD(newRec); }catch(e){ console.error("add record:",e); }
 
     // INTEGRAÇÃO CRM: se vendeu e informou cliente, cria/atualiza no CRM da loja
     if(outcome==="sold"){
-      const cliNome = ($("cliNome_"+cid)?.value || "").trim();
-      const cliTel  = ($("cliTel_"+cid)?.value || "").trim();
-      const cliNasc = ($("cliNasc_"+cid)?.value || "").trim();
+      const cliNome = crmSnapshot.nome;
+      const cliTel  = crmSnapshot.telefone;
+      const cliNasc = crmSnapshot.nascimento;
       if(cliNome && cliTel){
         try{
           if(window.OMNIA_CRM_UPSERT) window.OMNIA_CRM_UPSERT({
@@ -5556,7 +5616,7 @@ body{ background-attachment: fixed; }
       }
     }
 
-    save(state);
+    if(!window.ONDIS_QUEUE_MUTATE) save(state);
     renderAll();
 
     if($("viewMetas").style.display !== "none") { renderGoals(); if(dailyGoalTab==='day')renderDailyGoals(); if(dailyGoalTab==='projection')renderProjection(); }
@@ -7038,6 +7098,7 @@ body{ background-attachment: fixed; }
   }
 
   $("btnCallNext").addEventListener("click", callNext);
+  $("opsNewAttendance")?.addEventListener("click", callNext);
   // Navegação interna de Dados: uma tela dedicada para as análises, sem alterar a aba global.
   function abrirSubpaginaDados(nome){
     const inteligencia=nome==='intelligence';
@@ -8214,6 +8275,86 @@ body{ background-attachment: fixed; }
           avisarSalvar("⚠️ Não foi possível salvar na nuvem (" + (err && err.code ? err.code : "erro") + "). A última alteração pode não ser mantida — verifique a conexão e tente de novo.");
         });
       }catch(e){ console.error("Erro sync save:", e); }
+    };
+
+    // Transações de fila: duas sessões não podem chamar o mesmo vendedor ao mesmo tempo.
+    // Mantém os demais campos do estado intocados e não escreve registros de venda.
+    window.ONDIS_QUEUE_MUTATE = async function(kind, payload={}){
+      if(!auth.currentUser) throw Error('É necessário estar conectado.');
+      let modified=null;
+      await runTransaction(db, async transaction=>{
+        const snapshot=await transaction.get(ref);
+        if(!snapshot.exists() || !snapshot.data().json)throw Error('Estado da loja não encontrado.');
+        const current=JSON.parse(snapshot.data().json);
+        const queue=Array.isArray(current.queue)?[...current.queue]:[];
+        const pool=Array.isArray(current.pool)?[...current.pool]:[];
+        const currents=Array.isArray(current.currents)?[...current.currents]:[];
+        const sellers=Array.isArray(current.sellers)?current.sellers:[];
+        const active=id=>sellers.find(v=>v&&v.id===id&&v.active!==false);
+        const inUse=id=>currents.some(v=>v&&v.sellerId===id);
+        if(kind==='next'){
+          let selected=null;
+          while(queue.length){
+            const id=queue.shift(),seller=active(id);
+            if(!seller)continue;
+            if(seller.paused){if(!pool.includes(id))pool.push(id);continue;}
+            if(inUse(id))continue;
+            selected=id;break;
+          }
+          if(!selected)throw Error('Fila vazia ou vendedores indisponíveis.');
+          const id=(globalThis.crypto?.randomUUID?.() || ('att_'+Date.now()+'_'+Math.random().toString(36).slice(2)));
+          currents.push({id,sellerId:selected,startTs:Date.now(),attendanceGroupId:id,simultaneous:false});
+        } else if(kind==='simultaneous'){
+          const base=currents.find(v=>v&&v.id===payload.cid);
+          if(!base)throw Error('Esse atendimento já foi encerrado.');
+          const seller=active(base.sellerId);
+          if(!seller||seller.paused)throw Error('Vendedor indisponível.');
+          if(currents.filter(v=>v&&v.sellerId===base.sellerId).length>=6)throw Error('Máximo de 6 atendimentos simultâneos por vendedor.');
+          const id=(globalThis.crypto?.randomUUID?.() || ('att_'+Date.now()+'_'+Math.random().toString(36).slice(2)));
+          currents.push({id,sellerId:base.sellerId,startTs:Date.now(),attendanceGroupId:base.attendanceGroupId||base.id,simultaneous:true});
+        } else if(kind==='finish'){
+          const base=currents.find(v=>v&&v.id===payload.cid);
+          if(!base)throw Error('Atendimento já finalizado em outra sessão.');
+          currents.splice(currents.findIndex(v=>v.id===base.id),1);
+          const seller=active(base.sellerId);
+          if(seller && !currents.some(v=>v.sellerId===base.sellerId)){
+            const poolIndex=pool.indexOf(base.sellerId);
+            if(seller.paused){if(!pool.includes(base.sellerId))pool.push(base.sellerId);}
+            else {
+              if(poolIndex!==-1)pool.splice(poolIndex,1);
+              if(!queue.includes(base.sellerId))queue.push(base.sellerId);
+            }
+          }
+        } else if(kind==='cancel'){
+          const base=currents.find(v=>v&&v.id===payload.cid);
+          if(!base)throw Error('Esse atendimento já foi encerrado.');
+          const reason=String(payload.reason||'').trim().slice(0,250);
+          if(!reason)throw Error('Motivo obrigatório.');
+          const nextCurrents=currents.filter(v=>v&&v.id!==base.id);
+          currents.splice(0,currents.length,...nextCurrents);
+          const seller=active(base.sellerId);
+          if(seller && !nextCurrents.some(v=>v.sellerId===base.sellerId)){
+            const idx=pool.indexOf(base.sellerId);if(idx!==-1)pool.splice(idx,1);
+            if(!queue.includes(base.sellerId))queue.push(base.sellerId);
+          }
+          current.cancellations=[...(Array.isArray(current.cancellations)?current.cancellations:[]),{
+            id:base.id,sellerId:base.sellerId,reason,at:Date.now(),by:auth.currentUser.uid
+          }].slice(-200);
+        } else throw Error('Ação de fila inválida.');
+        current.queue=queue;current.pool=pool;current.currents=currents;current.current=null;
+        // Evita ultrapassar o limite conhecido de 1 MiB do documento de estado.
+        const json=JSON.stringify(current);
+        if(new TextEncoder().encode(json).length>900000)throw Error('Limite de dados da loja atingido.');
+        transaction.update(ref,{json,updatedAt:Date.now()});
+        modified=current;
+      });
+      if(modified){
+        const local=window.OMNIA_GET_STATE?.()||{};
+        modified.records=local.records||[];
+        aplicandoRemoto=true;
+        try{window.OMNIA_SET_STATE?.(modified);if(kind!=='finish')window.OMNIA_RENDER?.();}
+        finally{aplicandoRemoto=false;}
+      }
     };
 
     // 3. Tempo real: ouve mudancas do state (fila, metas, config) de outros PCs
