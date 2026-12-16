@@ -154,3 +154,38 @@
 #viewDados .ondisDataTrendBar{min-width:0}
 #viewDados .ondisDataTrendRow{min-height:27px}
 #viewDados .ondisDataExecutive>.cardBody>.ondisDataSectionTitle:first-of-type{margin-top:25px}
+
+
+/* ONDIS · Dados > páginas internas (resumo e inteligência) — 2026-12-16 */
+#viewDados .ondisDadosSubnav{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;margin:0 0 19px;padding:17px 21px;border:1px solid var(--ondis-line,#e0e5ee);background:var(--ondis-surface,#fff);border-radius:16px;box-shadow:0 8px 22px rgba(15,23,42,.035)}
+#viewDados .ondisDadosSubnavCopy{display:flex;flex-direction:column;gap:4px;min-width:0}
+#viewDados .ondisDadosSubnavEyebrow{font-size:10px;letter-spacing:.12em;font-weight:800;color:var(--ondis-primary,#971f39)}
+#viewDados .ondisDadosSubnavCopy strong{font-size:17px;color:var(--ondis-text,#243044);letter-spacing:-.025em}
+#viewDados .ondisDadosSubnavCopy small{font-size:12px;line-height:1.5;color:var(--ondis-muted,#697488)}
+#viewDados .ondisDadosSubnavActions{display:flex;gap:7px;padding:5px;flex-wrap:wrap;border:1px solid var(--ondis-line,#e0e5ee);border-radius:12px;background:var(--ondis-surface-soft,#f5f6f9)}
+#viewDados .ondisDadosSubnavBtn{min-height:42px;padding:9px 17px;border-radius:9px;border:1px solid transparent;background:transparent;color:var(--ondis-muted,#697488);font:inherit;font-size:13px;font-weight:750;cursor:pointer;transition:background .15s,border-color .15s,color .15s}
+#viewDados .ondisDadosSubnavBtn:hover{color:var(--ondis-text,#243044);background:var(--ondis-surface,#fff)}
+#viewDados .ondisDadosSubnavBtn.is-active{color:#fff;background:var(--ondis-primary,#971f39);border-color:var(--ondis-primary,#971f39);box-shadow:0 3px 8px rgba(50,18,28,.12)}
+#viewDados .ondisDadosSubnavBtn:focus-visible,#viewDados .ondisDadosBackBtn:focus-visible{outline:3px solid var(--ondis-primary,#971f39);outline-offset:3px}
+#viewDados .ondisDadosInteligenciaIntro{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;border:1px solid var(--ondis-line,#e0e5ee);background:var(--ondis-surface,#fff);padding:22px 24px;border-radius:16px;margin:0 0 18px}
+#viewDados .ondisDadosInteligenciaIntro h2{font-size:clamp(22px,2.2vw,28px);font-weight:850;margin:5px 0;color:var(--ondis-text,#243044);letter-spacing:-.03em}
+#viewDados .ondisDadosInteligenciaIntro p{color:var(--ondis-muted,#697488);font-size:13px;line-height:1.5;margin:0;max-width:680px}
+#viewDados .ondisDadosInteligenciaIntro .btn{min-height:40px;border-radius:10px}
+#viewDados #ondisIntelDados{display:block;margin:0;border:1px solid var(--ondis-line,#e0e5ee)!important;background:var(--ondis-surface,#fff)!important;color:var(--ondis-text,#243044)!important;padding:25px 26px!important;border-radius:16px;box-shadow:0 10px 26px rgba(15,23,42,.04)}
+#viewDados #ondisIntelDados>h2{font-size:18px;color:var(--ondis-text,#243044)!important;letter-spacing:-.02em;font-weight:800;margin:23px 0 13px!important}
+#viewDados #ondisIntelDados>h2:first-child{font-size:22px;margin:0 0 9px!important}
+#viewDados #ondisIntelDados .ondisIntelLead{font-size:12px;line-height:1.65;color:var(--ondis-muted,#697488)!important;margin-bottom:15px}
+#viewDados #ondisIntelDados .ondisIntelGrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin:18px 0 26px}
+#viewDados #ondisIntelDados .ondisIntelTile{background:var(--ondis-surface-soft,#f5f6f9);border:1px solid var(--ondis-line,#e0e5ee);border-radius:12px;min-width:0;padding:19px}
+#viewDados #ondisIntelDados .ondisIntelTile b{color:var(--ondis-text,#243044);font-size:19px;letter-spacing:-.02em}
+#viewDados #ondisIntelDados .ondisIntelTile small{color:var(--ondis-muted,#697488);font-size:12px}
+#viewDados #ondisIntelDados .ondisIntelWarn{border:1px solid var(--ondis-line,#e0e5ee);border-left:3px solid var(--ondis-primary,#971f39);background:var(--ondis-surface-soft,#f5f6f9);border-radius:10px;padding:13px 16px;margin:9px 0}
+#viewDados #ondisIntelDados .ondisIntelWarn strong{color:var(--ondis-text,#243044);font-size:13px}
+#viewDados #ondisIntelDados .ondisIntelWarn span{color:var(--ondis-muted,#697488);font-size:12px;line-height:1.55}
+#viewDados #ondisIntelDados .ondisIntelTableWrap{border:1px solid var(--ondis-line,#e0e5ee);border-radius:12px;margin-bottom:23px;overflow-x:auto}
+#viewDados #ondisIntelDados .ondisIntelTable{width:100%;min-width:630px;border-collapse:collapse;margin:0}
+#viewDados #ondisIntelDados .ondisIntelTable th{color:var(--ondis-muted,#697488)!important;background:var(--ondis-surface-soft,#f5f6f9)!important;text-transform:uppercase;letter-spacing:.06em;font-size:10px;padding:14px 15px}
+#viewDados #ondisIntelDados .ondisIntelTable td{color:var(--ondis-text,#243044)!important;background:var(--ondis-surface,#fff)!important;padding:13px 15px;font-size:12px;border-bottom:1px solid var(--ondis-line,#e0e5ee)}
+#viewDados #ondisIntelDados .ondisIntelTable tbody tr:nth-child(even) td{background:var(--ondis-surface-soft,#f5f6f9)!important}
+@media(max-width:900px){#viewDados #ondisIntelDados .ondisIntelGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){#viewDados .ondisDadosSubnav{padding:15px}#viewDados .ondisDadosSubnavActions{width:100%;display:grid;grid-template-columns:1fr 1fr}#viewDados .ondisDadosSubnavBtn{font-size:12px;padding:9px 7px}#viewDados .ondisDadosInteligenciaIntro{padding:18px}#viewDados #ondisIntelDados{padding:18px 14px!important}#viewDados #ondisIntelDados .ondisIntelGrid{grid-template-columns:1fr}}

@@ -1097,7 +1097,7 @@ body{ background-attachment: fixed; }
 
 <link rel="stylesheet" href="./ondis-contraste-global-v6.css?v=6.0.0">
 <link rel="stylesheet" href="./ondis-gamificacao-v7.css?v=7.0.0">
-<link rel="stylesheet" href="./ondis-dados-metas-v8.css?v=20261216.2">
+<link rel="stylesheet" href="./ondis-dados-metas-v8.css?v=20261216.3">
 <link rel="stylesheet" href="./ondis-metas-visual-v8-2.css?v=8.2.0">
 <link rel="stylesheet" href="./ondis-nao-convertidos-v10.css?v=10.0.0">
 <link rel="stylesheet" href="./ondis-trocas-v13.css?v=13.2"/>
@@ -1257,6 +1257,14 @@ body{ background-attachment: fixed; }
 </style>
 <!-- DADOS -->
 <div id="viewDados" style="display:none">
+<nav class="ondisDadosSubnav" aria-label="Páginas de Dados">
+  <div class="ondisDadosSubnavCopy"><span class="ondisDadosSubnavEyebrow">DADOS / ÁREAS DE ANÁLISE</span><strong>Central de resultados</strong><small>Relatórios e inteligência comercial em espaços separados.</small></div>
+  <div class="ondisDadosSubnavActions" role="tablist" aria-label="Navegação interna de Dados">
+    <button type="button" class="ondisDadosSubnavBtn is-active" id="ondisDadosTabResumo" role="tab" aria-selected="true" aria-controls="ondisDadosResumoPagina">Visão geral</button>
+    <button type="button" class="ondisDadosSubnavBtn" id="ondisDadosTabInteligencia" role="tab" aria-selected="false" aria-controls="ondisDadosInteligenciaPagina">ONDIS Intelligence</button>
+  </div>
+</nav>
+<div id="ondisDadosResumoPagina" role="tabpanel" aria-labelledby="ondisDadosTabResumo">
 <section class="card ondisDataExecutive">
 <div class="cardHeader">
 <div class="ondisDataPageHeading"><span class="ondisDataOverline">ONDIS / INTELIGÊNCIA COMERCIAL</span><h2>Dados e Relatórios</h2><p>Desempenho, conversão e resultados da loja em um só lugar.</p></div>
@@ -1314,7 +1322,14 @@ body{ background-attachment: fixed; }
         </div>
 </div>
 </section>
-<section class="card ondisIntelDataCard" id="ondisIntelDados" aria-label="Inteligência comercial na aba Dados"></section>
+</div>
+<div id="ondisDadosInteligenciaPagina" role="tabpanel" aria-labelledby="ondisDadosTabInteligencia" hidden style="display:none">
+  <header class="ondisDadosInteligenciaIntro">
+    <div><span class="ondisDataOverline">INTELIGÊNCIA COMERCIAL</span><h2>Análises comerciais</h2><p>Diagnósticos, padrões de conversão e distribuição de oportunidades por horário em uma página dedicada.</p></div>
+    <button class="btn ondisDadosBackBtn" id="ondisDadosVoltar" type="button">Voltar ao resumo</button>
+  </header>
+  <section class="card ondisIntelDataCard" id="ondisIntelDados" aria-label="Análises comerciais inteligentes"></section>
+</div>
 </div>
 <style id="ondisProjectionStyles">
 /* ONDIS Projeção — design isolado, preserva outras telas e temas */
@@ -6970,7 +6985,26 @@ body{ background-attachment: fixed; }
   }
 
   $("btnCallNext").addEventListener("click", callNext);
-  $("dataMonth")?.addEventListener("change",()=>{if($("viewDados")?.style.display!=="none")renderInteligenciaDados();});
+  // Navegação interna de Dados: uma tela dedicada para as análises, sem alterar a aba global.
+  function abrirSubpaginaDados(nome){
+    const inteligencia=nome==='intelligence';
+    const resumo=$('ondisDadosResumoPagina');
+    const analises=$('ondisDadosInteligenciaPagina');
+    if(!resumo||!analises)return;
+    resumo.hidden=inteligencia; resumo.style.display=inteligencia?'none':'block';
+    analises.hidden=!inteligencia; analises.style.display=inteligencia?'block':'none';
+    for(const [id,ativo] of [['ondisDadosTabResumo',!inteligencia],['ondisDadosTabInteligencia',inteligencia]]){
+      const botao=$(id);if(!botao)continue;
+      botao.setAttribute('aria-selected',String(ativo));
+      botao.classList.toggle('is-active',ativo);
+      botao.tabIndex=ativo?0:-1;
+    }
+    if(inteligencia)renderInteligenciaDados();
+  }
+  $('ondisDadosTabResumo')?.addEventListener('click',()=>abrirSubpaginaDados('resumo'));
+  $('ondisDadosTabInteligencia')?.addEventListener('click',()=>abrirSubpaginaDados('intelligence'));
+  $('ondisDadosVoltar')?.addEventListener('click',()=>abrirSubpaginaDados('resumo'));
+  $("dataMonth")?.addEventListener("change",()=>{if($("ondisDadosInteligenciaPagina")?.style.display!=="none")renderInteligenciaDados();});
 
   // Tabs/views
   function setTab(tab){
