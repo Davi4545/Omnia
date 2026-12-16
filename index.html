@@ -1275,7 +1275,7 @@ body{ background-attachment: fixed; }
 </section>
 </div>
 <div class="odgDayBanner" id="odgVictoryInOps" role="status" aria-live="polite"></div>
-<section class="card ondisIntelOpsCard" id="ondisIntelOps" aria-label="Radar e metas da Lista da Vez"></section>
+<!-- Radar da Lista da Vez retirado somente da interface; lógica e dados preservados. -->
 </div>
 <style>
 /* ONDIS · Filtro de período da aba Dados — escopo isolado */
@@ -7029,7 +7029,7 @@ body{ background-attachment: fixed; }
     renderQueue();
     renderPool();
     renderCurrent();
-    if($("viewOps").style.display !== "none") renderInteligenciaOps();
+    // Radar removido da interface da Operação: não renderizar painel de análise aqui.
     if($("viewDados").style.display !== "none"){renderData();renderInteligenciaDados();}
     if($("viewMetas").style.display !== "none") { renderGoals(); if(dailyGoalTab==='day')renderDailyGoals(); if(dailyGoalTab==='projection')renderProjection(); }
     syncDailyGoalVictory();
