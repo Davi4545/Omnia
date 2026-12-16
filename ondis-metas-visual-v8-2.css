@@ -153,3 +153,51 @@
   #rankSpacePanel #race .race2dRows {row-gap: 19px !important;}
   #rankSpacePanel #race .race2dMarker {font-size: 11px !important;}
 }
+
+
+/* ONDIS Metas · etapa 2 executivo premium (metas, metas diárias e projeção) */
+#viewMetas{--meta-exec-accent:var(--ondis-primary,#971f39);--meta-exec-ink:#16243b;--meta-exec-muted:#6f8098;--meta-exec-line:#dde6f1;--meta-exec-surface:#fff;--meta-exec-soft:#f6f8fc}
+#viewMetas .ondisDailyTabs{gap:12px;margin:0 0 18px;padding:6px;border:1px solid var(--meta-exec-line);background:linear-gradient(180deg,#fff,#fafbfe);border-radius:16px;box-shadow:0 10px 30px rgba(18,33,59,.05);width:max-content;max-width:100%}
+#viewMetas .ondisDailyTabs button{position:relative;min-height:46px;padding:12px 18px;border-radius:12px;border:1px solid transparent;background:transparent;color:var(--meta-exec-muted);font-size:14px;font-weight:850;letter-spacing:-.01em;transition:background .18s,color .18s,border-color .18s,box-shadow .18s,transform .18s}
+#viewMetas .ondisDailyTabs button:hover{background:#fff;color:var(--meta-exec-ink);border-color:var(--meta-exec-line)}
+#viewMetas .ondisDailyTabs button[aria-selected="true"]{background:linear-gradient(180deg,#b11f44,#8e1736)!important;border-color:#8e1736!important;box-shadow:0 10px 18px rgba(145,22,53,.22)!important;color:#fff!important}
+#viewMetas .ondisGoalsCard,#viewMetas .ondisProjection,#viewMetas .ondisDailyPanel>section.card{border-radius:20px!important;box-shadow:0 16px 38px rgba(17,24,39,.055)!important}
+#viewMetas .ondisGoalsCard>.cardBody{padding:24px 25px 25px!important}
+#viewMetas .goalsMainFields{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;align-items:end}
+#viewMetas .goalLevelFields{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;align-items:end}
+#viewMetas .goalsCurrent{padding:12px 14px;border:1px solid var(--meta-exec-line);border-radius:13px;background:var(--meta-exec-surface)}
+#viewMetas .goalsCurrent span{display:block;font-size:10px;font-weight:850;letter-spacing:.08em;text-transform:uppercase;color:var(--meta-exec-muted);margin-bottom:6px}
+#viewMetas .goalsCurrent input{min-height:42px!important;border-radius:10px!important;background:var(--meta-exec-soft)!important;color:var(--meta-exec-ink)!important;font-weight:850!important}
+#viewMetas .decendioCards{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:stretch}
+#viewMetas .decendioCard{display:flex;flex-direction:column;gap:12px;border:1px solid var(--meta-exec-line)!important;background:linear-gradient(180deg,#fff,#fbfcff)!important}
+#viewMetas .decCardTop{display:flex;align-items:flex-start;gap:14px}
+#viewMetas .decCardTop>span{display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:linear-gradient(180deg,#fff0f5,#ffe4ec);border:1px solid #f2cad7;color:var(--meta-exec-accent);font-size:22px;font-weight:900;line-height:1}
+#viewMetas .decCardTop small{display:block;margin-top:4px;color:var(--meta-exec-muted)!important;font-size:12px}
+#viewMetas .goalsInfo{display:flex;gap:12px;align-items:flex-start;padding:16px 18px;border-radius:16px;border:1px solid #e8edf5;background:linear-gradient(180deg,#fff,#f9fbff)}
+#viewMetas .goalsInfo strong{display:block;color:var(--meta-exec-ink);margin-bottom:3px}
+#viewMetas .goalsInsightsV82{margin-top:22px!important}
+#viewMetas .ondisDailyPanel .odgIntro{font-size:13px;line-height:1.6;color:var(--meta-exec-muted);margin-bottom:16px}
+#viewMetas .ondisDailyPanel .odgControls,#viewMetas .ondisDailyPanel .odgAdmin{padding:18px;border-radius:18px;border:1px solid var(--meta-exec-line);background:linear-gradient(180deg,#fff,#fafcff);box-shadow:0 8px 24px rgba(17,24,39,.04)}
+#viewMetas .ondisDailyPanel .odgControls .field label,#viewMetas .ondisDailyPanel .odgAdmin .field label{font-size:11px;font-weight:850;color:#5a6d85;letter-spacing:.02em}
+#viewMetas .ondisDailyPanel .odgControls input,#viewMetas .ondisDailyPanel .odgControls select,#viewMetas .ondisDailyPanel .odgAdmin input,#viewMetas .ondisDailyPanel .odgAdmin select{min-height:44px;border-radius:11px;border:1px solid #d7e0ec;background:#fff;color:var(--meta-exec-ink);padding:10px 12px;box-sizing:border-box;width:100%}
+#viewMetas .ondisDailyPanel .odgStats{grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+#viewMetas .ondisDailyPanel .odgStat{border:1px solid var(--meta-exec-line);border-radius:16px;padding:17px;background:#fff;box-shadow:0 6px 18px rgba(15,23,42,.04)}
+#viewMetas .ondisDailyPanel .odgStat small{font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--meta-exec-muted)}
+#viewMetas .ondisDailyPanel .odgStat strong{font-weight:900;color:var(--meta-exec-ink)}
+#viewMetas .ondisDailyPanel .odgState{border-radius:12px;background:#fff}
+#viewMetas .ondisDailyPanel .odgHistory{gap:12px}
+#viewMetas .ondisDailyPanel .odgDay{border-radius:13px;border:1px solid var(--meta-exec-line);background:#fff;box-shadow:0 5px 16px rgba(15,23,42,.035)}
+#viewMetas .ondisDailyPanel .odgDay.current{outline:2px solid rgba(151,31,57,.3)}
+#viewMetas .ondisProjectionHeading{background:linear-gradient(180deg,#fff,#fbfcff)}
+#viewMetas .ondisProjectionOverview{margin-top:2px}
+#viewMetas .ondisProjectionKpi{box-shadow:0 8px 22px rgba(17,24,39,.04)!important}
+#viewMetas .ondisProjectionChartCard{box-shadow:0 6px 18px rgba(17,24,39,.035)}
+#viewMetas .ondisProjectionSectionHead{padding-top:4px}
+#viewMetas .ondisProjectionSellers{border-radius:16px;background:linear-gradient(180deg,#fff,#fbfcfe);border:1px solid var(--meta-exec-line);padding:16px 18px;margin-bottom:18px}
+#viewMetas .ondisProjectionSellers h4{margin:0 0 4px;color:var(--meta-exec-ink);font-size:16px;font-weight:850}
+#viewMetas .ondisProjectionSellers p{margin:0 0 14px;color:var(--meta-exec-muted);font-size:12px;line-height:1.5}
+#viewMetas .ondisProjectionTableWrap{border:1px solid var(--meta-exec-line);border-radius:16px;overflow:auto;background:#fff}
+#viewMetas .ondisProjectionTable thead th{position:sticky;top:0;background:#f7f9fc;z-index:1}
+#viewMetas .ondisProjectionNote{padding:12px 14px;border-radius:12px;background:#f8fafc;border:1px solid var(--meta-exec-line);color:var(--meta-exec-muted)}
+@media(max-width:1180px){#viewMetas .goalsMainFields{grid-template-columns:1fr 1fr}#viewMetas .goalLevelFields{grid-template-columns:repeat(2,minmax(0,1fr))}#viewMetas .decendioCards{grid-template-columns:1fr 1fr}}
+@media(max-width:760px){#viewMetas .ondisDailyTabs{width:100%;display:grid;grid-template-columns:1fr}#viewMetas .ondisDailyTabs button{width:100%}#viewMetas .goalsMainFields,#viewMetas .goalLevelFields,#viewMetas .decendioCards,#viewMetas .ondisDailyPanel .odgStats{grid-template-columns:1fr}#viewMetas .ondisGoalsCard>.cardBody{padding:17px!important}#viewMetas .ondisDailyPanel .odgControls,#viewMetas .ondisDailyPanel .odgAdmin{padding:14px}}

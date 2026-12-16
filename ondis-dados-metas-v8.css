@@ -189,3 +189,21 @@
 #viewDados #ondisIntelDados .ondisIntelTable tbody tr:nth-child(even) td{background:var(--ondis-surface-soft,#f5f6f9)!important}
 @media(max-width:900px){#viewDados #ondisIntelDados .ondisIntelGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:620px){#viewDados .ondisDadosSubnav{padding:15px}#viewDados .ondisDadosSubnavActions{width:100%;display:grid;grid-template-columns:1fr 1fr}#viewDados .ondisDadosSubnavBtn{font-size:12px;padding:9px 7px}#viewDados .ondisDadosInteligenciaIntro{padding:18px}#viewDados #ondisIntelDados{padding:18px 14px!important}#viewDados #ondisIntelDados .ondisIntelGrid{grid-template-columns:1fr}}
+
+
+/* ONDIS Dados · ajuste da subpágina Intelligence + forçar leitura visual executiva */
+#viewDados .ondisDadosInteligenciaIntro{position:relative;isolation:isolate;overflow:hidden;align-items:flex-end;padding:26px 28px;border-radius:18px;border:1px solid color-mix(in srgb,var(--ondis-primary,#971f39) 16%,var(--ondis-line,#e0e5ee));background:linear-gradient(135deg,#ffffff 0%,#fff8fa 45%,#f8fafc 100%);box-shadow:0 16px 34px rgba(15,23,42,.055)!important}
+#viewDados .ondisDadosInteligenciaIntro::before{content:"";position:absolute;inset:0 auto 0 0;width:min(44%,380px);background:linear-gradient(135deg,rgba(151,31,57,.08),rgba(151,31,57,0));pointer-events:none;z-index:-1}
+#viewDados .ondisDadosInteligenciaIntro::after{content:"";position:absolute;right:-68px;top:-58px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(226,38,87,.16),transparent 65%);pointer-events:none;z-index:-1}
+#viewDados .ondisDadosInteligenciaCopy{display:flex;flex-direction:column;gap:6px;min-width:0;max-width:820px}
+#viewDados .ondisDadosInteligenciaBadge{display:inline-flex;align-self:flex-start;align-items:center;gap:8px;min-height:29px;padding:0 12px;border-radius:999px;border:1px solid rgba(151,31,57,.18);background:rgba(151,31,57,.07);color:var(--ondis-primary,#971f39);font-size:11px;font-weight:900;letter-spacing:.02em}
+#viewDados .ondisDadosInteligenciaIntro .ondisDataOverline{margin-top:2px}
+#viewDados .ondisDadosInteligenciaIntro h2{max-width:760px}
+#viewDados .ondisDadosInteligenciaIntro p{max-width:760px;font-size:13px;line-height:1.62}
+#viewDados .ondisDadosInteligenciaActions{display:flex;align-items:center;justify-content:flex-end;flex:0 0 auto}
+#viewDados .ondisDadosBackBtn{min-width:164px;border:1px solid var(--ondis-line,#e0e5ee)!important;background:#fff!important;color:var(--ondis-primary,#971f39)!important;font-weight:850;box-shadow:0 10px 22px rgba(15,23,42,.05)}
+#viewDados .ondisDadosBackBtn:hover{filter:none;transform:translateY(-1px)}
+#viewDados #ondisIntelDados{padding:26px 28px!important;border-radius:18px;box-shadow:0 14px 32px rgba(15,23,42,.045)}
+#viewDados #ondisIntelDados>h2:first-child{font-size:24px}
+#viewDados #ondisIntelDados .ondisIntelGrid{margin-top:20px}
+@media(max-width:780px){#viewDados .ondisDadosInteligenciaIntro{padding:20px 18px;align-items:flex-start}#viewDados .ondisDadosInteligenciaActions{width:100%;justify-content:flex-start}#viewDados .ondisDadosBackBtn{width:100%}#viewDados #ondisIntelDados{padding:20px 16px!important}}
