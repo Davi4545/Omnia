@@ -254,3 +254,72 @@
   -webkit-text-fill-color: #ff7189 !important;
   opacity: 1 !important;
 }
+
+
+/* ONDIS · correção de acabamento 16/12: card de cabeçalho arredondado + faturamento destacado.
+   Estritamente visual; não interfere com filtros, indicadores ou lógica de vendas. */
+:root[data-theme="ondis"] #viewDados #ondisDadosResumoPagina .ondisDataExecutive > .cardHeader {
+  /* O fundo do ONDIS é preservado; o cabeçalho agora é um card independente. */
+  margin: 17px 18px 0 !important;
+  border-radius: 19px !important;
+  overflow: hidden !important;
+  background: url("./ondis-cubes-top.jpg") center center / cover no-repeat, #0b0e13 !important;
+  border: 1px solid rgba(255,255,255,.12) !important;
+  box-shadow: 0 11px 28px rgba(14,18,29,.18) !important;
+  min-height: 116px;
+  box-sizing: border-box;
+}
+:root[data-theme="ondis"] #viewDados #ondisDadosResumoPagina .ondisDataExecutive > .cardBody {
+  padding-top: 20px !important;
+}
+:root[data-theme="ondis"] #viewDados .dadosRevenueOverview {
+  background: linear-gradient(108deg,#111827 0%,#1f2335 53%,#60152d 100%) !important;
+  color: #fff !important;
+  border: 1px solid rgba(255,255,255,.13) !important;
+  border-radius: 20px !important;
+  box-shadow: 0 16px 35px rgba(16,18,35,.17) !important;
+  padding: 24px 27px !important;
+}
+:root[data-theme="ondis"] #viewDados .dadosRevenueOverview::before {
+  display:block !important;
+  inset: -120px -54px auto auto !important;
+  width: 390px !important;
+  height: 330px !important;
+  background: radial-gradient(circle,rgba(255,78,120,.23),transparent 70%) !important;
+}
+:root[data-theme="ondis"] #viewDados .dadosRevenueOverview .dadosRevenueEyebrow {
+  color: #ff9ab1 !important;
+  -webkit-text-fill-color:#ff9ab1 !important;
+}
+:root[data-theme="ondis"] #viewDados .dadosRevenueOverview .dadosRevenueHero h3,
+:root[data-theme="ondis"] #viewDados .dadosRevenueOverview .dadosRevenueHero strong {
+  color: #fff !important;
+  -webkit-text-fill-color:#fff !important;
+}
+:root[data-theme="ondis"] #viewDados .dadosRevenueOverview .dadosRevenueHero small {
+  color:#dce1ed !important;
+  -webkit-text-fill-color:#dce1ed !important;
+}
+:root[data-theme="ondis"] #viewDados .dadosRevenueOverview .dadosRevenuePeriod {
+  background:rgba(255,255,255,.1) !important;
+  border:1px solid rgba(255,255,255,.20) !important;
+  box-shadow: none !important;
+  border-radius:15px !important;
+}
+:root[data-theme="ondis"] #viewDados .dadosRevenueOverview .dadosRevenuePeriod span {
+  color:#e8deea !important;
+  -webkit-text-fill-color:#e8deea !important;
+}
+:root[data-theme="ondis"] #viewDados .dadosRevenueOverview .dadosRevenuePeriod strong {
+  color:#fff !important;
+  -webkit-text-fill-color:#fff !important;
+}
+@media (max-width:760px) {
+  :root[data-theme="ondis"] #viewDados #ondisDadosResumoPagina .ondisDataExecutive > .cardHeader {
+    margin: 12px 12px 0 !important;
+    padding: 19px 17px !important;
+    border-radius: 15px !important;
+    min-height: 0;
+  }
+  :root[data-theme="ondis"] #viewDados .dadosRevenueOverview {padding:19px 17px !important;border-radius:16px !important}
+}
