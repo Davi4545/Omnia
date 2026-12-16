@@ -1097,7 +1097,7 @@ body{ background-attachment: fixed; }
 
 <link rel="stylesheet" href="./ondis-contraste-global-v6.css?v=6.0.0">
 <link rel="stylesheet" href="./ondis-gamificacao-v7.css?v=7.0.0">
-<link rel="stylesheet" href="./ondis-dados-metas-v8.css?v=8.1.0">
+<link rel="stylesheet" href="./ondis-dados-metas-v8.css?v=20261216.2">
 <link rel="stylesheet" href="./ondis-metas-visual-v8-2.css?v=8.2.0">
 <link rel="stylesheet" href="./ondis-nao-convertidos-v10.css?v=10.0.0">
 <link rel="stylesheet" href="./ondis-trocas-v13.css?v=13.2"/>
@@ -1299,7 +1299,7 @@ body{ background-attachment: fixed; }
 <div class="ondisDataSectionTitle"><div><span class="ondisDataOverline">RESULTADOS DO PERÍODO</span><h3>Indicadores comerciais</h3></div></div>
 <div class="kpis" id="kpisData"></div>
 <section class="ondisDataTrend" aria-labelledby="ondisDataTrendTitle">
-  <div class="ondisDataSectionTitle"><div><span class="ondisDataOverline">EVOLUÇÃO</span><h3 id="ondisDataTrendTitle">Faturamento por dia</h3><p>Até sete últimos dias com registros no período selecionado.</p></div></div>
+  <div class="ondisDataSectionTitle"><div><span class="ondisDataOverline">EVOLUÇÃO</span><h3 id="ondisDataTrendTitle">Faturamento por dia</h3><p>Até sete dias com registros no período selecionado. Passe o cursor sobre as barras para conferir os valores.</p></div></div>
   <div id="ondisDataTrendChart" class="ondisDataTrendChart" role="img" aria-label="Evolução do faturamento diário no período"></div>
 </section>
 <section class="ondisDataRecords" aria-labelledby="ondisDataRecordsTitle">
@@ -3497,7 +3497,8 @@ body{ background-attachment: fixed; }
           const track=document.createElement('div');track.className='ondisDataTrendTrack';
           const bar=document.createElement('div');bar.className='ondisDataTrendBar';
           const value=Math.max(0,Number(r.revenue)||0);
-          bar.style.width=(dailyMax>0?Math.max(value>0?1.5:0,value/dailyMax*100):0)+'%';
+          bar.style.width=(dailyMax>0?Math.max(value>0?3:0,value/dailyMax*100):0)+'%';
+          bar.title=dateLabel.textContent+' — '+formatMoney(value);
           track.appendChild(bar);
           const amount=document.createElement('strong');amount.className='ondisDataTrendValue';amount.textContent=formatMoney(value);
           row.append(dateLabel,track,amount);trendContainer.appendChild(row);

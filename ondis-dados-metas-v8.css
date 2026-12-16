@@ -105,18 +105,18 @@
 #viewDados .ondisDataSectionTitle{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:25px 0 14px}
 #viewDados .ondisDataSectionTitle h3{margin:4px 0 0;color:var(--data-exec-ink);font-size:18px;font-weight:850;letter-spacing:-.02em}
 #viewDados .ondisDataSectionTitle p{font-size:12px;color:var(--data-exec-muted);margin:5px 0 0;line-height:1.5}
-#viewDados #kpisData{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px;margin:0 0 26px}
-#viewDados #kpisData .kpi{min-width:0;background:var(--data-exec-surface);border:1px solid var(--data-exec-stroke);border-radius:13px;box-shadow:none;padding:17px;display:flex;flex-direction:column;justify-content:center;gap:9px}
+#viewDados #kpisData{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:0 0 26px}
+#viewDados #kpisData .kpi{min-width:0;background:var(--data-exec-surface);border:1px solid var(--data-exec-stroke);border-radius:13px;box-shadow:none;padding:19px 16px;min-height:112px;display:flex;flex-direction:column;justify-content:center;gap:12px}
 #viewDados #kpisData .kpi .t{font-weight:650;color:var(--data-exec-muted);font-size:12px;line-height:1.4}
-#viewDados #kpisData .kpi .v{font-weight:850;color:var(--data-exec-ink);font-size:clamp(20px,2vw,27px);letter-spacing:-.035em;line-height:1.15;overflow-wrap:anywhere}
+#viewDados #kpisData .kpi .v{font-weight:850;color:var(--data-exec-ink);font-size:clamp(18px,1.6vw,26px);letter-spacing:-.035em;line-height:1.15;overflow-wrap:anywhere}
 #viewDados #kpisData .kpi .v.good{color:var(--data-exec-ink)!important}
-#viewDados .ondisDataTrend{border:1px solid var(--data-exec-stroke);border-radius:15px;background:var(--data-exec-surface);padding:2px 19px 20px;margin:18px 0 25px}
-#viewDados .ondisDataTrendChart{display:grid;gap:12px;min-width:0}
-#viewDados .ondisDataTrendRow{display:grid;grid-template-columns:50px minmax(0,1fr) minmax(94px,130px);gap:13px;align-items:center}
+#viewDados .ondisDataTrend{border:1px solid var(--data-exec-stroke);border-radius:15px;background:var(--data-exec-surface);padding:22px 22px 25px;margin:18px 0 25px}
+#viewDados .ondisDataTrendChart{display:grid;gap:16px;min-width:0;padding-top:9px;padding-bottom:7px}
+#viewDados .ondisDataTrendRow{display:grid;grid-template-columns:56px minmax(0,1fr) minmax(100px,140px);gap:15px;align-items:center}
 #viewDados .ondisDataTrendDate{color:var(--data-exec-muted);font-size:11px;font-weight:750;font-variant-numeric:tabular-nums}
-#viewDados .ondisDataTrendTrack{height:12px;border-radius:999px;background:var(--data-exec-soft);overflow:hidden;border:1px solid var(--data-exec-stroke)}
-#viewDados .ondisDataTrendBar{height:100%;border-radius:999px;background:var(--data-exec-accent);transition:width .2s ease}
-#viewDados .ondisDataTrendValue{font-size:12px;font-weight:800;text-align:right;color:var(--data-exec-ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+#viewDados .ondisDataTrendTrack{height:25px;border-radius:7px;background:var(--data-exec-soft);overflow:hidden;border:1px solid var(--data-exec-stroke)}
+#viewDados .ondisDataTrendBar{height:100%;border-radius:6px;background:linear-gradient(90deg,var(--data-exec-accent),color-mix(in srgb,var(--data-exec-accent) 65%,white));transition:width .2s ease}
+#viewDados .ondisDataTrendValue{font-size:13px;font-weight:800;text-align:right;color:var(--data-exec-ink);font-variant-numeric:tabular-nums;white-space:nowrap}
 #viewDados .ondisDataTrendEmpty{color:var(--data-exec-muted);font-size:13px;margin:2px 0 4px}
 #viewDados .ondisDataRecords{border:1px solid var(--data-exec-stroke);border-radius:15px;background:var(--data-exec-surface);overflow:hidden;margin-bottom:20px}
 #viewDados .ondisDataRecords>.ondisDataSectionTitle{padding:18px 19px 15px;margin:0;border-bottom:1px solid var(--data-exec-stroke)}
@@ -132,3 +132,25 @@
 #viewDados .ondisDataExecutive>.cardBody>.divider{display:none}
 @media(max-width:760px){#viewDados .ondisDataExecutive>.cardHeader{padding:19px 16px}#viewDados .ondisDataExecutive>.cardBody{padding:16px}#viewDados .ondisDataExecutive>.cardHeader .rowRight{width:100%}#viewDados .ondisDataExecutive>.cardHeader .rowRight .btn{flex:1}#viewDados #kpisData{grid-template-columns:repeat(2,minmax(0,1fr))}#viewDados .ondisDataTrend{padding:2px 12px 16px}#viewDados .ondisDataTrendRow{grid-template-columns:39px minmax(0,1fr) 86px;gap:7px}#viewDados .ondisDataTrendValue{font-size:10px}#viewDados .dadosRevenueOverview{padding:17px}#viewDados .ondis-data-date-filter{padding:15px}}
 @media(max-width:430px){#viewDados #kpisData{grid-template-columns:1fr}#viewDados .ondisDataTrendRow{grid-template-columns:37px minmax(0,1fr) 78px}#viewDados .ondisDataTrendValue{font-size:9px}}
+
+/* Dados Executivo · correção de layout e atualização visual 2026-12-16 */
+@media (min-width:1051px){
+  #viewDados #kpisData{grid-template-columns:repeat(5,minmax(0,1fr))!important}
+}
+@media (min-width:651px) and (max-width:1050px){
+  #viewDados #kpisData{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+  #viewDados #kpisData .kpi:nth-child(4),#viewDados #kpisData .kpi:nth-child(5){grid-column:span 1}
+}
+@media (min-width:431px) and (max-width:650px){
+  #viewDados #kpisData{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  #viewDados #kpisData .kpi:last-child:nth-child(odd){grid-column:1/-1}
+}
+@media (max-width:430px){
+  #viewDados #kpisData{grid-template-columns:minmax(0,1fr)!important}
+  #viewDados .ondisDataTrendRow{grid-template-columns:38px minmax(0,1fr) 90px}
+}
+#viewDados .ondisDataTrend .ondisDataSectionTitle{margin:0 0 15px}
+#viewDados .ondisDataTrendChart{min-height:48px}
+#viewDados .ondisDataTrendBar{min-width:0}
+#viewDados .ondisDataTrendRow{min-height:27px}
+#viewDados .ondisDataExecutive>.cardBody>.ondisDataSectionTitle:first-of-type{margin-top:25px}
