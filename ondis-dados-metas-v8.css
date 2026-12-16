@@ -228,3 +228,29 @@
   -webkit-text-fill-color:#ff7189 !important;
   opacity:1 !important;
 }
+
+
+/* Visão geral de Dados: recuperar o cabeçalho ORIGINAL do tema ONDIS.
+   Altera só o cabeçalho do resumo; não toca nos filtros, cards, cálculos ou outros módulos. */
+:root[data-theme="ondis"] #viewDados #ondisDadosResumoPagina .ondisDataExecutive > .cardHeader {
+  background: url("./ondis-cubes-top.jpg") right center / cover no-repeat, #0b0e13 !important;
+  color: #fff !important;
+  border-color: rgba(255,255,255,.1) !important;
+}
+:root[data-theme="ondis"] #viewDados #ondisDadosResumoPagina .ondisDataExecutive > .cardHeader .ondisDataPageHeading h2 {
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+  opacity: 1 !important;
+  text-shadow: 0 1px 3px rgba(0,0,0,.35) !important;
+}
+:root[data-theme="ondis"] #viewDados #ondisDadosResumoPagina .ondisDataExecutive > .cardHeader .ondisDataPageHeading p {
+  color: #e2e5ed !important;
+  -webkit-text-fill-color: #e2e5ed !important;
+  opacity: 1 !important;
+  text-shadow: 0 1px 2px rgba(0,0,0,.24) !important;
+}
+:root[data-theme="ondis"] #viewDados #ondisDadosResumoPagina .ondisDataExecutive > .cardHeader .ondisDataPageHeading .ondisDataOverline {
+  color: #ff7189 !important;
+  -webkit-text-fill-color: #ff7189 !important;
+  opacity: 1 !important;
+}
