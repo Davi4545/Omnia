@@ -1142,6 +1142,22 @@ body{ background-attachment: fixed; }
 @keyframes odgAppear{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:680px){.ondisDailyPanel .odgStats{grid-template-columns:1fr}.ondisDailyPanel .odgAdminRow .field{flex-basis:100%}.ondisDailyPanel .odgControls .field{flex-basis:100%}.ondisDailyTabs button{flex:1 1 130px}.ondisDailyPanel .odgHistory{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){.odgCelebrate .odgSpark,.odgDayBanner.visible{animation:none}}
+/* Metas Diárias — calendário responsivo: sete dias por linha no desktop.
+   Meses com 29 a 31 dias continuam visíveis na quinta linha. */
+#viewMetas #odgDayGrid.ondisDailyPanel,
+#viewMetas #odgDayGrid.ondisDailyPanel .odgHistory{min-width:0}
+#viewMetas #odgDayGrid.odgHistory{
+  display:grid;
+  grid-template-columns:repeat(7,minmax(0,1fr));
+  gap:12px;
+  align-items:stretch;
+}
+#viewMetas #odgDayGrid .odgDay{min-width:0;min-height:94px;box-sizing:border-box}
+#viewMetas #odgDayGrid .odgDay b{overflow-wrap:anywhere}
+@media(max-width:1199px){#viewMetas #odgDayGrid.odgHistory{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(max-width:899px){#viewMetas #odgDayGrid.odgHistory{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:699px){#viewMetas #odgDayGrid.odgHistory{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:479px){#viewMetas #odgDayGrid.odgHistory{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}}
 </style>
 
 <style id="ondisSidebarExecutive20261216">
